@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Salon booking prototype</title>
-<meta name="claude:search" content="A bilingual English and Spanish prototype of an appointment booking platform for salons, barbershops, spas, personal trainers, health clinics, pet groomers and other service businesses, with a first-run setup that picks the business type and features. The client website has services, bundles, a portfolio gallery, gift cards, packages, loyalty rewards, a waitlist and online booking that recognizes returning clients and applies package sessions, loyalty rewards and gift card codes, with a WhatsApp reminder preview. The stylist dashboard has a drag-to-reschedule calendar with time blocks, walk-in bookings, a phone list view, editable prices, a bundle builder, rewards, client notes, insights and code to add booking to an existing website. Similar to Booksy, Fresha or Vagaro.">
+<meta name="claude:search" content="A bilingual English and Spanish prototype of an appointment booking platform for salons, barbershops, spas, personal trainers, health clinics, pet groomers, immigration services and other service businesses, with a first-run setup that picks the business type and features. The client website has services, bundles, a portfolio gallery, gift cards, packages, loyalty rewards, a waitlist and online booking that recognizes returning clients and applies package sessions, loyalty rewards and gift card codes, with a WhatsApp reminder preview. The stylist dashboard has a drag-to-reschedule calendar with time blocks, walk-in bookings, a phone list view, editable prices, a bundle builder, rewards, client notes, insights and code to add booking to an existing website. Similar to Booksy, Fresha or Vagaro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -113,10 +113,10 @@ button{cursor:pointer;border:0;background:none}
 .calnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .calnav .chip{min-width:44px}
 .calnav strong{font-size:20px;margin-right:auto;margin-left:6px}
-.cal{display:grid;grid-template-columns:46px repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;user-select:none}
+.cal{display:grid;min-width:max-content;grid-template-columns:46px repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;user-select:none}
 .ch{padding:10px 8px;font-weight:700;border-bottom:1.5px solid var(--line);display:flex;gap:6px;align-items:center;font-size:15px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
-.times,.col{position:relative;height:726px}
+.times,.col{position:relative;height:var(--gh,726px)}
 .col{border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 66px)}
 .offhrs{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--line) 55%,transparent) 0 6px,transparent 6px 12px);pointer-events:none;z-index:1}
 .times span{position:absolute;right:6px;font-size:13px;color:var(--mute);transform:translateY(-50%)}
@@ -245,6 +245,11 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
 .trow{display:flex;gap:8px;align-items:center;margin-bottom:8px;max-width:480px}
 .trow input[type=color],.trow .dot{flex:none}
 .tcur{display:flex;gap:12px;align-items:center}
+.hrs{display:grid;gap:6px;margin-top:8px}
+.hrow{display:grid;grid-template-columns:minmax(120px,160px) 1fr auto 1fr;gap:8px;align-items:center}
+.hrow>.small{grid-column:2/-1}
+.hday{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.hday input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--coral)}
 </style>
 </head>
 <body>
@@ -397,7 +402,7 @@ const I={
 en:{tSet:'Settings',setTypeH:'Business type',chType:'Change business type',typeChanged:'Business type updated',featH:'Features',featP:'Turn on only what you use. Your booking page and this dashboard show only the features that are on.',teamH:'Team',teamP:'Rename people, pick their calendar color or add someone new. Choose who does what in Services.',color:'Color',memberName:'Name',addMember:'Add person',newMember:'New person',hasAppts:'{name} has upcoming appointments. Move or cancel them first.',needOne:'Keep at least one person on the team.',featOn:'{f} is on',featOff:'{f} is off',recommended:'Recommended',newPkg:'Create package',pkgMade:'Package created',
 f_bundles:'Bundles',f_packages:'Prepaid packages',f_loyalty:'Loyalty rewards',f_gifts:'Gift cards',f_gallery:'Portfolio gallery',f_waitlist:'Waitlist',f_deposit:'Booking deposits',
 fd_bundles:'Sell two or more services together at a discount.',fd_packages:'Clients prepay for several sessions and use them over time.',fd_loyalty:'A discount every few visits, counted automatically by phone number.',fd_gifts:'Clients buy gift cards online and use the code when booking.',fd_gallery:'Show photos of your work on your booking page.',fd_waitlist:'When a day is full, clients join a list and you offer them the next opening.',fd_deposit:'Clients pay 20% when they book, which cuts no-shows.',
-onbHi:'Welcome to Cita',onbStep:'Step {n} of {m}',onbTypeH:'What kind of business do you run?',onbTypeP:"We'll set up categories, services, wording and features that fit. You can change everything later.",onbSwitch:'Switching type replaces your categories, services, team and sample data.',onbBizH:'Tell us about your business',onbBizP:'This shows on your booking page and in reminders. Leave it blank to keep the sample name.',onbTeamH:'Who takes appointments?',onbTeamP:'Add the people clients can book with. You can choose who does what later in Services.',onbFeatH:'Pick your features',onbFeatP:'We turned on what businesses like yours use most. Turn on anything else you want. You can change this anytime in Settings.',onbSample:'Add sample clients and appointments',onbSampleP:'Fills the calendar so you can try everything. Reset or clear it later.',onbNext:'Next',onbBack:'Back',onbDone:'Create my booking page',onbApply:'Apply changes',onbSkip:'Skip and explore a sample salon',onbReady:'Your booking page is ready',newPhoto:'New photo',
+onbHi:'Welcome to Cita',hrsH:'Opening hours',hrsP:'Clients can only book during these hours. Your calendar follows them too.',hFrom:'opens',hTo:'closes',onbStep:'Step {n} of {m}',onbTypeH:'What kind of business do you run?',onbTypeP:"We'll set up categories, services, wording and features that fit. You can change everything later.",onbSwitch:'Switching type replaces your categories, services, team and sample data.',onbBizH:'Tell us about your business',onbBizP:'This shows on your booking page and in reminders. Leave it blank to keep the sample name.',onbTeamH:'Who takes appointments?',onbTeamP:'Add the people clients can book with. You can choose who does what later in Services.',onbFeatH:'Pick your features',onbFeatP:'We turned on what businesses like yours use most. Turn on anything else you want. You can change this anytime in Settings.',onbSample:'Add sample clients and appointments',onbSampleP:'Fills the calendar so you can try everything. Reset or clear it later.',onbNext:'Next',onbBack:'Back',onbDone:'Create my booking page',onbApply:'Apply changes',onbSkip:'Skip and explore a sample salon',onbReady:'Your booking page is ready',newPhoto:'New photo',
 proto:'Prototype',mSite:'Client website',mDash:'Business dashboard',heroP:"Pick your services, choose your {pro} and grab an open time. We'll remind you by WhatsApp or text, in English or Spanish.",bookNow:'Book now',sample:'Sample business, prices, photos and clients for this prototype.',menuH:'Services & prices',all:'All',catH:'Categories',catNote:'Group your services any way that fits your business. Rename, add or remove categories and choose who on your team does each one.',addCat:'Add category',newCat:'New category',whoDoes:'Who does it',colCat:'Category',noOne:'No one is assigned, so clients cannot book these services.',catBusy:'Move or remove its {n} services first.',catEmpty:'No services yet.',add:'Add',added:'Added',bunH:'Bundles',bunP:'Book together and save.',save:'Save',bkH:'Your appointment',step1:'Services',step2:'{Pro}',step3:'Day & time',step4:'Your details',emptyCart:'Add a service or bundle to start.',any:'Any {pro}',noStaff:'No single {pro} does all of these. Book them as separate visits.',noSlots:'No open times this day.',name:'Full name',phone:'Mobile number',remind:'Remind me by',wa:'WhatsApp',sms:'Text message',rlang:'Reminder language',total:'Total',deposit:'Deposit today',depNote:'A 20% deposit holds your spot; the rest is paid at your appointment. Demo only: no card is charged.',confirm:'Confirm booking',booked:"You're booked!",preview:'Reminder preview',addCal:'Add to calendar',calSaved:'Calendar invite downloaded',another:'Book another',remove:'Remove',hoursH:'Visit us',hours:'Hours',closed:'Closed',
 workH:'Our work',workP:'Recent work by our team.',rewH:'Save with us',loyT:'Every {n}th visit: {p}% off',loyP:'Automatic. We count your visits by your phone number.',pkgH:'Prepaid packages',sessions:'sessions',vsSingle:'Save {x} vs. single visits',pkgAsk:'Buy at the front desk or at your next visit.',giftH:'Send a gift card',gTo:'For',gFrom:'From',gMake:'Create gift card',gNote:'Demo only: nothing is charged. The real app would take card payment here.',gReady:'Gift card ready',gCode:'Code',giftFor:'Gift card for',wlJoin:'None of these times work? Join the waitlist',wlBtn:'Join waitlist',wlDone:"You're on the waitlist for {d}. We'll message you if a spot opens.",
 tCal:'Calendar',tSvc:'Services',tBun:'Bundles',tRew:'Rewards',tCli:'Clients',tWeb:'Website',tIns:'Insights',dashT:'{name} dashboard',link:'Your booking link',copy:'Copy',copied:'Copied',todayB:'Today',appts:'appointments',bookedV:'booked',pick:'Pick an appointment to see its details and reminder.',online:'Booked online',walkin:'Added by the team',done:'Mark done',cancel:'Cancel',noshow:'No-show',st_confirmed:'Confirmed',st_done:'Done',st_cancelled:'Cancelled',st_noshow:'No-show',undo:'Undo',cancelled:'Appointment cancelled',deleted:'Deleted',
@@ -411,7 +416,7 @@ viewLbl:'View',langLbl:'Language',prevDay:'Previous day',nextDay:'Next day',clos
 es:{tSet:'Ajustes',setTypeH:'Tipo de negocio',chType:'Cambiar tipo de negocio',typeChanged:'Tipo de negocio actualizado',featH:'Funciones',featP:'Activa solo lo que usas. Tu página de reservas y este panel solo muestran las funciones activas.',teamH:'Equipo',teamP:'Cambia nombres, elige el color de cada persona en el calendario o agrega a alguien. Elige quién hace qué en Servicios.',color:'Color',memberName:'Nombre',addMember:'Agregar persona',newMember:'Nueva persona',hasAppts:'{name} tiene citas próximas. Muévelas o cancélalas primero.',needOne:'Deja al menos una persona en el equipo.',featOn:'{f}: activado',featOff:'{f}: desactivado',recommended:'Recomendado',newPkg:'Crear paquete',pkgMade:'Paquete creado',
 f_bundles:'Combos',f_packages:'Paquetes prepagados',f_loyalty:'Recompensas por lealtad',f_gifts:'Tarjetas de regalo',f_gallery:'Galería de trabajos',f_waitlist:'Lista de espera',f_deposit:'Depósitos al reservar',
 fd_bundles:'Vende dos o más servicios juntos con descuento.',fd_packages:'Los clientes pagan varias sesiones por adelantado y las usan con el tiempo.',fd_loyalty:'Un descuento cada cierto número de visitas, contado automáticamente por teléfono.',fd_gifts:'Los clientes compran tarjetas de regalo en línea y usan el código al reservar.',fd_gallery:'Muestra fotos de tu trabajo en tu página de reservas.',fd_waitlist:'Cuando un día está lleno, los clientes se anotan y tú les ofreces el próximo espacio.',fd_deposit:'Los clientes pagan el 20% al reservar, lo que reduce las ausencias.',
-onbHi:'Bienvenido a Cita',onbStep:'Paso {n} de {m}',onbTypeH:'¿Qué tipo de negocio tienes?',onbTypeP:'Prepararemos categorías, servicios, textos y funciones a tu medida. Puedes cambiar todo después.',onbSwitch:'Cambiar el tipo reemplaza tus categorías, servicios, equipo y datos de ejemplo.',onbBizH:'Cuéntanos de tu negocio',onbBizP:'Aparece en tu página de reservas y en los recordatorios. Déjalo en blanco para usar el nombre de ejemplo.',onbTeamH:'¿Quién atiende las citas?',onbTeamP:'Agrega a las personas con quienes los clientes pueden reservar. Después eliges quién hace qué en Servicios.',onbFeatH:'Elige tus funciones',onbFeatP:'Activamos lo que más usan los negocios como el tuyo. Activa lo que quieras. Puedes cambiarlo cuando quieras en Ajustes.',onbSample:'Agregar clientes y citas de ejemplo',onbSampleP:'Llena el calendario para que pruebes todo. Puedes reiniciarlo o borrarlo después.',onbNext:'Siguiente',onbBack:'Atrás',onbDone:'Crear mi página de reservas',onbApply:'Aplicar cambios',onbSkip:'Omitir y ver un salón de ejemplo',onbReady:'Tu página de reservas está lista',newPhoto:'Nueva foto',
+onbHi:'Bienvenido a Cita',hrsH:'Horario de atención',hrsP:'Los clientes solo pueden reservar en este horario. Tu calendario también lo sigue.',hFrom:'abre',hTo:'cierra',onbStep:'Paso {n} de {m}',onbTypeH:'¿Qué tipo de negocio tienes?',onbTypeP:'Prepararemos categorías, servicios, textos y funciones a tu medida. Puedes cambiar todo después.',onbSwitch:'Cambiar el tipo reemplaza tus categorías, servicios, equipo y datos de ejemplo.',onbBizH:'Cuéntanos de tu negocio',onbBizP:'Aparece en tu página de reservas y en los recordatorios. Déjalo en blanco para usar el nombre de ejemplo.',onbTeamH:'¿Quién atiende las citas?',onbTeamP:'Agrega a las personas con quienes los clientes pueden reservar. Después eliges quién hace qué en Servicios.',onbFeatH:'Elige tus funciones',onbFeatP:'Activamos lo que más usan los negocios como el tuyo. Activa lo que quieras. Puedes cambiarlo cuando quieras en Ajustes.',onbSample:'Agregar clientes y citas de ejemplo',onbSampleP:'Llena el calendario para que pruebes todo. Puedes reiniciarlo o borrarlo después.',onbNext:'Siguiente',onbBack:'Atrás',onbDone:'Crear mi página de reservas',onbApply:'Aplicar cambios',onbSkip:'Omitir y ver un salón de ejemplo',onbReady:'Tu página de reservas está lista',newPhoto:'Nueva foto',
 proto:'Prototipo',mSite:'Sitio del cliente',mDash:'Panel del negocio',heroP:'Elige tus servicios, tu {pro} y un horario disponible. Te recordamos por WhatsApp o mensaje de texto, en inglés o español.',bookNow:'Reserva ahora',sample:'Negocio, precios, fotos y clientes de ejemplo para este prototipo.',menuH:'Servicios y precios',all:'Todos',catH:'Categorías',catNote:'Agrupa tus servicios como mejor funcione para tu negocio. Cambia el nombre, agrega o quita categorías y elige quién de tu equipo hace cada una.',addCat:'Agregar categoría',newCat:'Nueva categoría',whoDoes:'Quién lo hace',colCat:'Categoría',noOne:'Nadie está asignado, así que los clientes no pueden reservar estos servicios.',catBusy:'Primero mueve o quita sus {n} servicios.',catEmpty:'Aún no hay servicios.',add:'Agregar',added:'Agregado',bunH:'Paquetes',bunP:'Reserva juntos y ahorra.',save:'Ahorra',bkH:'Tu cita',step1:'Servicios',step2:'{Pro}',step3:'Día y hora',step4:'Tus datos',emptyCart:'Agrega un servicio o paquete para empezar.',any:'Cualquier {pro}',noStaff:'Nadie del equipo hace todos estos servicios. Resérvalos en citas separadas.',noSlots:'No hay horarios libres este día.',name:'Nombre completo',phone:'Celular',remind:'Recordarme por',wa:'WhatsApp',sms:'Mensaje de texto',rlang:'Idioma del recordatorio',total:'Total',deposit:'Depósito hoy',depNote:'Un depósito del 20% reserva tu lugar; el resto se paga en tu cita. Solo demostración: no se cobra ninguna tarjeta.',confirm:'Confirmar cita',booked:'¡Tu cita está lista!',preview:'Vista previa del recordatorio',addCal:'Agregar al calendario',calSaved:'Invitación de calendario descargada',another:'Reservar otra',remove:'Quitar',hoursH:'Visítanos',hours:'Horario',closed:'Cerrado',
 workH:'Nuestro trabajo',workP:'Trabajos recientes de nuestro equipo.',rewH:'Ahorra con nosotros',loyT:'Cada {n}ª visita: {p}% de descuento',loyP:'Automático. Contamos tus visitas por tu número de celular.',pkgH:'Paquetes prepagados',sessions:'sesiones',vsSingle:'Ahorras {x} vs. visitas sueltas',pkgAsk:'Cómpralo en recepción o en tu próxima visita.',giftH:'Regala una tarjeta',gTo:'Para',gFrom:'De',gMake:'Crear tarjeta',gNote:'Solo demostración: no se cobra nada. La app real cobraría con tarjeta aquí.',gReady:'Tarjeta lista',gCode:'Código',giftFor:'Tarjeta de regalo para',wlJoin:'¿Ninguno de estos horarios te sirve? Únete a la lista de espera',wlBtn:'Unirme a la lista',wlDone:'Estás en la lista de espera para el {d}. Te escribimos si se libera un espacio.',
 tCal:'Calendario',tSvc:'Servicios',tBun:'Paquetes',tRew:'Recompensas',tCli:'Clientes',tWeb:'Sitio web',tIns:'Resumen',dashT:'Panel de {name}',link:'Tu enlace de reservas',copy:'Copiar',copied:'Copiado',todayB:'Hoy',appts:'citas',bookedV:'reservado',pick:'Elige una cita para ver sus detalles y el recordatorio.',online:'Reservó en línea',walkin:'Agregada por el equipo',done:'Completada',cancel:'Cancelar',noshow:'No vino',st_confirmed:'Confirmada',st_done:'Completada',st_cancelled:'Cancelada',st_noshow:'No vino',undo:'Deshacer',cancelled:'Cita cancelada',deleted:'Eliminado',
@@ -432,8 +437,9 @@ const fmtT=m=>new Date(2000,0,1,0,m).toLocaleTimeString(loc(),{hour:'numeric',mi
 const $$=n=>'$'+Math.round(n);
 
 const SWATCH=['#ff5a3c','#d6336c','#138a92','#7b3f8c','#3d2b26','#c2410c'];
-const HOURS={0:[600,960],1:null,2:[540,1140],3:[540,1140],4:[540,1140],5:[540,1200],6:[540,1080]};
-const BUF=10,OPEN=540,CLOSE_MAX=1200,PX=1.1;
+let HOURS;
+const BUF=10,PX=1.1;
+const copyHours=h=>Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d,h?.[d]?[...h[d]]:null]));
 let CATS,STAFF,BRAND,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,seq,APPTS,WAIT;
 const slug=()=>BRAND.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')||'mybusiness';
 const bookUrl=()=>`https://cita.app/${slug()}`;
@@ -459,6 +465,7 @@ const ICON={
  barber:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
  spa:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
  fitness:'<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>',
+ immigration:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>',
  clinic:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
  pet:'<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
  other:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'
@@ -468,7 +475,7 @@ const FEATS=['bundles','packages','loyalty','gifts','gallery','waitlist','deposi
 const TEAMC=['#ff5a3c','#138a92','#e3a008','#7b3f8c','#d6336c','#2f8f5b','#c2410c','#3d6fd6'];
 const S=(id,cat,en,es,price,dur)=>({id,cat,en,es,price,dur});
 const PRESETS={
- salon:{en:'Beauty salon',es:'Salón de belleza',words:{en:['stylist','stylists'],es:['estilista','estilistas']},sample:'Bella Studio',color:'#ff5a3c',
+ salon:{hours:{0:[600,960],1:null,2:[540,1140],3:[540,1140],4:[540,1140],5:[540,1200],6:[540,1080]},en:'Beauty salon',es:'Salón de belleza',words:{en:['stylist','stylists'],es:['estilista','estilistas']},sample:'Bella Studio',color:'#ff5a3c',
   art:{en:'Nail polish bottle and a comb',es:'Un esmalte de uñas y un peine'},
   feat:['bundles','packages','loyalty','gifts','gallery','waitlist','deposit'],
   cats:[{id:'nails',en:'Nails',es:'Uñas'},{id:'hair',en:'Hair',es:'Cabello'},{id:'lash',en:'Lashes & brows',es:'Pestañas y cejas'}],
@@ -487,7 +494,7 @@ const PRESETS={
    {t:'nails',pat:'chrome',a:'#c9d1e0',b:'#6f7f9e',bg:'#2a2f3a',st:0,cap:{en:'Chrome finish',es:'Acabado cromado'}},
    {t:'hair',a:'#3a0f1a',b:'#b23a55',bg:'#f2dde0',st:1,cap:{en:'Cherry cola color',es:'Color cereza'}},
    {t:'nails',pat:'dots',a:'#ff5a3c',b:'#ffffff',bg:'#bfe6e8',st:0,cap:{en:'Summer dots',es:'Puntos de verano'}}]},
- barber:{en:'Barbershop',es:'Barbería',words:{en:['barber','barbers'],es:['barbero','barberos']},sample:'Sharp Line Barbers',color:'#c2410c',
+ barber:{hours:{0:[600,900],1:null,2:[540,1140],3:[540,1140],4:[540,1140],5:[540,1200],6:[480,1080]},en:'Barbershop',es:'Barbería',words:{en:['barber','barbers'],es:['barbero','barberos']},sample:'Sharp Line Barbers',color:'#c2410c',
   art:{en:'A barber pole',es:'Un poste de barbería'},
   feat:['bundles','loyalty','gifts','gallery','waitlist'],
   cats:[{id:'cuts',en:'Haircuts',es:'Cortes'},{id:'beard',en:'Beard & shave',es:'Barba y afeitado'},{id:'kids',en:'Kids',es:'Niños'}],
@@ -502,7 +509,7 @@ const PRESETS={
    {t:'beard',a:'#2a1714',b:'#8a5a3c',bg:'#e8eef0',st:1,cap:{en:'Beard sculpt',es:'Barba perfilada'}},
    {t:'cuts',a:'#1a5fa8',b:'#2a1714',bg:'#f2dde0',st:1,cap:{en:'Textured crop',es:'Corte texturizado'}},
    {t:'kids',a:'#e3a008',b:'#c2410c',bg:'#bfe6e8',st:2,cap:{en:'First haircut',es:'Primer corte'}}]},
- spa:{en:'Spa & massage',es:'Spa y masajes',words:{en:['therapist','therapists'],es:['terapeuta','terapeutas']},sample:'Calma Spa',color:'#7b3f8c',
+ spa:{hours:{0:[600,1080],1:[600,1200],2:[600,1200],3:[600,1200],4:[600,1200],5:[600,1200],6:[540,1200]},en:'Spa & massage',es:'Spa y masajes',words:{en:['therapist','therapists'],es:['terapeuta','terapeutas']},sample:'Calma Spa',color:'#7b3f8c',
   art:{en:'Stacked spa stones and a leaf',es:'Piedras de spa apiladas y una hoja'},
   feat:['bundles','packages','gifts','waitlist','deposit'],
   cats:[{id:'massage',en:'Massage',es:'Masajes'},{id:'facial',en:'Facials',es:'Faciales'},{id:'body',en:'Body treatments',es:'Tratamientos corporales'}],
@@ -514,7 +521,7 @@ const PRESETS={
   pkgs:[{en:'5 Swedish massages',es:'5 masajes suecos',svc:'swedish',n:5,price:400},{en:'3 hydrating facials',es:'3 faciales hidratantes',svc:'hydra',n:3,price:320}],
   notes:['Medium pressure. Avoid lower back.','Prefiere aceite sin aroma.','Embarazada, segundo trimestre: solo de lado.','Sensitive skin; use the gentle line.','','Likes the room warm.','Regalo de cumpleaños de su esposo.'],
   photos:[]},
- fitness:{en:'Personal training',es:'Entrenamiento personal',words:{en:['trainer','trainers'],es:['entrenador','entrenadores']},sample:'Core Lab Fitness',color:'#3d6fd6',
+ fitness:{hours:{0:[480,720],1:[360,1200],2:[360,1200],3:[360,1200],4:[360,1200],5:[360,1200],6:[420,780]},en:'Personal training',es:'Entrenamiento personal',words:{en:['trainer','trainers'],es:['entrenador','entrenadores']},sample:'Core Lab Fitness',color:'#3d6fd6',
   art:{en:'A dumbbell',es:'Una mancuerna'},
   feat:['packages','waitlist'],
   cats:[{id:'pt',en:'Training sessions',es:'Sesiones de entrenamiento'},{id:'assess',en:'Assessments',es:'Evaluaciones'},{id:'nutrition',en:'Nutrition',es:'Nutrición'}],
@@ -525,7 +532,7 @@ const PRESETS={
   pkgs:[{en:'10 sessions, 60 min',es:'10 sesiones de 60 min',svc:'pt60',n:10,price:650},{en:'5 sessions, 30 min',es:'5 sesiones de 30 min',svc:'pt30',n:5,price:200}],
   notes:['Goal: first half marathon in March.','Lesión en la rodilla izquierda: evitar saltos.','Prefers early mornings before work.','Training for a wedding in June.','','Vegetarian. Wants a meal plan.','Viene con su pareja los martes.'],
   photos:[]},
- clinic:{en:'Health clinic',es:'Clínica de salud',words:{en:['provider','providers'],es:['profesional','profesionales']},sample:'Bayside Wellness',color:'#138a92',
+ clinic:{hours:{0:null,1:[480,1080],2:[480,1080],3:[480,1080],4:[480,1080],5:[480,1080],6:[540,780]},en:'Health clinic',es:'Clínica de salud',words:{en:['provider','providers'],es:['profesional','profesionales']},sample:'Bayside Wellness',color:'#138a92',
   art:{en:'A heart with a pulse line',es:'Un corazón con una línea de pulso'},
   feat:['packages','waitlist','deposit'],
   cats:[{id:'physio',en:'Physical therapy',es:'Fisioterapia'},{id:'chiro',en:'Chiropractic',es:'Quiropráctica'},{id:'acu',en:'Acupuncture',es:'Acupuntura'}],
@@ -537,7 +544,7 @@ const PRESETS={
   pkgs:[{en:'6 PT follow-ups',es:'6 seguimientos de fisioterapia',svc:'ptfu',n:6,price:450},{en:'5 adjustments',es:'5 ajustes',svc:'adjust',n:5,price:260}],
   notes:['Post-op ACL, week 6. Surgeon clearance on file.','Dolor lumbar crónico. Trae su resonancia.','Prefers a female provider.','Desk job; neck and shoulder tension.','','Needle-sensitive: start gentle.','Necesita factura para su seguro.'],
   photos:[]},
- pet:{en:'Pet grooming',es:'Estética de mascotas',words:{en:['groomer','groomers'],es:['peluquero','peluqueros']},sample:'Happy Paws Grooming',color:'#d6336c',
+ pet:{hours:{0:null,1:[480,1080],2:[480,1080],3:[480,1080],4:[480,1080],5:[480,1080],6:[480,960]},en:'Pet grooming',es:'Estética de mascotas',words:{en:['groomer','groomers'],es:['peluquero','peluqueros']},sample:'Happy Paws Grooming',color:'#d6336c',
   art:{en:'A paw print',es:'Una huella de pata'},
   feat:['bundles','loyalty','gifts','gallery','waitlist'],
   cats:[{id:'small',en:'Small dogs',es:'Perros pequeños'},{id:'large',en:'Large dogs',es:'Perros grandes'},{id:'cats',en:'Cats',es:'Gatos'},{id:'extras',en:'Add-ons',es:'Extras'}],
@@ -553,7 +560,20 @@ const PRESETS={
    {t:'large',a:'#e3a008',b:'#c2410c',bg:'#efe2d6',st:1,cap:{en:'Fresh and fluffy',es:'Limpio y esponjoso'}},
    {t:'cats',a:'#138a92',b:'#3d6fd6',bg:'#e8eef0',st:2,cap:{en:'Calm cat groom',es:'Aseo de gato tranquilo'}},
    {t:'small',a:'#7b3f8c',b:'#d6336c',bg:'#bfe6e8',st:0,cap:{en:'Show-ready poodle',es:'Poodle listo para exhibición'}}]},
- other:{en:'Other business',es:'Otro negocio',words:{en:['team member','team members'],es:['miembro del equipo','miembros del equipo']},sample:'My Business',color:'#ff5a3c',
+ immigration:{hours:{0:null,1:[540,1020],2:[540,1020],3:[540,1020],4:[540,1080],5:[540,1020],6:[600,840]},en:'Immigration services',es:'Servicios de inmigración',words:{en:['specialist','specialists'],es:['especialista','especialistas']},sample:'Puentes Immigration Services',color:'#1f4e8c',
+  art:{en:'A passport with an approval stamp',es:'Un pasaporte con un sello de aprobación'},
+  feat:['deposit','waitlist','packages'],
+  cats:[{id:'consult',en:'Consultations',es:'Consultas'},{id:'family',en:'Family & residency',es:'Familia y residencia'},{id:'work',en:'Work & renewals',es:'Trabajo y renovaciones'},{id:'citizen',en:'Citizenship',es:'Ciudadanía'}],
+  staff:[{name:'Atty. Morales',c:'#1f4e8c',does:['consult','family','citizen']},{name:'Paola',c:'#138a92',does:['work','citizen']},{name:'Jorge',c:'#e3a008',does:['consult','family','work']}],
+  svc:[S('screen','consult','Free 15-min phone screening','Llamada inicial gratis de 15 min',0,15),S('consult','consult','Initial consultation','Consulta inicial',150,60),S('review','consult','Case review follow-up','Seguimiento de su caso',75,30),
+   S('petition','family','Family petition intake','Inicio de petición familiar',250,90),S('adjust','family','Green card (adjustment) intake','Inicio de residencia (ajuste de estatus)',300,90),
+   S('ead','work','Work permit application prep','Preparación de permiso de trabajo',150,60),S('renew','work','Green card renewal prep','Preparación de renovación de residencia',150,45),
+   S('n400','citizen','Citizenship application prep','Preparación de solicitud de ciudadanía',300,90),S('mock','citizen','Citizenship interview practice','Práctica para la entrevista de ciudadanía',75,45)],
+  bun:[{en:'Citizenship prep + interview practice',es:'Ciudadanía + práctica de entrevista',items:['n400','mock'],off:10}],
+  pkgs:[{en:'3 interview practice sessions',es:'3 prácticas de entrevista',svc:'mock',n:3,price:195}],
+  notes:['Needs a Spanish interpreter at the interview.','Trae copia de pasaporte y acta de nacimiento.','Biometrics appointment already scheduled.','Prefers evening calls after 5 pm.','','Waiting on a receipt notice; check status next visit.','Viene con su esposo; ambos aplican.'],
+  photos:[]},
+ other:{hours:{0:null,1:[540,1020],2:[540,1020],3:[540,1020],4:[540,1020],5:[540,1020],6:null},en:'Other business',es:'Otro negocio',words:{en:['team member','team members'],es:['miembro del equipo','miembros del equipo']},sample:'My Business',color:'#ff5a3c',
   art:{en:'A calendar',es:'Un calendario'},
   feat:['waitlist'],
   cats:[{id:'general',en:'Services',es:'Servicios'}],
@@ -579,6 +599,7 @@ function heroObj(type){
  if(type==='fitness')return `<rect x="120" y="292" width="212" height="16" rx="8" fill="#8b8b94"/><rect x="196" y="288" width="60" height="24" rx="8" fill="${g}"/><rect x="128" y="230" width="28" height="140" rx="9" fill="#2a1714"/><rect x="158" y="248" width="22" height="104" rx="7" fill="#3d2b26"/><rect x="272" y="248" width="22" height="104" rx="7" fill="#3d2b26"/><rect x="296" y="230" width="28" height="140" rx="9" fill="#2a1714"/><rect x="134" y="240" width="6" height="110" rx="3" fill="#fff" opacity=".25"/>`;
  if(type==='clinic')return `<path d="M226 362C150 306 126 266 126 232c0-30 24-54 54-54 20 0 36 11 46 28 10-17 26-28 46-28 30 0 54 24 54 54 0 34-24 74-100 130z" fill="${g}"/><path d="M138 262h42l14-30 22 60 18-44 12 14h70" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
  if(type==='pet')return `<ellipse cx="226" cy="312" rx="64" ry="52" fill="${g}"/><ellipse cx="152" cy="246" rx="24" ry="30" transform="rotate(-24 152 246)" fill="${g}"/><ellipse cx="198" cy="206" rx="24" ry="32" transform="rotate(-8 198 206)" fill="${g}"/><ellipse cx="256" cy="206" rx="24" ry="32" transform="rotate(8 256 206)" fill="${g}"/><ellipse cx="302" cy="246" rx="24" ry="30" transform="rotate(24 302 246)" fill="${g}"/>`;
+ if(type==='immigration')return `<rect x="150" y="140" width="144" height="204" rx="14" fill="#1f3a68"/><rect x="150" y="140" width="16" height="204" rx="6" fill="#162b4f"/><circle cx="230" cy="222" r="38" stroke="#e3c26a" stroke-width="5" fill="none"/><ellipse cx="230" cy="222" rx="16" ry="38" stroke="#e3c26a" stroke-width="4" fill="none"/><path d="M192 222h76M198 202h64M198 242h64" stroke="#e3c26a" stroke-width="4"/><rect x="190" y="286" width="80" height="9" rx="4.5" fill="#e3c26a"/><rect x="204" y="304" width="52" height="7" rx="3.5" fill="#e3c26a" opacity=".7"/><g transform="rotate(-14 308 318)"><circle cx="308" cy="318" r="40" fill="#fff" opacity=".9"/><circle cx="308" cy="318" r="34" stroke="${g}" stroke-width="6" fill="none"/><path d="M292 318l11 11 20-22" stroke="${g}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
  if(type==='other'){
   let dots='';for(let j=0;j<3;j++)for(let i=0;i<4;i++)dots+=i===2&&j===1?`<circle cx="${172+i*36}" cy="${252+j*34}" r="13" fill="${g}"/><path d="M${166+i*36} ${252+j*34}l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<circle cx="${172+i*36}" cy="${252+j*34}" r="9" fill="#f3d9cf"/>`;
   return `<rect x="140" y="176" width="172" height="186" rx="20" fill="#fff"/><path d="M140 222v-26a20 20 0 0 1 20-20h132a20 20 0 0 1 20 20v26z" fill="${g}"/><rect x="178" y="158" width="12" height="36" rx="6" fill="#2a1714"/><rect x="262" y="158" width="12" height="36" rx="6" fill="#2a1714"/>${dots}`;
@@ -592,6 +613,7 @@ function applyPreset(type,o={}){
  const P=PRESETS[type]?PRESETS[type]:PRESETS.salon;if(!PRESETS[type])type='salon';
  BRAND={type,name:o.name||P.sample,area:o.area??'South Tampa',color:o.color||P.color,address:'1234 S MacDill Ave, Tampa, FL 33629',phone:'(813) 555-0142',
   feat:o.feat?{...o.feat}:Object.fromEntries(FEATS.map(f=>[f,P.feat.includes(f)])),sample:o.sample!==false};
+ HOURS=copyHours(o.hours||P.hours);
  CATS=P.cats.map(c=>({...c}));
  const team=o.team&&o.team.length?o.team:P.staff.map(s=>s.name);
  STAFF=team.map((name,i)=>({id:'st'+i,name,c:P.staff[i]?.c||TEAMC[i%TEAMC.length],does:P.staff[i]?[...P.staff[i].does]:CATS.map(c=>c.id)}));
@@ -742,7 +764,7 @@ function renderSite(){
  $('#loyBig').textContent=tf('loyT',{n:LOY.n,p:LOY.p});
  $('#pkgList').innerHTML=PKGS.map(k=>{const sv=svc(k.svc);return `<div class="pk"><b>${esc(nm(k))}</b> · ${$$(k.price)}<br><span class="small">${k.n} ${t('sessions')}${sv?' · '+tf('vsSingle',{x:$$(sv.price*k.n-k.price)}):''}</span></div>`}).join('');
  renderGift();
- const days=[0,2,3,4,5,6,1];
+ const days=[1,2,3,4,5,6,0];
  $('#hoursT').innerHTML=days.map(d=>{const h=HOURS[d];const dn=new Date(2023,0,1+d).toLocaleDateString(loc(),{weekday:'long'});return `<tr><td>${dn}</td><td>${h?fmtT(h[0])+' – '+fmtT(h[1]):t('closed')}</td></tr>`}).join('');
  renderBook();
 }
@@ -858,12 +880,14 @@ function dCal(){
  const live=day.filter(a=>a.status!=='cancelled'&&a.kind!=='block');
  const h=HOURS[parse(calDate).getDay()];
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+ const oh=Object.values(HOURS).filter(Boolean),ap=day.filter(a=>a.status!=='cancelled');
+ const OPEN=Math.floor(Math.min(...oh.map(x=>x[0]),...ap.map(a=>a.start),540)/60)*60,CLOSE_MAX=Math.ceil(Math.max(...oh.map(x=>x[1]),...ap.map(a=>a.start+a.dur),OPEN+480)/60)*60,NH=(CLOSE_MAX-OPEN)/60,GH=NH*66;
  let g;
  if(calView==='grid'){
-  g=`<div class="cal" id="calGrid"><div class="ch"></div>${STAFF.map(s=>`<div class="ch"><span class="dot" style="background:${s.c}"></span>${s.name}</div>`).join('')}`;
+  g=`<div class="cal" id="calGrid" style="grid-template-columns:46px repeat(${STAFF.length},minmax(110px,1fr));--gh:${GH}px"><div class="ch"></div>${STAFF.map(s=>`<div class="ch"><span class="dot" style="background:${s.c}"></span>${s.name}</div>`).join('')}`;
   if(!h)g+=`<div class="closed">${t('closed')}</div>`;
   else{
-   g+=`<div class="times">${[...Array(12)].map((_,i)=>`<span style="top:${i===0?8:i===11?718:i*66}px">${fmtT(OPEN+i*60).replace(':00','')}</span>`).join('')}</div>`;
+   g+=`<div class="times">${[...Array(NH+1)].map((_,i)=>`<span style="top:${i===0?8:i===NH?GH-8:i*66}px">${fmtT(OPEN+i*60).replace(':00','')}</span>`).join('')}</div>`;
    const nowLine=calDate===T&&nowM>OPEN&&nowM<CLOSE_MAX?`<div class="now" style="top:${(nowM-OPEN)*PX}px"></div>`:'';
    const preOff=h[0]>OPEN?`<div class="offhrs" style="top:0;height:${(h[0]-OPEN)*PX}px"></div>`:'';
    const postOff=h[1]<CLOSE_MAX?`<div class="offhrs" style="top:${(h[1]-OPEN)*PX}px;height:${(CLOSE_MAX-h[1])*PX}px"></div>`:'';
@@ -1069,12 +1093,18 @@ function featGrid(type,cur,pfx){
  const P=PRESETS[type]||PRESETS.salon;
  return `<div class="feats">${FEATS.map(f=>`<label class="feat"><input type="checkbox" id="${pfx}-f-${f}" data-feat="${f}" data-pfx="${pfx}"${cur[f]?' checked':''}><span><b>${t('f_'+f)}</b>${P.feat.includes(f)?` <span class="badge">${t('recommended')}</span>`:''}<br><span class="small mute">${t('fd_'+f)}</span></span></label>`).join('')}</div>`;
 }
+const dayName=d=>new Date(2023,0,1+d).toLocaleDateString(loc(),{weekday:'long'});
+function hoursEditor(H,pfx){
+ const opts=sel=>{let o='';for(let m=300;m<=1410;m+=30)o+=`<option value="${m}"${m===sel?' selected':''}>${fmtT(m)}</option>`;return o};
+ return `<div class="hrs">${[1,2,3,4,5,6,0].map(d=>{const h=H[d],dn=dayName(d);return `<div class="hrow"><label class="hday"><input type="checkbox" id="${pfx}-ho-${d}" data-hopen="${d}" data-pfx="${pfx}"${h?' checked':''}>${cap1(dn)}</label>${h?`<select id="${pfx}-hf-${d}" data-hfrom="${d}" data-pfx="${pfx}" aria-label="${esc(dn)}: ${t('hFrom')}">${opts(h[0])}</select><span class="mute" aria-hidden="true">–</span><select id="${pfx}-ht-${d}" data-hto="${d}" data-pfx="${pfx}" aria-label="${esc(dn)}: ${t('hTo')}">${opts(h[1])}</select>`:`<span class="mute small">${t('closed')}</span>`}</div>`}).join('')}</div>`;
+}
 function dSet(){
  const ty=curType(),P=PRESETS[ty];
  $('#dbody').innerHTML=`<div class="wgrid">
  <div class="box"><h2>${t('setTypeH')}</h2><div class="tcur">${icon(ty,34)}<div><b>${esc(nm(P))}</b><br><span class="small mute">${esc(CATS.map(c=>nm(c)).join(' · '))}</span></div></div><button class="btn ghost" data-act="onb" style="margin-top:14px">${t('chType')}</button></div>
  <div class="box"><h2>${t('teamH')}</h2><p class="small mute">${t('teamP')}</p>${STAFF.map(s=>`<div class="trow"><input type="color" id="stc-${s.id}" value="${s.c}" data-stc="${s.id}" aria-label="${t('color')}: ${esc(s.name)}"><input id="stn-${s.id}" value="${esc(s.name)}" data-stn="${s.id}" aria-label="${t('memberName')}"><button class="del" data-act="delStaff" data-v="${s.id}" aria-label="${t('remove')}: ${esc(s.name)}">×</button></div>`).join('')}<button class="btn ghost" data-act="addStaff" style="margin-top:6px">+ ${t('addMember')}</button></div>
  </div>
+ <div class="box" style="margin-top:20px;max-width:640px"><h2>${t('hrsH')}</h2><p class="small mute">${t('hrsP')}</p>${hoursEditor(HOURS,'set')}</div>
  <h2 style="margin-top:32px">${t('featH')}</h2><p class="mute">${t('featP')}</p>${featGrid(ty,curFeat(),'set')}`;
 }
 
@@ -1085,6 +1115,7 @@ function pickType(id){
  onb.team=onb.switching?STAFF.map(s=>s.name):P.staff.map(s=>s.name);
  onb.feat=Object.fromEntries(FEATS.map(f=>[f,P.feat.includes(f)]));
  if(!onb.colorSet)onb.color=P.color;
+ onb.hours=copyHours(onb.switching?HOURS:P.hours);
 }
 function openOnb(switching){
  onb={step:0,switching,first:!switching,type:null,name:switching?BRAND.name:'',area:switching?BRAND.area:'',color:switching?BRAND.color:null,colorSet:switching,team:[],feat:{},sample:switching?BRAND.sample!==false:true};
@@ -1109,7 +1140,8 @@ function renderOnb(){
   b=`<h2 id="onbT" tabindex="-1">${t('onbBizH')}</h2><p class="mute">${t('onbBizP')}</p>
   <label class="field">${t('bName')}<input id="onb-name" autocomplete="organization" placeholder="${esc(P.sample)}" value="${esc(onb.name)}"></label>
   <label class="field">${t('bArea')}<input id="onb-area" placeholder="South Tampa" value="${esc(onb.area)}"></label>
-  <div class="field">${t('bColor')}<div class="swatches">${[...new Set([P.color,...SWATCH])].map(c=>`<button class="sw" style="background:${c}" data-act="ocolor" data-v="${c}" aria-pressed="${onb.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" id="onb-color" value="${onb.color}" aria-label="${t('bColor')}"></div></div>`;
+  <div class="field">${t('bColor')}<div class="swatches">${[...new Set([P.color,...SWATCH])].map(c=>`<button class="sw" style="background:${c}" data-act="ocolor" data-v="${c}" aria-pressed="${onb.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" id="onb-color" value="${onb.color}" aria-label="${t('bColor')}"></div></div>
+  <h3>${t('hrsH')}</h3><p class="small mute">${t('hrsP')}</p>${hoursEditor(onb.hours,'onb')}`;
  }else if(n===2){
   b=`<h2 id="onbT" tabindex="-1">${t('onbTeamH')}</h2><p class="mute">${t('onbTeamP')}</p>
   ${onb.team.map((nmv,i)=>`<div class="trow"><span class="dot" style="background:${P.staff[i]?.c||TEAMC[i%TEAMC.length]}"></span><input id="onb-m-${i}" data-oteam="${i}" value="${esc(nmv)}" placeholder="${t('memberName')}" aria-label="${t('memberName')} ${i+1}">${onb.team.length>1?`<button class="del" data-act="odelm" data-v="${i}" aria-label="${t('remove')}">×</button>`:''}</div>`).join('')}
@@ -1128,7 +1160,7 @@ function renderOnb(){
 }
 function finishOnb(){
  const o=onb,team=o.team.map(s=>s.trim()).filter(Boolean);
- applyPreset(o.type,{name:o.name.trim(),area:o.area.trim(),color:o.color,feat:o.feat,team,sample:o.sample});
+ applyPreset(o.type,{hours:o.hours,name:o.name.trim(),area:o.area.trim(),color:o.color,feat:o.feat,team,sample:o.sample});
  bk=freshBk();selAppt=null;sideForm=null;calDate=T;cat='all';
  if(o.first){mode='site';save()}else dtab='set';
  closeOnb();saveData();renderAll();scrollTo(0,0);
@@ -1139,7 +1171,7 @@ function finishOnb(){
 let undoFn=null,toastT;
 function toast(text,undo){const el=$('#toast');el.innerHTML=`<span>${esc(text)}</span>${undo?`<button data-act="undo">${t('undo')}</button>`:''}`;el.hidden=false;undoFn=undo||null;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;undoFn=null},6000)}
 function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView}))}catch(e){}}
-function saveData(){try{localStorage.setItem('cita-data-v1',JSON.stringify({CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}))}catch(e){}}
+function saveData(){try{localStorage.setItem('cita-data-v1',JSON.stringify({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}))}catch(e){}}
 function onCoral(hex){
  const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex||'');
  if(!m)return'#fff';
@@ -1248,7 +1280,7 @@ document.addEventListener('click',e=>{
  else if(act==='color'){BRAND.color=v;applyBrand();saveData();dWeb()}
  else if(act==='delPhoto'){const i=PHOTOS.findIndex(p=>p.id===+v),p=PHOTOS[i];PHOTOS.splice(i,1);saveData();dWeb();toast(t('deleted'),()=>{PHOTOS.splice(i,0,p);saveData();dWeb()})}
  else if(act==='cli'){openCli=openCli===v?null:v;$('#cliList').innerHTML=cliRows(cliFilter())}
- else if(act==='resetDemo'){applyPreset(curType(),{name:BRAND.name,area:BRAND.area,color:BRAND.color,feat:curFeat(),team:STAFF.map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
+ else if(act==='resetDemo'){applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,color:BRAND.color,feat:curFeat(),team:STAFF.map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
  else if(act==='onb')openOnb(true);
  else if(act==='otype'){pickType(v);renderOnb();$(`[data-act=otype][data-v=${v}]`)?.focus()}
  else if(act==='onext'){if(!onb.type)return;onb.step=Math.min(3,onb.step+1);renderOnb();$('#onbT')?.focus()}
@@ -1312,6 +1344,13 @@ document.addEventListener('change',e=>{
   toast(tf(x.checked?'featOn':'featOff',{f:t('f_'+f)}));
  }
  else if(x.id==='onb-sample')onb.sample=x.checked;
+ else if(x.dataset.hopen||x.dataset.hfrom||x.dataset.hto){
+  const isOnb=x.dataset.pfx==='onb',H=isOnb?onb.hours:HOURS,d=+(x.dataset.hopen||x.dataset.hfrom||x.dataset.hto);
+  if(x.dataset.hopen)H[d]=x.checked?[...(Object.values(H).find(Boolean)||[540,1020])]:null;
+  else if(H[d]){const v=+x.value;if(x.dataset.hfrom){H[d][0]=v;if(H[d][1]<=v)H[d][1]=Math.min(1440,v+60)}else{H[d][1]=v;if(H[d][0]>=v)H[d][0]=Math.max(300,v-60)}}
+  if(isOnb)renderOnb();else{bk.date=null;bk.start=null;saveData();renderSite();dSet()}
+  $('#'+x.id)?.focus();
+ }
  else if(x.dataset.stn){const st=STAFF.find(y=>y.id===x.dataset.stn);if(st&&!x.value.trim())x.value=st.name}
  else if(x.dataset.svc&&x.dataset.f==='cat'){const s=svc(x.dataset.svc);if(s){s.cat=x.value;saveData();dSvc();$(`#s-${s.id}-cat`)?.focus()}}
  else if(x.dataset.catstaff){const st=STAFF.find(y=>y.id===x.dataset.st),c=x.dataset.catstaff;if(st){st.does=st.does.filter(z=>z!==c);if(x.checked)st.does.push(c);saveData();dSvc();$(`#${x.id}`)?.focus()}}
@@ -1348,16 +1387,16 @@ document.addEventListener('pointerup',e=>{
 });
 document.addEventListener('pointercancel',()=>{if(drag){drag=null;dCal()}});
 
-window.claude?.hot?.snapshot?.(()=>({CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}));
+window.claude?.hot?.snapshot?.(()=>({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}));
 const start=d=>{
  let firstRun=false;
  try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView}catch(e){}
- if(d&&d.APPTS&&d.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}=d);if(d.CATS)CATS=d.CATS;STAFF=d.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
+ if(d&&d.APPTS&&d.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}=d);if(d.CATS)CATS=d.CATS;if(d.HOURS)HOURS=copyHours(d.HOURS);STAFF=d.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
  else{
   try{
    const sv=JSON.parse(localStorage.getItem('cita-data-v1')||'null');
    if(!sv)firstRun=true;
-   if(sv&&sv.APPTS&&sv.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}=sv);if(sv.CATS)CATS=sv.CATS;STAFF=sv.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
+   if(sv&&sv.APPTS&&sv.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}=sv);if(sv.CATS)CATS=sv.CATS;if(sv.HOURS)HOURS=copyHours(sv.HOURS);STAFF=sv.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
   }catch(e){}
  }
  ensureCats();
