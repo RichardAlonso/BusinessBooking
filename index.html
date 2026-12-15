@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1714">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Salon booking prototype</title>
 <meta name="claude:search" content="A bilingual English and Spanish prototype of an appointment booking platform for salons, barbershops, spas, personal trainers, health clinics, pet groomers, immigration services and other service businesses, with a first-run setup that picks the business type and features. The client website has services, bundles, a portfolio gallery, gift cards, packages, loyalty rewards, a waitlist and online booking that recognizes returning clients and applies package sessions, loyalty rewards and gift card codes, with a WhatsApp reminder preview. The stylist dashboard has a drag-to-reschedule calendar with time blocks, walk-in bookings, a phone list view, editable prices, a bundle builder, rewards, client notes, insights and code to add booking to an existing website. Similar to Booksy, Fresha or Vagaro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -250,14 +254,87 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
 .hrow>.small{grid-column:2/-1}
 .hday{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
 .hday input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--coral)}
+
+/* phones */
+button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.seg .sh,.calnav .sh{display:none}
+.line button{min-height:44px}
+.cp,.gapply button,.gapply input,.link button,#toast button{min-height:44px}
+.resetb{min-height:44px}
+@media(prefers-reduced-motion:no-preference){.btn,.chip,.add,.cp,.bnav button,.mitem,.type{transition:transform .12s ease-out,background .15s}.btn:active,.chip:active,.add:active,.cp:active,.type:active,.mitem:active{transform:scale(.97)}}
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 -6px 24px rgb(0 0 0/.18)}
+.cartbar .btn{flex:none}
+body.hasbar{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.hasbar #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.bnav,.dclose,.dscrim{display:none}
+.msheet{position:fixed;inset:0;z-index:46;display:flex;align-items:flex-end}
+.mscrim,.dscrim{position:fixed;inset:0;background:rgb(20 10 8/.5)}
+.mpanel{position:relative;width:100%;background:var(--bg);border-radius:20px 20px 0 0;padding:0 0 calc(12px + env(safe-area-inset-bottom));max-height:80dvh;overflow:auto}
+.mitem{display:block;width:100%;text-align:left;min-height:52px;padding:0 22px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}
+.mitem[aria-pressed=true]{color:var(--cink)}
+@media(max-width:860px){
+ .detail.open{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:45;max-height:85dvh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgb(0 0 0/.25)}
+ .detail.open .dclose{display:flex;align-items:center;justify-content:center;float:right;margin:-6px -8px 0 8px}
+ .dscrim{display:block;z-index:44}
+}
+@media(max-width:640px){
+ .bar{flex-wrap:nowrap;justify-content:space-between;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
+ .brand{font-size:0;gap:0}.brand small{display:none}
+ .seg button{min-height:44px;min-width:44px;padding:0 12px}
+ .seg .lg{display:none}.seg .sh{display:inline}
+ .band{padding-block:24px}
+ .hero h1{font-size:34px}
+ .lead{font-size:16px}
+ .dhead{padding-top:16px}
+ .dhead h1{font-size:24px;margin-bottom:4px}
+ .dhead .mute{font-size:14px;margin:0}
+ .link{width:100%;font-size:14px;padding-left:14px}
+ .link>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .dhead .tabs{display:none}
+ .dhead{padding-bottom:14px}
+ #dash{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .bnav[hidden]{display:none!important}
+ .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:12px;font-weight:600;color:var(--mute)}
+ .bnav button[aria-pressed=true]{color:var(--cink)}
+ .bnav button[aria-pressed=true] svg{stroke-width:2.6}
+ body:has(#bnav:not([hidden])) #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+ .calnav strong{flex:1;margin:0;font-size:20px}
+ .calnav .lg{display:none}.calnav .sh{display:inline}
+ .calacts{margin-left:0!important;width:100%;flex-wrap:nowrap!important}.calacts .btn{flex:1;padding:0 10px}
+ .dhead [data-i=sample]{display:none}
+ .calnav>.mute{flex:1 1 100%;order:5;font-size:14px;margin-top:-2px}
+ .dhead .resetb{display:block;margin:0}
+ .agenda button{grid-template-columns:76px minmax(0,1fr) auto;gap:8px}
+ .agenda button>span:first-child b{white-space:nowrap}
+ .obox{max-height:100dvh;height:100dvh;border-radius:0}
+ .onb{padding:0}
+ .obody{padding:18px 16px}
+ .ohead{padding-top:calc(10px + env(safe-area-inset-top))}
+ .ofoot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ .types{grid-template-columns:1fr 1fr}
+ .type{min-height:0;padding:12px}
+ .hrow{grid-template-columns:1fr 1fr;row-gap:2px}
+ .hrow .hday{grid-column:1/-1}
+ .hrow>span[aria-hidden]{display:none}
+ .hrow>.small{grid-column:1/-1;margin:-6px 0 4px 32px}
+ table.t.cards thead{display:none}
+ table.t.cards,table.t.cards tbody{display:block}
+ table.t.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;margin-bottom:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;position:relative}
+ table.t.cards td{display:block;border:0;padding:0;width:auto}
+ table.t.cards td[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:3px}
+ table.t.cards td.full{grid-column:1/-1}
+ table.t.cards td.full:first-child{padding-right:44px}
+ table.t.cards td.x{position:absolute;top:4px;right:2px}
+}
 </style>
 </head>
 <body>
 <header class="bar">
   <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#ff5a3c"/><path d="M8 13.5l3.2 3.2L18.5 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Cita <small data-i="proto">Prototype</small></div>
   <div class="seg" role="group" id="g-view" aria-label="View">
-    <button id="m-site" data-act="mode" data-v="site" data-i="mSite">Client website</button>
-    <button id="m-dash" data-act="mode" data-v="dash" data-i="mDash">Business dashboard</button>
+    <button id="m-site" data-act="mode" data-v="site"><span class="lg" data-i="mSite">Client website</span><span class="sh" data-i="mSiteS">Website</span></button>
+    <button id="m-dash" data-act="mode" data-v="dash"><span class="lg" data-i="mDash">Business dashboard</span><span class="sh" data-i="mDashS">Dashboard</span></button>
   </div>
   <div class="seg" role="group" id="g-lang" aria-label="Language">
     <button id="l-en" data-act="lang" data-v="en">EN</button>
@@ -272,7 +349,7 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
         <p class="loc" id="hLoc">South Tampa · Nails · Hair · Lashes</p>
         <h1 id="hName">Bella Studio</h1>
         <p class="lead" data-i="heroP">Pick your services, choose your stylist and grab an open time. We'll remind you by WhatsApp or text, in English or Spanish.</p>
-        <a class="btn" href="#book" data-i="bookNow">Book now</a>
+        <a class="btn" href="#menuSec" data-i="bookNow">Book now</a>
         <p class="sample" data-i="sample">Sample salon, prices, photos and clients for this prototype.</p>
       </div>
       <svg class="art" id="heroArt" viewBox="0 0 480 400" role="img" aria-label="Nail polish bottle and a comb in front of a Tampa Bay sunset with a palm tree">
@@ -385,6 +462,9 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mhead"><b id="mTitle"></b><button class="del" id="mClose" data-act="closeModal" aria-label="Close">×</button></div><div id="mbody"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="onb" class="onb" hidden></div>
+<div id="cartBar" class="cartbar" hidden><span id="cartTxt"></span><button class="btn" data-act="goBook" data-i="cartGo">Choose a time</button></div>
+<nav class="bnav" id="bnav" aria-label="Dashboard sections" hidden><button data-act="dtab" data-v="cal" data-bn="cal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i="tCal"></span></button><button data-act="dtab" data-v="cli" data-bn="cli"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i="tCli"></span></button><button data-act="dtab" data-v="svc" data-bn="svc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i="tSvc"></span></button><button data-act="more" data-v="" data-bn="more"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span data-i="moreT"></span></button></nav>
+<div id="moreSheet" class="msheet" hidden><div class="mscrim" data-act="closeMore"></div><div class="mpanel" role="dialog" aria-modal="true" aria-labelledby="moreH"><div class="mhead"><b id="moreH" data-i="moreT">More</b><button class="del" data-act="closeMore" id="moreClose" aria-label="Close">×</button></div><div id="moreList"></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -399,7 +479,7 @@ const today=new Date();today.setHours(0,0,0,0);
 const T=ymd(today);
 
 const I={
-en:{tSet:'Settings',setTypeH:'Business type',chType:'Change business type',typeChanged:'Business type updated',featH:'Features',featP:'Turn on only what you use. Your booking page and this dashboard show only the features that are on.',teamH:'Team',teamP:'Rename people, pick their calendar color or add someone new. Choose who does what in Services.',color:'Color',memberName:'Name',addMember:'Add person',newMember:'New person',hasAppts:'{name} has upcoming appointments. Move or cancel them first.',needOne:'Keep at least one person on the team.',featOn:'{f} is on',featOff:'{f} is off',recommended:'Recommended',newPkg:'Create package',pkgMade:'Package created',
+en:{tSet:'Settings',mSiteS:'Website',mDashS:'Dashboard',moreT:'More',cartGo:'Choose a time',cartN:'{n} · {p}',svcOne:'1 service',svcMany:'{n} services',setTypeH:'Business type',chType:'Change business type',typeChanged:'Business type updated',featH:'Features',featP:'Turn on only what you use. Your booking page and this dashboard show only the features that are on.',teamH:'Team',teamP:'Rename people, pick their calendar color or add someone new. Choose who does what in Services.',color:'Color',memberName:'Name',addMember:'Add person',newMember:'New person',hasAppts:'{name} has upcoming appointments. Move or cancel them first.',needOne:'Keep at least one person on the team.',featOn:'{f} is on',featOff:'{f} is off',recommended:'Recommended',newPkg:'Create package',pkgMade:'Package created',
 f_bundles:'Bundles',f_packages:'Prepaid packages',f_loyalty:'Loyalty rewards',f_gifts:'Gift cards',f_gallery:'Portfolio gallery',f_waitlist:'Waitlist',f_deposit:'Booking deposits',
 fd_bundles:'Sell two or more services together at a discount.',fd_packages:'Clients prepay for several sessions and use them over time.',fd_loyalty:'A discount every few visits, counted automatically by phone number.',fd_gifts:'Clients buy gift cards online and use the code when booking.',fd_gallery:'Show photos of your work on your booking page.',fd_waitlist:'When a day is full, clients join a list and you offer them the next opening.',fd_deposit:'Clients pay 20% when they book, which cuts no-shows.',
 onbHi:'Welcome to Cita',hrsH:'Opening hours',hrsP:'Clients can only book during these hours. Your calendar follows them too.',hFrom:'opens',hTo:'closes',onbStep:'Step {n} of {m}',onbTypeH:'What kind of business do you run?',onbTypeP:"We'll set up categories, services, wording and features that fit. You can change everything later.",onbSwitch:'Switching type replaces your categories, services, team and sample data.',onbBizH:'Tell us about your business',onbBizP:'This shows on your booking page and in reminders. Leave it blank to keep the sample name.',onbTeamH:'Who takes appointments?',onbTeamP:'Add the people clients can book with. You can choose who does what later in Services.',onbFeatH:'Pick your features',onbFeatP:'We turned on what businesses like yours use most. Turn on anything else you want. You can change this anytime in Settings.',onbSample:'Add sample clients and appointments',onbSampleP:'Fills the calendar so you can try everything. Reset or clear it later.',onbNext:'Next',onbBack:'Back',onbDone:'Create my booking page',onbApply:'Apply changes',onbSkip:'Skip and explore a sample salon',onbReady:'Your booking page is ready',newPhoto:'New photo',
@@ -413,7 +493,7 @@ search:'Search clients',visits:'visits',last:'Last visit',spent:'Spent',notes:'N
 brandH:'Your brand',bName:'Business name',bArea:'Area',bColor:'Brand color',brandP:'Your name and color show on your booking page and in reminders.',embH:'Add booking to your website',embP:'Keep the website you already have. Paste one of these into an HTML or Embed block (Wix, Squarespace, WordPress, GoDaddy and Shopify all have one) and clients book without leaving your site.',o1:'Book now button',o1p:'A button that opens your booking page.',o2:'Booking inside your page',o2p:'Your services and calendar show right on your site.',o3:'Floating pop-up',o3p:'A Book button in the corner of every page. Booking opens on top.',noWeb:'No website? Use your link everywhere',p1:'Instagram bio and the Book button on your profile',p2:'Google Business Profile booking link, so you get bookings from Maps',p3:'Facebook page Book now button',p4:'WhatsApp Business profile and status',qrH:'QR code for your station',prevH:'Try it on a website',prevP:'A pretend business website. Click Book now or the floating button.',mNav:'Home|About|Gallery|Contact',mP:'{cats} in {area}.',portH:'Portfolio photos',portP:'Upload photos of your work. They show in “Our work” on your booking page.',upload:'Upload photos',cap:'Caption',by:'By',
 insH:'Last 7 days',rev:'Revenue',apptsK:'Appointments',onlineK:'Booked online',avg:'Average ticket',revDay:'Revenue by day',topSvc:'Most booked services',byStaff:'Revenue by {pro}',client:'Client',svcs:'Services',paidDep:'Deposit paid',when:'When',with:'With',price:'Price',lang:'Language',src:'Source',min:'min',
 viewLbl:'View',langLbl:'Language',prevDay:'Previous day',nextDay:'Next day',closeM:'Close',bookWith:'Book with {name}',resetDemo:'Reset demo data',resetDone:'Demo data reset',bAddr:'Address',bPhone:'Phone',addAppt:'Add booking',newClient:'+ New client',svcLbl:'Service',saveAppt:'Save booking',apptAdded:'Booking added',bookSpot:'Book into open spot',wlBooked:'Booked from waitlist',st_booked:'Booked',welcomeBack:'Welcome back, {name}!',loyAuto:'Loyalty reward applied ({p}% off)',usePkg:'Use 1 session: {pkg} ({n} left)',giftCode:'Gift card code (optional)',apply:'Apply',giftBad:'Code not found or $0 balance.',giftApplied:'Gift card ({code})',pkgCredit:'Package session',loyDisc:'Loyalty ({p}% off)',discounts:'Credits & discounts',noOpenDay:'No open slot fits this service today.',blockTooLong:'Block overlaps an appointment or goes past closing.'},
-es:{tSet:'Ajustes',setTypeH:'Tipo de negocio',chType:'Cambiar tipo de negocio',typeChanged:'Tipo de negocio actualizado',featH:'Funciones',featP:'Activa solo lo que usas. Tu página de reservas y este panel solo muestran las funciones activas.',teamH:'Equipo',teamP:'Cambia nombres, elige el color de cada persona en el calendario o agrega a alguien. Elige quién hace qué en Servicios.',color:'Color',memberName:'Nombre',addMember:'Agregar persona',newMember:'Nueva persona',hasAppts:'{name} tiene citas próximas. Muévelas o cancélalas primero.',needOne:'Deja al menos una persona en el equipo.',featOn:'{f}: activado',featOff:'{f}: desactivado',recommended:'Recomendado',newPkg:'Crear paquete',pkgMade:'Paquete creado',
+es:{tSet:'Ajustes',mSiteS:'Sitio',mDashS:'Panel',moreT:'Más',cartGo:'Elegir horario',cartN:'{n} · {p}',svcOne:'1 servicio',svcMany:'{n} servicios',setTypeH:'Tipo de negocio',chType:'Cambiar tipo de negocio',typeChanged:'Tipo de negocio actualizado',featH:'Funciones',featP:'Activa solo lo que usas. Tu página de reservas y este panel solo muestran las funciones activas.',teamH:'Equipo',teamP:'Cambia nombres, elige el color de cada persona en el calendario o agrega a alguien. Elige quién hace qué en Servicios.',color:'Color',memberName:'Nombre',addMember:'Agregar persona',newMember:'Nueva persona',hasAppts:'{name} tiene citas próximas. Muévelas o cancélalas primero.',needOne:'Deja al menos una persona en el equipo.',featOn:'{f}: activado',featOff:'{f}: desactivado',recommended:'Recomendado',newPkg:'Crear paquete',pkgMade:'Paquete creado',
 f_bundles:'Combos',f_packages:'Paquetes prepagados',f_loyalty:'Recompensas por lealtad',f_gifts:'Tarjetas de regalo',f_gallery:'Galería de trabajos',f_waitlist:'Lista de espera',f_deposit:'Depósitos al reservar',
 fd_bundles:'Vende dos o más servicios juntos con descuento.',fd_packages:'Los clientes pagan varias sesiones por adelantado y las usan con el tiempo.',fd_loyalty:'Un descuento cada cierto número de visitas, contado automáticamente por teléfono.',fd_gifts:'Los clientes compran tarjetas de regalo en línea y usan el código al reservar.',fd_gallery:'Muestra fotos de tu trabajo en tu página de reservas.',fd_waitlist:'Cuando un día está lleno, los clientes se anotan y tú les ofreces el próximo espacio.',fd_deposit:'Los clientes pagan el 20% al reservar, lo que reduce las ausencias.',
 onbHi:'Bienvenido a Cita',hrsH:'Horario de atención',hrsP:'Los clientes solo pueden reservar en este horario. Tu calendario también lo sigue.',hFrom:'abre',hTo:'cierra',onbStep:'Paso {n} de {m}',onbTypeH:'¿Qué tipo de negocio tienes?',onbTypeP:'Prepararemos categorías, servicios, textos y funciones a tu medida. Puedes cambiar todo después.',onbSwitch:'Cambiar el tipo reemplaza tus categorías, servicios, equipo y datos de ejemplo.',onbBizH:'Cuéntanos de tu negocio',onbBizP:'Aparece en tu página de reservas y en los recordatorios. Déjalo en blanco para usar el nombre de ejemplo.',onbTeamH:'¿Quién atiende las citas?',onbTeamP:'Agrega a las personas con quienes los clientes pueden reservar. Después eliges quién hace qué en Servicios.',onbFeatH:'Elige tus funciones',onbFeatP:'Activamos lo que más usan los negocios como el tuyo. Activa lo que quieras. Puedes cambiarlo cuando quieras en Ajustes.',onbSample:'Agregar clientes y citas de ejemplo',onbSampleP:'Llena el calendario para que pruebes todo. Puedes reiniciarlo o borrarlo después.',onbNext:'Siguiente',onbBack:'Atrás',onbDone:'Crear mi página de reservas',onbApply:'Aplicar cambios',onbSkip:'Omitir y ver un salón de ejemplo',onbReady:'Tu página de reservas está lista',newPhoto:'Nueva foto',
@@ -767,6 +847,16 @@ function renderSite(){
  const days=[1,2,3,4,5,6,0];
  $('#hoursT').innerHTML=days.map(d=>{const h=HOURS[d];const dn=new Date(2023,0,1+d).toLocaleDateString(loc(),{weekday:'long'});return `<tr><td>${dn}</td><td>${h?fmtT(h[0])+' – '+fmtT(h[1]):t('closed')}</td></tr>`}).join('');
  renderBook();
+ renderCartBar();
+}
+const isPhone=()=>matchMedia('(max-width:860px)').matches;
+let bookSeen=false;
+function renderCartBar(){
+ const el=$('#cartBar');if(!el)return;
+ const lines=cartLines(),n=cartSvcIds().length;
+ const show=mode==='site'&&!bk.done&&lines.length&&isPhone()&&!bookSeen&&$('#modal').hidden;
+ el.hidden=!show;document.body.classList.toggle('hasbar',!!show);
+ if(show)$('#cartTxt').textContent=tf('cartN',{n:n===1?t('svcOne'):tf('svcMany',{n}),p:$$(lines.reduce((a,l)=>a+l.price,0))});
 }
 function renderGift(){
  let h=`<h3>${t('giftH')}</h3><div class="chips">${[25,50,100,150].map(a=>`<button class="chip sm" data-act="gamt" data-v="${a}" aria-pressed="${gAmt===a}">$${a}</button>`).join('')}</div><div class="row2"><label class="field">${t('gTo')}<input id="g-to" autocomplete="off"></label><label class="field">${t('gFrom')}<input id="g-from" autocomplete="off"></label></div><button class="btn" data-act="mkGift">${t('gMake')}</button><p class="small" style="margin-top:8px">${t('gNote')}</p>`;
@@ -857,7 +947,8 @@ function confirmBooking(){
   giftUsed={code:pr.giftObj.code,amt:pr.giftAmt};
  }
  const a={id:seq++,staff:sid,date:bk.date,start:bk.start,dur:pr.dur,items:itemIds,itemNames:snapItems(itemIds),label:bun?{en:bun.en,es:bun.es}:null,origPrice:pr.subtotal,price:pr.total,loyAmt:pr.loyAmt||0,pkgUsed,giftUsed,client:c.id,status:'confirmed',src:'site',remind:bk.remind,deposit:pr.deposit};
- APPTS.push(a);bk.done=a;saveData();renderBook();
+ APPTS.push(a);bk.done=a;saveData();renderBook();renderCartBar();
+ if(isPhone())$('#book').scrollIntoView({block:'start'});
 }
 function findClient(name,phone,lang){
  const digits=phone.replace(/\D/g,'');
@@ -871,6 +962,8 @@ function renderDash(){
  const vis={bun:on('bundles'),rew:on('loyalty')||on('packages')||on('gifts')};
  if(vis[dtab]===false)dtab='cal';
  document.querySelectorAll('[data-act=dtab]').forEach(b=>{b.hidden=vis[b.dataset.v]===false;b.setAttribute('aria-pressed',b.dataset.v===dtab)});
+ const inMore=!['cal','cli','svc'].includes(dtab);$('[data-bn=more]').setAttribute('aria-pressed',inMore);
+ $('#moreList').innerHTML=['bun','rew','web','ins','set'].filter(k=>vis[k]!==false).map(k=>`<button class="mitem" data-act="dtab" data-v="${k}" aria-pressed="${dtab===k}">${t({bun:'tBun',rew:'tRew',web:'tWeb',ins:'tIns',set:'tSet'}[k])}</button>`).join('');
  $('#dName').textContent=tf('dashT',{name:BRAND.name});
  $('#slugT').textContent=bookUrl().replace('https://','');
  ({cal:dCal,svc:dSvc,bun:dBun,rew:dRew,cli:dCli,web:dWeb,ins:dIns,set:dSet})[dtab]();
@@ -900,9 +993,9 @@ function dCal(){
   g=`<div class="chips"><button class="chip sm" data-act="cstaff" data-v="all" aria-pressed="${calStaff==='all'}">${t('allS')}</button>${STAFF.map(s=>`<button class="chip sm" data-act="cstaff" data-v="${s.id}" aria-pressed="${calStaff===s.id}"><span class="dot" style="background:${s.c}"></span> ${s.name}</button>`).join('')}</div>`;
   g+=!h?`<p class="closed">${t('closed')}</p>`:`<div class="agenda">${rows.map(a=>{const c=CLIENTS.find(x=>x.id===a.client),s=STAFF.find(x=>x.id===a.staff),blk=a.kind==='block';return `<button data-act="appt" data-v="${a.id}" class="${selAppt===a.id?'sel':''}"><span><b>${fmtT(a.start)}</b><br><span class="small mute">${a.dur} ${t('min')}</span></span><span class="${a.status==='cancelled'||a.status==='noshow'?'x':''}"><span class="dot" style="background:${s.c}"></span> <b>${esc(blk?t(a.why):c?.name||'')}</b><br><span class="small mute">${blk?s.name:esc(apptName(a))+' · '+s.name}</span></span><span class="badge">${blk?t('block'):t('st_'+a.status)}</span></button>`}).join('')||`<p class="mute" style="padding:14px">${t('none')}</p>`}</div>`;
  }
- $('#dbody').innerHTML=`<div class="calnav"><strong>${fmtD(calDate,{weekday:'long',month:'long',day:'numeric'})}</strong><span class="mute">${live.length} ${t('appts')} · ${$$(live.reduce((s,a)=>s+a.price,0))} ${t('bookedV')}</span><button class="chip" data-act="day" data-v="-1" aria-label="${esc(t('prevDay'))}">‹</button><button class="chip" data-act="day" data-v="0">${t('todayB')}</button><button class="chip" data-act="day" data-v="1" aria-label="${esc(t('nextDay'))}">›</button></div>
- <div class="calnav"><div class="chips" style="margin:0"><button class="chip sm" data-act="cview" data-v="grid" aria-pressed="${calView==='grid'}">${t('grid')}</button><button class="chip sm" data-act="cview" data-v="list" aria-pressed="${calView==='list'}">${t('list')}</button></div>${h?`<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="apptForm">+ ${t('addAppt')}</button><button class="btn ghost" data-act="blockForm">+ ${t('block')}</button></div>`:''}</div>
- <div class="dgrid"><div class="scroll">${g}</div><aside class="detail">${detail()}</aside></div>`;
+ $('#dbody').innerHTML=`<div class="calnav"><strong><span class="lg">${fmtD(calDate,{weekday:'long',month:'long',day:'numeric'})}</span><span class="sh">${fmtD(calDate)}</span></strong><span class="mute">${live.length} ${t('appts')} · ${$$(live.reduce((s,a)=>s+a.price,0))} ${t('bookedV')}</span><button class="chip" data-act="day" data-v="-1" aria-label="${esc(t('prevDay'))}">‹</button><button class="chip" data-act="day" data-v="0">${t('todayB')}</button><button class="chip" data-act="day" data-v="1" aria-label="${esc(t('nextDay'))}">›</button></div>
+ <div class="calnav"><div class="chips" style="margin:0"><button class="chip sm" data-act="cview" data-v="grid" aria-pressed="${calView==='grid'}">${t('grid')}</button><button class="chip sm" data-act="cview" data-v="list" aria-pressed="${calView==='list'}">${t('list')}</button></div>${h?`<div class="calacts" style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="apptForm">+ ${t('addAppt')}</button><button class="btn ghost" data-act="blockForm">+ ${t('block')}</button></div>`:''}</div>
+ <div class="dgrid"><div class="scroll">${g}</div>${(selAppt||sideForm)?'<div class="dscrim" data-act="closeDetail"></div>':''}<aside class="detail${(selAppt||sideForm)?' open':''}" aria-label="${esc(t('pick'))}">${(selAppt||sideForm)?`<button class="del dclose" data-act="closeDetail" aria-label="${t('close')}">×</button>`:''}${detail()}</aside></div>`;
 }
 function apptFormSvcOpts(sid){
  const s=STAFF.find(x=>x.id===sid)||STAFF[0];
@@ -1003,8 +1096,8 @@ function tryMove(a,sid,start){
 }
 function dSvc(){
  const catOpts=cur=>CATS.map(c=>`<option value="${esc(c.id)}"${c.id===cur?' selected':''}>${esc(nm(c))}</option>`).join('');
- const cats=`<h2>${t('catH')}</h2><p class="small mute">${t('catNote')}</p><div class="scroll"><table class="t"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('whoDoes')}</th><th></th></tr></thead><tbody>${CATS.map(c=>`<tr><td><input id="c-${c.id}-en" data-cat="${c.id}" data-f="en" value="${esc(c.en)}" aria-label="${t('colEn')}"></td><td><input id="c-${c.id}-es" data-cat="${c.id}" data-f="es" value="${esc(c.es)}" aria-label="${t('colEs')}"></td><td><div class="who">${STAFF.map(st=>`<label><input type="checkbox" id="cs-${c.id}-${st.id}" data-catstaff="${c.id}" data-st="${st.id}"${st.does.includes(c.id)?' checked':''}>${esc(st.name)}</label>`).join('')}</div></td><td><button class="del" data-act="delCat" data-v="${c.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div><button class="btn ghost" style="margin-top:10px" data-act="addCat">+ ${t('addCat')}</button>`;
- const groups=CATS.map(c=>{const list=SVC.filter(s=>s.cat===c.id),nobody=!STAFF.some(st=>st.does.includes(c.id));return `<h2 style="margin-top:28px" id="ch-${c.id}">${esc(nm(c))}</h2>${nobody&&list.length?`<p class="small" style="color:#b42318">${t('noOne')}</p>`:''}${list.length?`<div class="scroll"><table class="t"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('colPrice')}</th><th>${t('colMin')}</th><th>${t('colCat')}</th><th></th></tr></thead><tbody>${list.map(s=>`<tr><td><input id="s-${s.id}-en" data-svc="${s.id}" data-f="en" value="${esc(s.en)}" aria-label="${t('colEn')}"></td><td><input id="s-${s.id}-es" data-svc="${s.id}" data-f="es" value="${esc(s.es)}" aria-label="${t('colEs')}"></td><td class="num"><input id="s-${s.id}-price" data-svc="${s.id}" data-f="price" type="number" min="0" inputmode="numeric" value="${s.price}" aria-label="${t('colPrice')}"></td><td class="num"><input id="s-${s.id}-dur" data-svc="${s.id}" data-f="dur" type="number" min="5" step="5" inputmode="numeric" value="${s.dur}" aria-label="${t('colMin')}"></td><td><select id="s-${s.id}-cat" data-svc="${s.id}" data-f="cat" aria-label="${t('colCat')}">${catOpts(s.cat)}</select></td><td><button class="del" data-act="delSvc" data-v="${s.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="small mute">${t('catEmpty')}</p>`}<button class="btn ghost" style="margin-top:10px" data-act="addSvc" data-v="${c.id}">+ ${t('addSvc')}</button>`}).join('');
+ const cats=`<h2>${t('catH')}</h2><p class="small mute">${t('catNote')}</p><div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('whoDoes')}</th><th></th></tr></thead><tbody>${CATS.map(c=>`<tr><td class="full" data-l="${t('colEn')}"><input id="c-${c.id}-en" data-cat="${c.id}" data-f="en" value="${esc(c.en)}" aria-label="${t('colEn')}"></td><td class="full" data-l="${t('colEs')}"><input id="c-${c.id}-es" data-cat="${c.id}" data-f="es" value="${esc(c.es)}" aria-label="${t('colEs')}"></td><td class="full" data-l="${t('whoDoes')}"><div class="who">${STAFF.map(st=>`<label><input type="checkbox" id="cs-${c.id}-${st.id}" data-catstaff="${c.id}" data-st="${st.id}"${st.does.includes(c.id)?' checked':''}>${esc(st.name)}</label>`).join('')}</div></td><td class="x"><button class="del" data-act="delCat" data-v="${c.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div><button class="btn ghost" style="margin-top:10px" data-act="addCat">+ ${t('addCat')}</button>`;
+ const groups=CATS.map(c=>{const list=SVC.filter(s=>s.cat===c.id),nobody=!STAFF.some(st=>st.does.includes(c.id));return `<h2 style="margin-top:28px" id="ch-${c.id}">${esc(nm(c))}</h2>${nobody&&list.length?`<p class="small" style="color:#b42318">${t('noOne')}</p>`:''}${list.length?`<div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('colPrice')}</th><th>${t('colMin')}</th><th>${t('colCat')}</th><th></th></tr></thead><tbody>${list.map(s=>`<tr><td class="full" data-l="${t('colEn')}"><input id="s-${s.id}-en" data-svc="${s.id}" data-f="en" value="${esc(s.en)}" aria-label="${t('colEn')}"></td><td class="full" data-l="${t('colEs')}"><input id="s-${s.id}-es" data-svc="${s.id}" data-f="es" value="${esc(s.es)}" aria-label="${t('colEs')}"></td><td class="num" data-l="${t('colPrice')}"><input id="s-${s.id}-price" data-svc="${s.id}" data-f="price" type="number" min="0" inputmode="numeric" value="${s.price}" aria-label="${t('colPrice')}"></td><td class="num" data-l="${t('colMin')}"><input id="s-${s.id}-dur" data-svc="${s.id}" data-f="dur" type="number" min="5" step="5" inputmode="numeric" value="${s.dur}" aria-label="${t('colMin')}"></td><td class="full" data-l="${t('colCat')}"><select id="s-${s.id}-cat" data-svc="${s.id}" data-f="cat" aria-label="${t('colCat')}">${catOpts(s.cat)}</select></td><td class="x"><button class="del" data-act="delSvc" data-v="${s.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="small mute">${t('catEmpty')}</p>`}<button class="btn ghost" style="margin-top:10px" data-act="addSvc" data-v="${c.id}">+ ${t('addSvc')}</button>`}).join('');
  $('#dbody').innerHTML=`<p>${t('svcNote')}</p>`+cats+groups;
 }
 function dBun(){
@@ -1024,7 +1117,7 @@ function dRew(){
  $('#dbody').innerHTML=`<div class="wgrid">
  ${on('loyalty')?`<div class="box"><h2>${t('loyH')}</h2><div class="row2"><label class="field">${t('every')} (${t('visitsW')})<input id="loy-n" type="number" min="3" max="20" value="${LOY.n}"></label><label class="field">${t('pctOff')}<input id="loy-p" type="number" min="5" max="100" value="${LOY.p}"></label></div><p class="small mute">${t('loyNote')}</p>
  <div id="loyList">${loyList()}</div></div>`:''}
- ${on('packages')?`<div class="box"><h2>${t('pkgH')}</h2><div class="scroll"><table class="t"><thead><tr><th>${t('colEn')}</th><th>${t('pkgSessions')}</th><th>${t('colPrice')}</th><th>${t('pkgSave')}</th></tr></thead><tbody>${PKGS.map(k=>`<tr><td>${esc(nm(k))}</td><td class="num"><input id="pk-${k.id}-n" data-pkg="${k.id}" data-f="n" type="number" min="2" value="${k.n}" aria-label="${t('pkgSessions')}"></td><td class="num"><input id="pk-${k.id}-price" data-pkg="${k.id}" data-f="price" type="number" min="0" value="${k.price}" aria-label="${t('colPrice')}"></td><td id="pks-${k.id}">${$$(svc(k.svc)?svc(k.svc).price*k.n-k.price:0)}</td></tr>`).join('')}</tbody></table></div>
+ ${on('packages')?`<div class="box"><h2>${t('pkgH')}</h2><div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('pkgSessions')}</th><th>${t('colPrice')}</th><th>${t('pkgSave')}</th></tr></thead><tbody>${PKGS.map(k=>`<tr><td class="full"><b>${esc(nm(k))}</b></td><td class="num" data-l="${t('pkgSessions')}"><input id="pk-${k.id}-n" data-pkg="${k.id}" data-f="n" type="number" min="2" value="${k.n}" aria-label="${t('pkgSessions')}"></td><td class="num" data-l="${t('colPrice')}"><input id="pk-${k.id}-price" data-pkg="${k.id}" data-f="price" type="number" min="0" value="${k.price}" aria-label="${t('colPrice')}"></td><td id="pks-${k.id}" class="full" data-l="${t('pkgSave')}">${$$(svc(k.svc)?svc(k.svc).price*k.n-k.price:0)}</td></tr>`).join('')}</tbody></table></div>
  <h3>${t('newPkg')}</h3><div class="row2"><select id="np-svc" aria-label="${t('svcLbl')}">${SVC.map(s=>`<option value="${s.id}">${esc(nm(s))} · ${$$(s.price)}</option>`).join('')}</select><input id="np-n" type="number" min="2" value="5" aria-label="${t('pkgSessions')}"></div><button class="btn ghost" style="margin-top:8px" data-act="mkPkg">+ ${t('newPkg')}</button>
  <h3>${t('sell')}</h3><div class="row2"><select id="ps-c" aria-label="${t('client')}">${CLIENTS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><select id="ps-p" aria-label="${t('pkgH')}">${PKGS.map(k=>`<option value="${k.id}">${esc(nm(k))}</option>`).join('')}</select></div><button class="btn" style="margin-top:8px" data-act="sell">${t('sellB')}</button>
  <h3>${t('active')}</h3>${act.map(x=>{const k=PKGS.find(p=>p.id===x.k.p);return `<div class="line"><span><b>${esc(x.c.name)}</b><br><span class="small mute">${esc(nm(k))} · ${x.k.left} ${t('left')}</span></span><button class="cp" data-act="useOne" data-v="${x.c.id}" data-i2="${x.i}">${t('useOne')}</button></div>`}).join('')||`<p class="mute">${t('none')}</p>`}</div>`:''}
@@ -1183,7 +1276,7 @@ function applyBrand(){
  document.documentElement.style.setProperty('--coral',BRAND.color);
  document.documentElement.style.setProperty('--on-coral',onCoral(BRAND.color));
 }
-function openBook(){lastFocus=document.activeElement;$('#mTitle').textContent=BRAND.name;$('#mbody').appendChild($('#menuSec'));$('#modal').hidden=false;renderSite();$('#mClose')?.focus()}
+function openBook(){$('#cartBar').hidden=true;lastFocus=document.activeElement;$('#mTitle').textContent=BRAND.name;$('#mbody').appendChild($('#menuSec'));$('#modal').hidden=false;renderSite();$('#mClose')?.focus()}
 function closeModal(){if($('#modal').hidden)return;$('#site').insertBefore($('#menuSec'),$('#workSec'));$('#modal').hidden=true;lastFocus?.focus?.();lastFocus=null}
 function renderAll(){
  document.documentElement.lang=L;applyBrand();
@@ -1193,10 +1286,12 @@ function renderAll(){
  $('#mClose')?.setAttribute('aria-label',t('closeM'));
  $('#l-en').setAttribute('aria-pressed',L==='en');$('#l-es').setAttribute('aria-pressed',L==='es');
  $('#m-site').setAttribute('aria-pressed',mode==='site');$('#m-dash').setAttribute('aria-pressed',mode==='dash');
- $('#site').hidden=mode!=='site';$('#dash').hidden=mode!=='dash';
+ $('#site').hidden=mode!=='site';$('#dash').hidden=mode!=='dash';$('#bnav').hidden=mode!=='dash';$('#moreSheet').hidden=true;
+ $('#moreClose')?.setAttribute('aria-label',t('close'));
  document.querySelectorAll('[data-i=sample]').forEach(e=>e.hidden=BRAND.sample===false);
  renderSite();if(mode==='dash')renderDash();
  renderOnb();
+ renderCartBar();
 }
 function downloadIcs(a){
  const s=STAFF.find(x=>x.id===a.staff);
@@ -1239,13 +1334,17 @@ document.addEventListener('click',e=>{
  else if(act==='mkGift'){const to=$('#g-to').value.trim();if(!to){$('#g-to').focus();return}lastGift={code:slug().slice(0,5).toUpperCase()+'-'+(1000+Math.floor(Math.random()*9000)),amt:gAmt,bal:gAmt,to,from:$('#g-from').value.trim()};GIFTS.push(lastGift);saveData();renderGift()}
  else if(act==='openBook')openBook();
  else if(act==='closeModal')closeModal();
- else if(act==='dtab'){dtab=v;sideForm=null;renderDash()}
+ else if(act==='dtab'){dtab=v;sideForm=null;$('#moreSheet').hidden=true;renderDash();if(b.closest('.bnav,.msheet'))scrollTo(0,0)}
  else if(act==='day'){calDate=+v?ymd(addDays(parse(calDate),+v)):T;selAppt=null;sideForm=null;dCal()}
  else if(act==='cview'){calView=v;save();dCal()}
  else if(act==='cstaff'){calStaff=v;dCal()}
- else if(act==='appt'){selAppt=+v;sideForm=null;dCal()}
- else if(act==='blockForm'){sideForm='block';dCal()}
- else if(act==='apptForm'){sideForm='appt';dCal()}
+ else if(act==='appt'){selAppt=+v;sideForm=null;dCal();if(isPhone())$('.detail .dclose')?.focus()}
+ else if(act==='closeDetail'){const was=selAppt;selAppt=null;sideForm=null;dCal();if(was)$(`[data-act=appt][data-v="${was}"]`)?.focus()}
+ else if(act==='more'){$('#moreSheet').hidden=false;$('#moreClose').focus()}
+ else if(act==='closeMore'){$('#moreSheet').hidden=true;$('[data-bn=more]').focus()}
+ else if(act==='goBook'){$('#book').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if(act==='blockForm'){sideForm='block';dCal();if(isPhone())$('.detail .dclose')?.focus()}
+ else if(act==='apptForm'){sideForm='appt';dCal();if(isPhone())$('.detail .dclose')?.focus()}
  else if(act==='closeSide'){sideForm=null;dCal()}
  else if(act==='saveBlock')saveBlock();
  else if(act==='saveAppt')saveAppt();
@@ -1362,7 +1461,7 @@ document.addEventListener('change',e=>{
  else if(x.id==='br-name'||x.id==='br-area'||x.id==='br-addr'||x.id==='br-phone'||x.id==='br-color')dWeb();
  else if(x.id==='upl'){const files=[...x.files].slice(0,8),cap=$('#pf-cap').value.trim(),st=$('#pf-staff').value;Promise.all(files.map(resizeImg)).then(srcs=>{srcs.filter(Boolean).forEach(src=>PHOTOS.unshift({id:seq++,img:src,staff:st,cap:{en:cap||I.en.newPhoto,es:cap||I.es.newPhoto}}));saveData();dWeb()})}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(onb){if(!onb.first){closeOnb();applyBrand()}return}closeModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(onb){if(!onb.first){closeOnb();applyBrand()}return}if(!$('#moreSheet').hidden){$('#moreSheet').hidden=true;$('[data-bn=more]').focus();return}if(mode==='dash'&&(selAppt||sideForm)&&isPhone()){selAppt=null;sideForm=null;dCal();return}closeModal()});
 
 /* drag to reschedule */
 document.addEventListener('pointerdown',e=>{
@@ -1388,6 +1487,8 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('pointercancel',()=>{if(drag){drag=null;dCal()}});
 
 window.claude?.hot?.snapshot?.(()=>({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}));
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{bookSeen=es[0].isIntersecting;renderCartBar()},{threshold:.15}).observe($('#book'));
+matchMedia('(max-width:860px)').addEventListener?.('change',()=>renderCartBar());
 const start=d=>{
  let firstRun=false;
  try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView}catch(e){}
