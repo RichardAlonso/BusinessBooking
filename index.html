@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1714">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Salon booking prototype</title>
 <meta name="claude:search" content="A bilingual English and Spanish prototype of an appointment booking platform for salons, barbershops, spas, personal trainers, health clinics, pet groomers, immigration services and other service businesses, with a first-run setup that picks the business type and features. The client website has services, bundles, a portfolio gallery, gift cards, packages, loyalty rewards, a waitlist and online booking that recognizes returning clients and applies package sessions, loyalty rewards and gift card codes, with a WhatsApp reminder preview. The stylist dashboard has a drag-to-reschedule calendar with time blocks, walk-in bookings, a phone list view, editable prices, a bundle builder, rewards, client notes, insights and code to add booking to an existing website. Similar to Booksy, Fresha or Vagaro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -225,6 +229,12 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
 @media(prefers-reduced-motion:no-preference){.chip,.add{transition:background .15s,color .15s}}
 
 /* onboarding + settings */
+.acctb{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;color:var(--bg);font-weight:600;font-size:15px;background:color-mix(in srgb,var(--bg) 14%,transparent)}
+.acctb[data-st=saved]::after,.acctb[data-st=saving]::after,.acctb[data-st=offline]::after,.acctb[data-st=exp]::after{content:"";width:8px;height:8px;border-radius:50%;background:#3bb273}
+.acctb[data-st=saving]::after{background:#e3a008}.acctb[data-st=offline]::after,.acctb[data-st=exp]::after{background:#e5484d}
+.abox{max-width:460px}a.chip{display:inline-flex;align-items:center;text-decoration:none;color:inherit}.abox details summary{cursor:pointer;min-height:32px}
+.veil{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-weight:600;color:var(--mute)}
+.pub #g-view,.pub #acctBtn{display:none}
 .onb{position:fixed;inset:0;z-index:50;background:rgb(20 10 8/.65);display:flex;align-items:center;justify-content:center;padding:16px}
 .obox{background:var(--bg);border-radius:22px;width:100%;max-width:880px;max-height:94vh;overflow:auto;display:flex;flex-direction:column}
 .ohead{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
@@ -250,19 +260,94 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
 .hrow>.small{grid-column:2/-1}
 .hday{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
 .hday input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--coral)}
+
+/* phones */
+button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.seg .sh,.calnav .sh{display:none}
+.line button{min-height:44px}
+.cp,.gapply button,.gapply input,.link button,#toast button{min-height:44px}
+.resetb{min-height:44px}
+@media(prefers-reduced-motion:no-preference){.btn,.chip,.add,.cp,.bnav button,.mitem,.type{transition:transform .12s ease-out,background .15s}.btn:active,.chip:active,.add:active,.cp:active,.type:active,.mitem:active{transform:scale(.97)}}
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 -6px 24px rgb(0 0 0/.18)}
+.cartbar .btn{flex:none}
+body.hasbar{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.hasbar #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.bnav,.dclose,.dscrim{display:none}
+.msheet{position:fixed;inset:0;z-index:46;display:flex;align-items:flex-end}
+.mscrim,.dscrim{position:fixed;inset:0;background:rgb(20 10 8/.5)}
+.mpanel{position:relative;width:100%;background:var(--bg);border-radius:20px 20px 0 0;padding:0 0 calc(12px + env(safe-area-inset-bottom));max-height:80dvh;overflow:auto}
+.mitem{display:block;width:100%;text-align:left;min-height:52px;padding:0 22px;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}
+.mitem[aria-pressed=true]{color:var(--cink)}
+@media(max-width:860px){
+ .detail.open{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:45;max-height:85dvh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgb(0 0 0/.25)}
+ .detail.open .dclose{display:flex;align-items:center;justify-content:center;float:right;margin:-6px -8px 0 8px}
+ .dscrim{display:block;z-index:44}
+}
+@media(max-width:640px){
+ .bar{flex-wrap:nowrap;justify-content:space-between;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
+ .brand{font-size:0;gap:0}.brand small{display:none}
+ .seg button{min-height:44px;min-width:44px;padding:0 12px}
+ .seg .lg{display:none}
+.acctb{min-height:44px;min-width:44px;padding:0 12px;justify-content:center}.acctb #acctL{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.seg .sh{display:inline}
+ .band{padding-block:24px}
+ .hero h1{font-size:34px}
+ .lead{font-size:16px}
+ .dhead{padding-top:16px}
+ .dhead h1{font-size:24px;margin-bottom:4px}
+ .dhead .mute{font-size:14px;margin:0}
+ .link{width:100%;font-size:14px;padding-left:14px}
+ .link>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .dhead .tabs{display:none}
+ .dhead{padding-bottom:14px}
+ #dash{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .bnav[hidden]{display:none!important}
+ .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:12px;font-weight:600;color:var(--mute)}
+ .bnav button[aria-pressed=true]{color:var(--cink)}
+ .bnav button[aria-pressed=true] svg{stroke-width:2.6}
+ body:has(#bnav:not([hidden])) #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+ .calnav strong{flex:1;margin:0;font-size:20px}
+ .calnav .lg{display:none}.calnav .sh{display:inline}
+ .calacts{margin-left:0!important;width:100%;flex-wrap:nowrap!important}.calacts .btn{flex:1;padding:0 10px}
+ .dhead [data-i=sample]{display:none}
+ .calnav>.mute{flex:1 1 100%;order:5;font-size:14px;margin-top:-2px}
+ .dhead .resetb{display:block;margin:0}
+ .agenda button{grid-template-columns:76px minmax(0,1fr) auto;gap:8px}
+ .agenda button>span:first-child b{white-space:nowrap}
+ .obox{max-height:100dvh;height:100dvh;border-radius:0}
+ .onb{padding:0}
+ .obody{padding:18px 16px}
+ .ohead{padding-top:calc(10px + env(safe-area-inset-top))}
+ .ofoot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ .types{grid-template-columns:1fr 1fr}
+ .type{min-height:0;padding:12px}
+ .hrow{grid-template-columns:1fr 1fr;row-gap:2px}
+ .hrow .hday{grid-column:1/-1}
+ .hrow>span[aria-hidden]{display:none}
+ .hrow>.small{grid-column:1/-1;margin:-6px 0 4px 32px}
+ table.t.cards thead{display:none}
+ table.t.cards,table.t.cards tbody{display:block}
+ table.t.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;margin-bottom:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;position:relative}
+ table.t.cards td{display:block;border:0;padding:0;width:auto}
+ table.t.cards td[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:3px}
+ table.t.cards td.full{grid-column:1/-1}
+ table.t.cards td.full:first-child{padding-right:44px}
+ table.t.cards td.x{position:absolute;top:4px;right:2px}
+}
 </style>
 </head>
 <body>
 <header class="bar">
   <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#ff5a3c"/><path d="M8 13.5l3.2 3.2L18.5 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Cita <small data-i="proto">Prototype</small></div>
   <div class="seg" role="group" id="g-view" aria-label="View">
-    <button id="m-site" data-act="mode" data-v="site" data-i="mSite">Client website</button>
-    <button id="m-dash" data-act="mode" data-v="dash" data-i="mDash">Business dashboard</button>
+    <button id="m-site" data-act="mode" data-v="site"><span class="lg" data-i="mSite">Client website</span><span class="sh" data-i="mSiteS">Website</span></button>
+    <button id="m-dash" data-act="mode" data-v="dash"><span class="lg" data-i="mDash">Business dashboard</span><span class="sh" data-i="mDashS">Dashboard</span></button>
   </div>
   <div class="seg" role="group" id="g-lang" aria-label="Language">
     <button id="l-en" data-act="lang" data-v="en">EN</button>
     <button id="l-es" data-act="lang" data-v="es">ES</button>
   </div>
+  <button id="acctBtn" class="acctb" data-act="acct" data-st="off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.2-9.86A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8z"/></svg><span id="acctL">Sign in</span></button>
 </header>
 
 <main id="site">
@@ -272,7 +357,7 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
         <p class="loc" id="hLoc">South Tampa · Nails · Hair · Lashes</p>
         <h1 id="hName">Bella Studio</h1>
         <p class="lead" data-i="heroP">Pick your services, choose your stylist and grab an open time. We'll remind you by WhatsApp or text, in English or Spanish.</p>
-        <a class="btn" href="#book" data-i="bookNow">Book now</a>
+        <a class="btn" href="#menuSec" data-i="bookNow">Book now</a>
         <p class="sample" data-i="sample">Sample salon, prices, photos and clients for this prototype.</p>
       </div>
       <svg class="art" id="heroArt" viewBox="0 0 480 400" role="img" aria-label="Nail polish bottle and a comb in front of a Tampa Bay sunset with a palm tree">
@@ -385,6 +470,11 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mhead"><b id="mTitle"></b><button class="del" id="mClose" data-act="closeModal" aria-label="Close">×</button></div><div id="mbody"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="onb" class="onb" hidden></div>
+<div id="acct" class="onb" hidden></div>
+<div id="veil" class="veil" hidden></div>
+<div id="cartBar" class="cartbar" hidden><span id="cartTxt"></span><button class="btn" data-act="goBook" data-i="cartGo">Choose a time</button></div>
+<nav class="bnav" id="bnav" aria-label="Dashboard sections" hidden><button data-act="dtab" data-v="cal" data-bn="cal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i="tCal"></span></button><button data-act="dtab" data-v="cli" data-bn="cli"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i="tCli"></span></button><button data-act="dtab" data-v="svc" data-bn="svc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i="tSvc"></span></button><button data-act="more" data-v="" data-bn="more"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg><span data-i="moreT"></span></button></nav>
+<div id="moreSheet" class="msheet" hidden><div class="mscrim" data-act="closeMore"></div><div class="mpanel" role="dialog" aria-modal="true" aria-labelledby="moreH"><div class="mhead"><b id="moreH" data-i="moreT">More</b><button class="del" data-act="closeMore" id="moreClose" aria-label="Close">×</button></div><div id="moreList"></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -399,7 +489,7 @@ const today=new Date();today.setHours(0,0,0,0);
 const T=ymd(today);
 
 const I={
-en:{tSet:'Settings',setTypeH:'Business type',chType:'Change business type',typeChanged:'Business type updated',featH:'Features',featP:'Turn on only what you use. Your booking page and this dashboard show only the features that are on.',teamH:'Team',teamP:'Rename people, pick their calendar color or add someone new. Choose who does what in Services.',color:'Color',memberName:'Name',addMember:'Add person',newMember:'New person',hasAppts:'{name} has upcoming appointments. Move or cancel them first.',needOne:'Keep at least one person on the team.',featOn:'{f} is on',featOff:'{f} is off',recommended:'Recommended',newPkg:'Create package',pkgMade:'Package created',
+en:{tSet:'Settings',mSiteS:'Website',mDashS:'Dashboard',moreT:'More',cartGo:'Choose a time',cartN:'{n} · {p}',svcOne:'1 service',svcMany:'{n} services',setTypeH:'Business type',chType:'Change business type',typeChanged:'Business type updated',featH:'Features',featP:'Turn on only what you use. Your booking page and this dashboard show only the features that are on.',teamH:'Team',teamP:'Rename people, pick their calendar color or add someone new. Choose who does what in Services.',color:'Color',memberName:'Name',addMember:'Add person',newMember:'New person',hasAppts:'{name} has upcoming appointments. Move or cancel them first.',needOne:'Keep at least one person on the team.',featOn:'{f} is on',featOff:'{f} is off',recommended:'Recommended',newPkg:'Create package',pkgMade:'Package created',
 f_bundles:'Bundles',f_packages:'Prepaid packages',f_loyalty:'Loyalty rewards',f_gifts:'Gift cards',f_gallery:'Portfolio gallery',f_waitlist:'Waitlist',f_deposit:'Booking deposits',
 fd_bundles:'Sell two or more services together at a discount.',fd_packages:'Clients prepay for several sessions and use them over time.',fd_loyalty:'A discount every few visits, counted automatically by phone number.',fd_gifts:'Clients buy gift cards online and use the code when booking.',fd_gallery:'Show photos of your work on your booking page.',fd_waitlist:'When a day is full, clients join a list and you offer them the next opening.',fd_deposit:'Clients pay 20% when they book, which cuts no-shows.',
 onbHi:'Welcome to Cita',hrsH:'Opening hours',hrsP:'Clients can only book during these hours. Your calendar follows them too.',hFrom:'opens',hTo:'closes',onbStep:'Step {n} of {m}',onbTypeH:'What kind of business do you run?',onbTypeP:"We'll set up categories, services, wording and features that fit. You can change everything later.",onbSwitch:'Switching type replaces your categories, services, team and sample data.',onbBizH:'Tell us about your business',onbBizP:'This shows on your booking page and in reminders. Leave it blank to keep the sample name.',onbTeamH:'Who takes appointments?',onbTeamP:'Add the people clients can book with. You can choose who does what later in Services.',onbFeatH:'Pick your features',onbFeatP:'We turned on what businesses like yours use most. Turn on anything else you want. You can change this anytime in Settings.',onbSample:'Add sample clients and appointments',onbSampleP:'Fills the calendar so you can try everything. Reset or clear it later.',onbNext:'Next',onbBack:'Back',onbDone:'Create my booking page',onbApply:'Apply changes',onbSkip:'Skip and explore a sample salon',onbReady:'Your booking page is ready',newPhoto:'New photo',
@@ -413,7 +503,7 @@ search:'Search clients',visits:'visits',last:'Last visit',spent:'Spent',notes:'N
 brandH:'Your brand',bName:'Business name',bArea:'Area',bColor:'Brand color',brandP:'Your name and color show on your booking page and in reminders.',embH:'Add booking to your website',embP:'Keep the website you already have. Paste one of these into an HTML or Embed block (Wix, Squarespace, WordPress, GoDaddy and Shopify all have one) and clients book without leaving your site.',o1:'Book now button',o1p:'A button that opens your booking page.',o2:'Booking inside your page',o2p:'Your services and calendar show right on your site.',o3:'Floating pop-up',o3p:'A Book button in the corner of every page. Booking opens on top.',noWeb:'No website? Use your link everywhere',p1:'Instagram bio and the Book button on your profile',p2:'Google Business Profile booking link, so you get bookings from Maps',p3:'Facebook page Book now button',p4:'WhatsApp Business profile and status',qrH:'QR code for your station',prevH:'Try it on a website',prevP:'A pretend business website. Click Book now or the floating button.',mNav:'Home|About|Gallery|Contact',mP:'{cats} in {area}.',portH:'Portfolio photos',portP:'Upload photos of your work. They show in “Our work” on your booking page.',upload:'Upload photos',cap:'Caption',by:'By',
 insH:'Last 7 days',rev:'Revenue',apptsK:'Appointments',onlineK:'Booked online',avg:'Average ticket',revDay:'Revenue by day',topSvc:'Most booked services',byStaff:'Revenue by {pro}',client:'Client',svcs:'Services',paidDep:'Deposit paid',when:'When',with:'With',price:'Price',lang:'Language',src:'Source',min:'min',
 viewLbl:'View',langLbl:'Language',prevDay:'Previous day',nextDay:'Next day',closeM:'Close',bookWith:'Book with {name}',resetDemo:'Reset demo data',resetDone:'Demo data reset',bAddr:'Address',bPhone:'Phone',addAppt:'Add booking',newClient:'+ New client',svcLbl:'Service',saveAppt:'Save booking',apptAdded:'Booking added',bookSpot:'Book into open spot',wlBooked:'Booked from waitlist',st_booked:'Booked',welcomeBack:'Welcome back, {name}!',loyAuto:'Loyalty reward applied ({p}% off)',usePkg:'Use 1 session: {pkg} ({n} left)',giftCode:'Gift card code (optional)',apply:'Apply',giftBad:'Code not found or $0 balance.',giftApplied:'Gift card ({code})',pkgCredit:'Package session',loyDisc:'Loyalty ({p}% off)',discounts:'Credits & discounts',noOpenDay:'No open slot fits this service today.',blockTooLong:'Block overlaps an appointment or goes past closing.'},
-es:{tSet:'Ajustes',setTypeH:'Tipo de negocio',chType:'Cambiar tipo de negocio',typeChanged:'Tipo de negocio actualizado',featH:'Funciones',featP:'Activa solo lo que usas. Tu página de reservas y este panel solo muestran las funciones activas.',teamH:'Equipo',teamP:'Cambia nombres, elige el color de cada persona en el calendario o agrega a alguien. Elige quién hace qué en Servicios.',color:'Color',memberName:'Nombre',addMember:'Agregar persona',newMember:'Nueva persona',hasAppts:'{name} tiene citas próximas. Muévelas o cancélalas primero.',needOne:'Deja al menos una persona en el equipo.',featOn:'{f}: activado',featOff:'{f}: desactivado',recommended:'Recomendado',newPkg:'Crear paquete',pkgMade:'Paquete creado',
+es:{tSet:'Ajustes',mSiteS:'Sitio',mDashS:'Panel',moreT:'Más',cartGo:'Elegir horario',cartN:'{n} · {p}',svcOne:'1 servicio',svcMany:'{n} servicios',setTypeH:'Tipo de negocio',chType:'Cambiar tipo de negocio',typeChanged:'Tipo de negocio actualizado',featH:'Funciones',featP:'Activa solo lo que usas. Tu página de reservas y este panel solo muestran las funciones activas.',teamH:'Equipo',teamP:'Cambia nombres, elige el color de cada persona en el calendario o agrega a alguien. Elige quién hace qué en Servicios.',color:'Color',memberName:'Nombre',addMember:'Agregar persona',newMember:'Nueva persona',hasAppts:'{name} tiene citas próximas. Muévelas o cancélalas primero.',needOne:'Deja al menos una persona en el equipo.',featOn:'{f}: activado',featOff:'{f}: desactivado',recommended:'Recomendado',newPkg:'Crear paquete',pkgMade:'Paquete creado',
 f_bundles:'Combos',f_packages:'Paquetes prepagados',f_loyalty:'Recompensas por lealtad',f_gifts:'Tarjetas de regalo',f_gallery:'Galería de trabajos',f_waitlist:'Lista de espera',f_deposit:'Depósitos al reservar',
 fd_bundles:'Vende dos o más servicios juntos con descuento.',fd_packages:'Los clientes pagan varias sesiones por adelantado y las usan con el tiempo.',fd_loyalty:'Un descuento cada cierto número de visitas, contado automáticamente por teléfono.',fd_gifts:'Los clientes compran tarjetas de regalo en línea y usan el código al reservar.',fd_gallery:'Muestra fotos de tu trabajo en tu página de reservas.',fd_waitlist:'Cuando un día está lleno, los clientes se anotan y tú les ofreces el próximo espacio.',fd_deposit:'Los clientes pagan el 20% al reservar, lo que reduce las ausencias.',
 onbHi:'Bienvenido a Cita',hrsH:'Horario de atención',hrsP:'Los clientes solo pueden reservar en este horario. Tu calendario también lo sigue.',hFrom:'abre',hTo:'cierra',onbStep:'Paso {n} de {m}',onbTypeH:'¿Qué tipo de negocio tienes?',onbTypeP:'Prepararemos categorías, servicios, textos y funciones a tu medida. Puedes cambiar todo después.',onbSwitch:'Cambiar el tipo reemplaza tus categorías, servicios, equipo y datos de ejemplo.',onbBizH:'Cuéntanos de tu negocio',onbBizP:'Aparece en tu página de reservas y en los recordatorios. Déjalo en blanco para usar el nombre de ejemplo.',onbTeamH:'¿Quién atiende las citas?',onbTeamP:'Agrega a las personas con quienes los clientes pueden reservar. Después eliges quién hace qué en Servicios.',onbFeatH:'Elige tus funciones',onbFeatP:'Activamos lo que más usan los negocios como el tuyo. Activa lo que quieras. Puedes cambiarlo cuando quieras en Ajustes.',onbSample:'Agregar clientes y citas de ejemplo',onbSampleP:'Llena el calendario para que pruebes todo. Puedes reiniciarlo o borrarlo después.',onbNext:'Siguiente',onbBack:'Atrás',onbDone:'Crear mi página de reservas',onbApply:'Aplicar cambios',onbSkip:'Omitir y ver un salón de ejemplo',onbReady:'Tu página de reservas está lista',newPhoto:'Nueva foto',
@@ -428,6 +518,7 @@ brandH:'Tu marca',bName:'Nombre del negocio',bArea:'Zona',bColor:'Color de marca
 insH:'Últimos 7 días',rev:'Ingresos',apptsK:'Citas',onlineK:'En línea',avg:'Ticket promedio',revDay:'Ingresos por día',topSvc:'Servicios más reservados',byStaff:'Ingresos por {pro}',client:'Cliente',svcs:'Servicios',paidDep:'Depósito pagado',when:'Cuándo',with:'Con',price:'Precio',lang:'Idioma',src:'Origen',min:'min',
 viewLbl:'Vista',langLbl:'Idioma',prevDay:'Día anterior',nextDay:'Día siguiente',closeM:'Cerrar',bookWith:'Reserva con {name}',resetDemo:'Reiniciar datos demo',resetDone:'Datos demo reiniciados',bAddr:'Dirección',bPhone:'Teléfono',addAppt:'Agregar cita',newClient:'+ Cliente nuevo',svcLbl:'Servicio',saveAppt:'Guardar cita',apptAdded:'Cita agregada',bookSpot:'Reservar espacio libre',wlBooked:'Reservado de la lista de espera',st_booked:'Reservada',welcomeBack:'¡Hola de nuevo, {name}!',loyAuto:'Premio de lealtad aplicado ({p}% desc.)',usePkg:'Usar 1 sesión: {pkg} ({n} restantes)',giftCode:'Código de tarjeta de regalo (opcional)',apply:'Aplicar',giftBad:'Código no encontrado o saldo $0.',giftApplied:'Tarjeta de regalo ({code})',pkgCredit:'Sesión de paquete',loyDisc:'Lealtad ({p}% desc.)',discounts:'Créditos y descuentos',noOpenDay:'No hay espacio libre hoy para este servicio.',blockTooLong:'El bloqueo choca con una cita o pasa la hora de cierre.'}
 };
+Object.assign(I.en,{"acct": "Account", "signIn": "Sign in", "signUp": "Create account", "acctH": "Save your business online", "acctP": "Sign in to keep your business safe on a server, use it from any phone or computer, and give clients a real booking link.", "acctOnH": "Saved online", "acctOn": "Signed in as {email}. Every change is saved to the server.", "acctOff": "Only saved on this device.", "acctManage": "Account & booking link", "email": "Email", "password": "Password", "passHint": "At least 8 characters.", "server": "Server address", "serverP": "The address of your Cita API server.", "needServer": "Enter the server address (it starts with https://).", "needLogin": "Enter your email and password.", "wait": "One moment…", "upNote": "The business on this device is uploaded to your new account.", "signOut": "Sign out", "saved": "Saved", "saving": "Saving…", "offlineS": "Offline", "offline": "Offline. Changes are kept on this device and saved when you're back online.", "syncFail": "Couldn't save that change.", "netErr": "Couldn't reach the server. Check the connection and try again.", "uploaded": "Your business is now saved online", "loggedIn": "Signed in", "expired": "Please sign in again to keep saving changes.", "bizGone": "This business no longer exists online.", "openLink": "Open", "yourBiz": "Your businesses", "loading": "Loading…", "loadingT": "Finding open times…", "pubErr": "This booking page doesn't exist. Check the link.", "gPending": "Pay at {name} to activate this card."});Object.assign(I.es,{"acct": "Cuenta", "signIn": "Iniciar sesión", "signUp": "Crear cuenta", "acctH": "Guarda tu negocio en línea", "acctP": "Inicia sesión para guardar tu negocio en un servidor, usarlo desde cualquier teléfono o computadora y dar a tus clientes un enlace real para reservar.", "acctOnH": "Guardado en línea", "acctOn": "Sesión iniciada como {email}. Cada cambio se guarda en el servidor.", "acctOff": "Solo guardado en este dispositivo.", "acctManage": "Cuenta y enlace de reservas", "email": "Correo", "password": "Contraseña", "passHint": "Al menos 8 caracteres.", "server": "Dirección del servidor", "serverP": "La dirección de tu servidor de la API de Cita.", "needServer": "Escribe la dirección del servidor (empieza con https://).", "needLogin": "Escribe tu correo y contraseña.", "wait": "Un momento…", "upNote": "El negocio de este dispositivo se sube a tu cuenta nueva.", "signOut": "Cerrar sesión", "saved": "Guardado", "saving": "Guardando…", "offlineS": "Sin conexión", "offline": "Sin conexión. Los cambios se quedan en este dispositivo y se guardan al volver la conexión.", "syncFail": "No se pudo guardar ese cambio.", "netErr": "No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.", "uploaded": "Tu negocio ya está guardado en línea", "loggedIn": "Sesión iniciada", "expired": "Vuelve a iniciar sesión para seguir guardando cambios.", "bizGone": "Este negocio ya no existe en línea.", "openLink": "Abrir", "yourBiz": "Tus negocios", "loading": "Cargando…", "loadingT": "Buscando horarios…", "pubErr": "Esta página de reservas no existe. Revisa el enlace.", "gPending": "Paga en {name} para activar esta tarjeta."});
 let L='en',mode='site',dtab='cal',calDate=T,selAppt=null,cat='all',cliQ='',openCli=null,calView=innerWidth<640?'list':'grid',calStaff='all',sideForm=null,gAmt=50,lastGift=null,lastFocus=null;
 const t=k=>{const v=I[L][k]??I.en[k]??k;return typeof v==='string'&&v.includes('{')?v.replace(/\{(pro|Pro|pros|Pros)\}/g,(_,x)=>word(x)):v};
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
@@ -442,7 +533,7 @@ const BUF=10,PX=1.1;
 const copyHours=h=>Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d,h?.[d]?[...h[d]]:null]));
 let CATS,STAFF,BRAND,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,seq,APPTS,WAIT;
 const slug=()=>BRAND.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')||'mybusiness';
-const bookUrl=()=>`https://cita.app/${slug()}`;
+const bookUrl=()=>CL?.slug?pubUrl(CL.slug):`https://cita.app/${slug()}`;
 const svc=id=>SVC.find(s=>s.id===id);
 const nm=o=>o?o[L]||o.en:'?';
 const catName=id=>nm(CATS.find(c=>c.id===id));
@@ -653,12 +744,340 @@ initData();
 /* booking state */
 const freshBk=()=>({cart:[],staff:'any',date:null,start:null,name:'',phone:'',remind:'whatsapp',rlang:null,done:null,wl:null,wn:'',wp:'',usePkg:false,giftIn:'',giftCode:null,giftErr:false});
 let bk=freshBk();
+/* ---------- online: account, sync with the server, public booking page ---------- */
+// Once the API is online, put its address here so nobody has to type it.
+const DEFAULT_API='';
+const GID=/^[a-z]{1,4}_[A-Za-z0-9_-]{8,40}$/;
+const rid=p=>{const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';return p+'_'+[...crypto.getRandomValues(new Uint8Array(12))].map(b=>a[b%a.length]).join('')};
+const QS=new URLSearchParams(location.search);
+try{if(/^https?:\/\//.test(QS.get('api')||''))localStorage.setItem('cita-api',QS.get('api').replace(/\/+$/,''))}catch(e){}
+const apiBase=()=>{try{return localStorage.getItem('cita-api')||DEFAULT_API}catch(e){return DEFAULT_API}};
+const PUB=QS.get('b');
+let CL=null;
+// new ids: short local ones on this device only; random global ones once synced online
+const nid=(p,c)=>CL?rid(c||p||'x'):(p?p+(seq++):seq++);
+const idv=v=>/^\d+$/.test(v)?+v:v;
+const readJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+async function api(method,path,body,auth=true){
+ const h={};if(body)h['content-type']='application/json';if(auth&&CL?.token)h.authorization='Bearer '+CL.token;
+ const r=await fetch(apiBase()+'/api'+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-cache'});
+ const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+ return {status:r.status,body:j};
+}
+
+/* app data <-> server rows */
+const TABLES=['categories','staff','services','bundles','packages','clients','clientPackages','giftCards','photos','waitlist','appointments'];
+const ct=x=>Math.max(0,Math.round((+x||0)*100));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v||0)));
+function toRows(){
+ const cpId=(a)=>CLIENTS.find(c=>c.id===a.client)?.pk?.[a.pkgUsed.idx]?.id||null;
+ return {
+  business:{type:curType(),name:(BRAND.name||'').trim()||'My business',area:BRAND.area||'',address:BRAND.address||'',phone:BRAND.phone||'',color:BRAND.color,
+   features:Object.fromEntries(FEATS.map(f=>[f,on(f)])),hours:copyHours(HOURS),loyalty:{visits:clamp(LOY.n,3,20),pct:clamp(LOY.p,5,100)}},
+  categories:CATS.map((c,i)=>({id:c.id,en:c.en||'',es:c.es||'',sort:i})),
+  staff:STAFF.map((s,i)=>({id:s.id,name:s.name||'',color:s.c,sort:i,categoryIds:[...new Set(s.does||[])]})),
+  services:SVC.map((s,i)=>({id:s.id,categoryId:s.cat,en:s.en||'',es:s.es||'',priceCents:ct(s.price),durationMin:clamp(s.dur,5,720),sort:i})),
+  bundles:BUN.map(b=>({id:b.id,en:b.en||'',es:b.es||'',discountPct:clamp(b.off,0,90),serviceIds:[...new Set(b.items)]})),
+  packages:PKGS.map(k=>({id:k.id,serviceId:k.svc,en:k.en||'',es:k.es||'',sessions:clamp(k.n,2,100),priceCents:ct(k.price)})),
+  clients:CLIENTS.map(c=>({id:c.id,name:c.name||'',phone:c.phone||'',lang:c.lang==='es'?'es':'en',notes:c.notes||''})),
+  clientPackages:CLIENTS.flatMap(c=>(c.pk||[]).map(k=>({id:k.id,clientId:c.id,packageId:k.p,sessionsLeft:clamp(k.left,0,100)}))),
+  giftCards:GIFTS.map(g=>({id:g.id,code:g.code,amountCents:Math.max(1,ct(g.amt)),balanceCents:ct(g.bal),toName:g.to||'',fromName:g.from||'',status:g.status||'active'})),
+  photos:PHOTOS.map((p,i)=>({id:p.id,staffId:p.staff||null,sort:i,captionEn:p.cap?.en||'',captionEs:p.cap?.es||'',image:p.img||null,art:p.img?null:{t:p.t,pat:p.pat,a:p.a,b:p.b,bg:p.bg}})),
+  waitlist:WAIT.map(w=>({id:w.id,name:w.name||'',phone:w.phone||'',lang:w.lang==='es'?'es':'en',date:w.date,serviceIds:w.items||[],what:{en:w.what?.en||'',es:w.what?.es||w.what?.en||''},state:w.state})),
+  appointments:APPTS.map(a=>a.kind==='block'
+   ?{id:a.id,kind:'block',blockReason:a.why||'lunch',staffId:a.staff,clientId:null,date:a.date,start:a.start,durationMin:clamp(a.dur,5,1440),status:a.status,source:'walkin',remind:'whatsapp',serviceIds:[],itemNames:null,label:null,origPriceCents:0,priceCents:0,depositCents:0,loyaltyCents:0,packageUse:null,giftUse:null}
+   :{id:a.id,kind:'appt',blockReason:null,staffId:a.staff,clientId:a.client||null,date:a.date,start:a.start,durationMin:clamp(a.dur,5,1440),status:a.status,source:a.src==='site'?'site':'walkin',remind:a.remind==='sms'?'sms':'whatsapp',
+    serviceIds:a.items||[],itemNames:a.itemNames||null,label:a.label||null,origPriceCents:ct(a.origPrice??a.price),priceCents:ct(a.price),depositCents:ct(a.deposit),loyaltyCents:ct(a.loyAmt),
+    packageUse:a.pkgUsed?{clientPackageId:cpId(a),amountCents:ct(a.pkgUsed.amt)}:null,
+    giftUse:a.giftUsed?{giftCardId:GIFTS.find(g=>g.code===a.giftUsed.code)?.id||null,code:a.giftUsed.code,amountCents:ct(a.giftUsed.amt)}:null}),
+ };
+}
+const noFeats=()=>Object.fromEntries(FEATS.map(f=>[f,false]));
+function fromState(s){
+ const b=s.business;
+ BRAND={type:b.type,name:b.name,area:b.area,address:b.address,phone:b.phone,color:b.color,feat:{...noFeats(),...b.features},sample:false};
+ HOURS=copyHours(b.hours);LOY={n:b.loyalty.visits,p:b.loyalty.pct};
+ CATS=s.categories.map(c=>({id:c.id,en:c.en,es:c.es}));
+ STAFF=s.staff.map(x=>({id:x.id,name:x.name,c:x.color,does:[...x.categoryIds]}));
+ SVC=s.services.map(x=>({id:x.id,cat:x.categoryId,en:x.en,es:x.es,price:x.priceCents/100,dur:x.durationMin}));
+ BUN=s.bundles.map(x=>({id:x.id,en:x.en,es:x.es,items:[...x.serviceIds],off:x.discountPct}));
+ PKGS=s.packages.map(x=>({id:x.id,en:x.en,es:x.es,svc:x.serviceId,n:x.sessions,price:x.priceCents/100}));
+ CLIENTS=s.clients.map(x=>({id:x.id,name:x.name,phone:x.phone,lang:x.lang,notes:x.notes,pk:s.clientPackages.filter(k=>k.clientId===x.id).map(k=>({id:k.id,p:k.packageId,left:k.sessionsLeft}))}));
+ GIFTS=s.giftCards.map(g=>({id:g.id,code:g.code,amt:g.amountCents/100,bal:g.balanceCents/100,to:g.toName,from:g.fromName,status:g.status}));
+ PHOTOS=s.photos.map(p=>({...(p.image?{img:p.image}:p.art||{}),id:p.id,staff:p.staffId,cap:{en:p.captionEn,es:p.captionEs}}));
+ WAIT=s.waitlist.map(w=>({id:w.id,name:w.name,phone:w.phone,lang:w.lang,date:w.date,items:[...w.serviceIds],what:w.what,state:w.state}));
+ APPTS=s.appointments.map(a=>{
+  const o={id:a.id,staff:a.staffId,date:a.date,start:a.start,dur:a.durationMin,items:[...a.serviceIds],price:a.priceCents/100,status:a.status};
+  if(a.kind==='block')return {...o,kind:'block',why:a.blockReason||'lunch'};
+  const c=CLIENTS.find(x=>x.id===a.clientId),pu=a.packageUse,ci=pu?(c?.pk||[]).findIndex(k=>k.id===pu.clientPackageId):-1;
+  return {...o,itemNames:a.itemNames,label:a.label,origPrice:a.origPriceCents/100,loyAmt:a.loyaltyCents/100,client:a.clientId,src:a.source,remind:a.remind,deposit:a.depositCents/100,
+   pkgUsed:pu?{idx:ci,pkgId:c?.pk[ci]?.p||null,amt:pu.amountCents/100}:null,giftUsed:a.giftUse?{code:a.giftUse.code,amt:a.giftUse.amountCents/100}:null};
+ });
+}
+// Things made on this device before signing in (or by a business-type preset) get global ids.
+function globalize(){
+ const re=(arr,p)=>{const m=new Map();arr.forEach(o=>{if(!GID.test(String(o.id))){const n=rid(p);m.set(o.id,n);o.id=n}});return m};
+ const mC=re(CATS,'cat'),mS=re(STAFF,'stf'),mV=re(SVC,'svc'),mB=re(BUN,'bun'),mP=re(PKGS,'pkg'),mK=re(CLIENTS,'cli'),mA=re(APPTS,'apt');re(WAIT,'wl');re(PHOTOS,'pho');
+ GIFTS.forEach(g=>{if(!GID.test(String(g.id||'')))g.id=rid('gft')});
+ CLIENTS.forEach(c=>{c.pk=c.pk||[];c.pk.forEach(k=>{if(!GID.test(String(k.id||'')))k.id=rid('cpk')})});
+ const g=(m,v)=>m.has(v)?m.get(v):v;
+ STAFF.forEach(s=>s.does=(s.does||[]).map(x=>g(mC,x)));
+ SVC.forEach(s=>s.cat=g(mC,s.cat));
+ BUN.forEach(b=>b.items=b.items.map(x=>g(mV,x)));
+ PKGS.forEach(k=>k.svc=g(mV,k.svc));
+ CLIENTS.forEach(c=>c.pk.forEach(k=>k.p=g(mP,k.p)));
+ APPTS.forEach(a=>{a.staff=g(mS,a.staff);if(a.client!=null)a.client=g(mK,a.client);a.items=(a.items||[]).map(x=>g(mV,x));if(a.pkgUsed)a.pkgUsed.pkgId=g(mP,a.pkgUsed.pkgId)});
+ WAIT.forEach(w=>w.items=(w.items||[]).map(x=>g(mV,x)));
+ PHOTOS.forEach(p=>p.staff=g(mS,p.staff));
+ bk.cart.forEach(c=>c.id=g(c.k==='b'?mB:mV,c.id));if(bk.staff!=='any')bk.staff=g(mS,bk.staff);
+ if(selAppt!=null)selAppt=g(mA,selAppt);if(openCli)openCli=g(mK,openCli);if(calStaff!=='all')calStaff=g(mS,calStaff);if(cat!=='all')cat=g(mC,cat);
+}
+function snapRows(){const r=toRows(),o={business:JSON.stringify(r.business)};TABLES.forEach(t=>o[t]=new Map(r[t].map(x=>[x.id,JSON.stringify(x)])));return o}
+const emptyRows=()=>Object.fromEntries([['business',''],...TABLES.map(t=>[t,new Map()])]);
+const packRows=o=>o&&Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v instanceof Map?[...v]:v]));
+const unpackRows=o=>o&&Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Array.isArray(v)?new Map(v):v]));
+function diffRows(prev,cur){
+ const b={upsert:{},delete:{}};let n=0;
+ if(prev.business!==cur.business){b.business=JSON.parse(cur.business);n++}
+ for(const t of TABLES){
+  const up=[...cur[t]].filter(([id,j])=>prev[t].get(id)!==j).map(([,j])=>JSON.parse(j)),del=[...prev[t].keys()].filter(id=>!cur[t].has(id));
+  if(up.length){b.upsert[t]=up;n+=up.length}if(del.length){b.delete[t]=del;n+=del.length}
+ }
+ return n?b:null;
+}
+
+/* sync loop */
+function saveAuth(){try{localStorage.setItem('cita-cloud-auth',JSON.stringify({token:CL.token,user:CL.user,bid:CL.bid,slug:CL.slug,list:CL.list}))}catch(e){}}
+function cacheCloud(){
+ if(!CL)return;saveAuth();
+ // data and what the server has, so changes made offline survive a reload
+ try{localStorage.setItem('cita-cloud-v1',JSON.stringify({bid:CL.bid,last:packRows(CL.last),data:{HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND}}))}
+ catch(e){try{localStorage.removeItem('cita-cloud-v1')}catch(e2){}}
+}
+function cloudChanged(){if(!CL)return;CL.dirty=true;cacheCloud();syncBadge();clearTimeout(CL.timer);CL.timer=setTimeout(push,500)}
+async function push(){
+ if(!CL?.token||!CL.last||CL.busy)return;
+ const cur=snapRows(),body=diffRows(CL.last,cur);
+ if(!body){CL.dirty=false;syncBadge();return}
+ CL.busy=true;syncBadge();let r;
+ try{r=await api('POST',`/businesses/${CL.bid}/sync`,body)}
+ catch(e){CL.busy=false;CL.offline=true;syncBadge();clearTimeout(CL.timer);CL.timer=setTimeout(push,Math.min(60000,2000*2**(CL.retry++)));return}
+ CL.busy=false;CL.offline=false;CL.retry=0;
+ if(r.status===401)return expired();
+ if(r.status!==200){toast(r.body?.message?`${t('syncFail')} ${r.body.message}`:t('syncFail'));return pull(true)}
+ CL.last=cur;cacheCloud();
+ if(diffRows(CL.last,snapRows()))return push();
+ CL.dirty=false;syncBadge();
+}
+const uiBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!$('#onb').hidden||!$('#acct').hidden||!!drag};
+async function pull(force){
+ if(!CL?.token||!CL.bid)return;
+ if(!force&&(CL.busy||CL.dirty))return;
+ let r;try{r=await api('GET',`/businesses/${CL.bid}/state`)}catch(e){CL.offline=true;syncBadge();return}
+ CL.offline=false;syncBadge();
+ if(r.status===401)return expired();
+ if(r.status!==200){if(r.status===404){toast(t('bizGone'));signOut()}return}
+ if(!force&&(CL.busy||CL.dirty))return;
+ const raw=JSON.stringify(r.body);
+ if(!force&&(raw===CL.raw||uiBusy()))return;
+ CL.raw=raw;applyState(r.body);
+}
+function applyState(s){
+ fromState(s);CL.slug=s.business.slug;CL.last=snapRows();CL.dirty=false;cacheCloud();
+ if(selAppt!=null&&!APPTS.some(a=>a.id===selAppt))selAppt=null;
+ bk.cart=bk.cart.filter(c=>c.k==='b'?BUN.some(b=>b.id===c.id):SVC.some(s=>s.id===c.id));
+ if(bk.staff!=='any'&&!STAFF.some(s=>s.id===bk.staff))bk.staff='any';
+ if(calStaff!=='all'&&!STAFF.some(s=>s.id===calStaff))calStaff='all';
+ if(openCli&&!CLIENTS.some(c=>c.id===openCli))openCli=null;
+ renderAll();syncBadge();
+}
+function expired(){if(!CL)return;CL.token=null;CL.expired=true;saveAuth();syncBadge();toast(t('expired'));openAcct()}
+function signOut(){
+ if(CL?.token)api('POST','/auth/logout').catch(()=>{});
+ try{localStorage.removeItem('cita-cloud-auth');localStorage.removeItem('cita-cloud-v1')}catch(e){}
+ location.href=location.pathname;
+}
+async function connect(token,user){
+ const prev=CL;
+ CL={token,user,bid:null,slug:null,last:null,busy:false,dirty:false,retry:0,list:[]};
+ const me=await api('GET','/me');if(me.status!==200)throw new Error('me');
+ CL.list=me.body.businesses;
+ if(prev?.bid&&prev.last&&CL.list.some(b=>b.id===prev.bid)){
+  // signed in again: send what was changed meanwhile
+  Object.assign(CL,{bid:prev.bid,slug:prev.slug,last:prev.last});saveAuth();await push();await pull(!CL.dirty);toast(t('loggedIn'));return;
+ }
+ if(CL.list.length){CL.bid=CL.list[0].id;saveAuth();veil(true);await pull(true);veil(false);toast(t('loggedIn'));return}
+ // a new account: upload the business that is on this device
+ const c=await api('POST','/businesses',{type:curType(),name:(BRAND.name||'').trim()||'My business',blank:true});
+ if(c.status!==201)throw new Error('create');
+ Object.assign(CL,{bid:c.body.business.id,slug:c.body.business.slug,list:[{id:c.body.business.id,name:BRAND.name,slug:c.body.business.slug}],last:emptyRows()});
+ saveAuth();globalize();selAppt=null;renderAll();
+ await push();await pull(true);
+ toast(t('uploaded'));
+}
+function syncBadge(){
+ const b=$('#acctBtn');if(!b)return;
+ const st=!CL?'off':!CL.token?'exp':CL.offline?'offline':(CL.busy||CL.dirty)?'saving':'saved';
+ b.dataset.st=st;$('#acctL').textContent=t({off:'signIn',exp:'signIn',offline:'offlineS',saving:'saving',saved:'saved'}[st]);
+ b.setAttribute('aria-label',st==='off'||st==='exp'?t('signIn'):`${t('acct')}: ${t({offline:'offline',saving:'saving',saved:'saved'}[st])}`);
+ if(!$('#acct').hidden&&CL?.token){const s=$('#acctSync');if(s)s.textContent=syncText()}
+}
+const syncText=()=>!CL?.token?'':CL.offline?t('offline'):(CL.busy||CL.dirty)?t('saving'):t('saved');
+function veil(on2,text){const v=$('#veil');v.hidden=!on2;if(on2)v.innerHTML=`<p>${esc(text||t('loading'))}</p>`}
+
+/* account dialog */
+const acctUI={tab:'in',err:'',busy:false,email:''};
+const pubUrl=s=>`${location.origin}${location.pathname}?b=${encodeURIComponent(s)}${apiBase()!==DEFAULT_API?'&api='+encodeURIComponent(apiBase()):''}`;
+function openAcct(){if(PUB)return;if($('#acct').hidden)lastFocus=document.activeElement;$('#acct').hidden=false;['.bar','#site','#dash'].forEach(s=>$(s).inert=true);renderAcct();$('#acctT')?.focus()}
+function closeAcct(){$('#acct').hidden=true;['.bar','#site','#dash'].forEach(s=>$(s).inert=false);lastFocus?.focus?.();lastFocus=null}
+function renderAcct(){
+ const el=$('#acct');if(el.hidden)return;
+ let b;
+ if(CL?.token){
+  b=`<h2 id="acctT" tabindex="-1">${t('acctOnH')}</h2><p class="mute">${esc(tf('acctOn',{email:CL.user.email}))}</p>
+  <p class="small mute" id="acctSync" role="status">${syncText()}</p>
+  <h3>${t('link')}</h3><p class="small" style="word-break:break-all">${esc(bookUrl())}</p>
+  <div class="chips"><button class="chip sm" data-act="copy" data-v="link">${t('copy')}</button><a class="chip sm" href="${esc(bookUrl())}" target="_blank" rel="noopener">${t('openLink')}</a></div>
+  ${CL.list.length>1?`<h3>${t('yourBiz')}</h3><div class="chips">${CL.list.map(x=>`<button class="chip sm" data-act="pickBiz" data-v="${esc(x.id)}" aria-pressed="${x.id===CL.bid}">${esc(x.name)}</button>`).join('')}</div>`:''}
+  <button class="btn ghost" data-act="signOut" style="margin-top:18px">${t('signOut')}</button>`;
+ }else{
+  const up=acctUI.tab==='up';
+  b=`<h2 id="acctT" tabindex="-1">${t('acctH')}</h2><p class="mute">${CL?.expired?t('expired'):t('acctP')}</p>
+  <div class="chips" role="group"><button class="chip sm" data-act="acctTab" data-v="in" aria-pressed="${!up}">${t('signIn')}</button><button class="chip sm" data-act="acctTab" data-v="up" aria-pressed="${up}">${t('signUp')}</button></div>
+  <form id="acctForm" novalidate><label class="field">${t('email')}<input id="ac-email" type="email" autocomplete="email" inputmode="email" value="${esc(acctUI.email||CL?.user?.email||'')}"></label>
+  <label class="field">${t('password')}<input id="ac-pass" type="password" autocomplete="${up?'new-password':'current-password'}"></label>
+  ${up?`<p class="small mute">${t('passHint')}</p>`:''}
+  <details${apiBase()?'':' open'} style="margin:4px 0 10px"><summary class="small">${t('server')}</summary><label class="field"><span class="small mute">${t('serverP')}</span><input id="ac-api" type="url" inputmode="url" autocomplete="off" placeholder="https://…" value="${esc(apiBase())}"></label></details>
+  ${acctUI.err?`<p class="small" role="alert" style="color:var(--cink);font-weight:600">${esc(acctUI.err)}</p>`:''}
+  <button class="btn" style="width:100%" type="submit"${acctUI.busy?' disabled':''}>${acctUI.busy?t('wait'):up?t('signUp'):t('signIn')}</button></form>
+  ${up?`<p class="small mute" style="margin-top:12px">${t('upNote')}</p>`:''}`;
+ }
+ el.innerHTML=`<div class="obox abox" role="dialog" aria-modal="true" aria-labelledby="acctT"><div class="ohead"><span class="small mute" style="flex:1">${t('acct')}</span><button class="del" data-act="closeAcct" aria-label="${t('close')}">×</button></div><div class="obody">${b}</div></div>`;
+}
+async function doAuth(){
+ const email=$('#ac-email').value.trim(),password=$('#ac-pass').value,srv=($('#ac-api')?.value||'').trim().replace(/\/+$/,'');
+ acctUI.email=email;acctUI.err='';
+ if(!/^https?:\/\/\S+$/.test(srv)){acctUI.err=t('needServer');renderAcct();$('#ac-api')?.focus();return}
+ if(!email||!password){acctUI.err=t('needLogin');renderAcct();$(email?'#ac-pass':'#ac-email').focus();return}
+ try{localStorage.setItem('cita-api',srv)}catch(e){}
+ acctUI.busy=true;renderAcct();
+ try{
+  const r=await api('POST','/auth/'+(acctUI.tab==='up'?'signup':'login'),{email,password},false);
+  if(r.status>=300){acctUI.err=r.body?.issues?.[0]?.message||r.body?.message||t('netErr');return}
+  acctUI.busy=false;closeAcct();
+  await connect(r.body.token,r.body.user);
+ }catch(e){acctUI.err=t('netErr');if(!CL?.bid){CL=null}veil(false);if($('#acct').hidden)openAcct()}
+ finally{acctUI.busy=false;renderAcct();syncBadge()}
+}
+async function pickBiz(id){
+ if(!CL||id===CL.bid)return;
+ if(CL.dirty)await push();
+ Object.assign(CL,{bid:id,last:null,raw:null});saveAuth();closeAcct();veil(true);bk=freshBk();selAppt=null;await pull(true);veil(false);
+}
+
+/* public booking page (?b=slug): the visitor sees only what the server shares */
+const PS={slots:{},days:{},quotes:{},pending:new Set(),loading:false,dep:20};
+const pubItems=()=>bk.cart.map(c=>({type:c.k==='b'?'bundle':'service',id:c.id}));
+const pubQ=()=>{const e=encodeURIComponent,st=bk.staff==='any'?'':bk.staff;return `services=${bk.cart.filter(c=>c.k!=='b').map(c=>e(c.id)).join(',')}&bundles=${bk.cart.filter(c=>c.k==='b').map(c=>e(c.id)).join(',')}${st?'&staffId='+e(st):''}`};
+function pubGet(key,path,store){
+ if(PS.pending.has(key))return;PS.pending.add(key);
+ api('GET',`/public/${encodeURIComponent(PUB)}${path}`,null,false).then(r=>{store[key]=r.status===200?r.body:null},()=>{store[key]=null}).finally(()=>{PS.pending.delete(key);renderBook()});
+}
+function pubSlots(date){
+ const key=date+'|'+pubQ(),r=PS.slots[key];
+ if(r===undefined){PS.loading=true;pubGet(key,`/availability?date=${date}&${pubQ()}`,PS.slots);return[]}
+ return (r?.slots||[]).map(x=>({m:x.start,staff:x.staffId}));
+}
+function pubFirstDay(days){
+ const key=pubQ(),r=PS.days[key];
+ if(r===undefined){pubGet(key,`/availability/days?days=14&from=${T}&${key}`,PS.days);return undefined}
+ return r?.days?.find(x=>x.slots>0)?.date||days[0];
+}
+function pubPricing(){
+ const lines=cartLines(),subtotal=lines.reduce((a,l)=>a+l.price,0),dur=lines.reduce((a,l)=>a+l.dur,0);
+ const base={lines,subtotal,dur,matched:null,pkgOpt:null,pkgAmt:0,loyHit:false,loyAmt:0,giftObj:null,giftAmt:0,total:subtotal,deposit:on('deposit')?Math.round(subtotal*PS.dep)/100:0};
+ if(!lines.length)return base;
+ const d=bk.phone.replace(/\D/g,''),body={items:pubItems(),phone:d.length>=10?bk.phone:undefined,giftCode:bk.giftCode||undefined,usePackage:!!bk.usePkg};
+ const key=JSON.stringify(body),q=PS.quotes[key];
+ if(q===undefined){
+  if(!PS.pending.has(key)){PS.pending.add(key);api('POST',`/public/${encodeURIComponent(PUB)}/quote`,body,false).then(r=>{PS.quotes[key]=r.status===200?r.body.quote:null},()=>{PS.quotes[key]=null}).finally(()=>{
+   PS.pending.delete(key);const a=document.activeElement,bp=$('#bkPerks'),bt=$('#bkTotals');
+   if(a&&a.closest?.('#book')&&a.tagName==='INPUT'&&(bp||bt)){const pr=bkPricing();if(bp)bp.innerHTML=renderBkPerks(pr);if(bt)bt.innerHTML=renderBkTotals(pr)}else renderBook();
+  })}
+  return base;
+ }
+ if(!q)return base;
+ bk.giftErr=!!(bk.giftCode&&q.giftError);
+ if(!q.package)bk.usePkg=false;
+ return {lines,subtotal,dur,matched:q.returning?{name:bk.name.trim(),pk:[]}:null,pkgOpt:q.package?{idx:0,k:{left:q.package.sessionsLeft},p:q.package.name,sv:null}:null,
+  pkgAmt:q.packageCents/100,loyHit:q.loyaltyCents>0,loyAmt:q.loyaltyCents/100,giftObj:q.gift?{code:q.gift.code}:null,giftAmt:(q.gift?.amountCents||0)/100,total:q.totalCents/100,deposit:q.depositCents/100};
+}
+async function confirmPub(){
+ const btn=$('#confirmBtn');if(btn){btn.disabled=true;btn.textContent=t('wait')}
+ let r;
+ try{r=await api('POST',`/public/${encodeURIComponent(PUB)}/bookings`,{items:pubItems(),date:bk.date,start:bk.start,staffId:bk.staff==='any'?null:bk.staff,name:bk.name.trim(),phone:bk.phone.trim(),
+  lang:bk.rlang||L,remind:bk.remind,giftCode:(!bk.giftErr&&bk.giftCode)||undefined,usePackage:!!bk.usePkg},false)}catch(e){r=null}
+ PS.slots={};PS.days={};PS.quotes={};
+ if(r?.status===201){
+  const x=r.body.booking,q=r.body.quote;
+  bk.done={id:x.id,staff:x.staff.id,date:x.date,start:x.start,dur:x.durationMin,items:x.serviceIds,itemNames:x.itemNames,label:x.label,price:x.priceCents/100,deposit:x.depositCents/100,
+   loyAmt:x.loyaltyCents/100,pkgUsed:x.packageUsed?{amt:q.packageCents/100}:null,giftUsed:x.giftCode?{code:x.giftCode,amt:(q.gift?.amountCents||0)/100}:null,remind:x.remind,msgText:r.body.reminder};
+  renderBook();renderCartBar();if(isPhone())$('#book').scrollIntoView({block:'start'});
+ }else{toast(r?.body?.message||t('netErr'));if(r?.body?.error==='slot_taken'||r?.body?.error==='too_soon')bk.start=null;renderBook()}
+}
+async function pubWaitlist(){
+ if(!bk.wn.trim()||bk.wp.replace(/\D/g,'').length<10){$('#w-name').focus();return}
+ const r=await api('POST',`/public/${encodeURIComponent(PUB)}/waitlist`,{items:pubItems(),date:bk.date,name:bk.wn.trim(),phone:bk.wp.trim(),lang:bk.rlang||L},false).catch(()=>null);
+ if(r?.status===201){bk.wl='done';renderBook()}else toast(r?.body?.message||t('netErr'));
+}
+async function pubGift(to,from){
+ const r=await api('POST',`/public/${encodeURIComponent(PUB)}/gift-cards`,{amountCents:gAmt*100,toName:to,fromName:from||undefined},false).catch(()=>null);
+ if(r?.status===201){lastGift={code:r.body.giftCard.code,amt:gAmt,bal:gAmt,to,from,pending:true};renderGift()}else toast(r?.body?.message||t('netErr'));
+}
+function fromPublic(p){
+ const b=p.business;
+ BRAND={type:b.type,name:b.name,area:b.area,address:b.address,phone:b.phone,color:b.color,feat:{...noFeats(),...b.features},sample:false};
+ HOURS=copyHours(b.hours);LOY=b.loyalty?{n:b.loyalty.visits,p:b.loyalty.pct}:{n:10,p:50};PS.dep=b.depositPct||0;
+ CATS=p.categories.map(c=>({id:c.id,en:c.en,es:c.es}));
+ STAFF=p.staff.map(x=>({id:x.id,name:x.name,c:x.color,does:[...x.categoryIds]}));
+ SVC=p.services.map(x=>({id:x.id,cat:x.categoryId,en:x.en,es:x.es,price:x.priceCents/100,dur:x.durationMin}));
+ BUN=p.bundles.map(x=>({id:x.id,en:x.en,es:x.es,items:[...x.serviceIds],off:x.discountPct}));
+ PKGS=p.packages.map(x=>({id:x.id,en:x.en,es:x.es,svc:x.serviceId,n:x.sessions,price:x.priceCents/100}));
+ PHOTOS=p.photos.map(x=>({...(x.image?{img:x.image}:x.art||{}),id:x.id,staff:x.staffId,cap:x.caption}));
+ CLIENTS=[];APPTS=[];GIFTS=[];WAIT=[];
+}
+async function startPublic(){
+ document.body.classList.add('pub');mode='site';veil(true);
+ let r;try{r=await api('GET',`/public/${encodeURIComponent(PUB)}`,null,false)}catch(e){r=null}
+ if(r?.status!==200){veil(true,r?.status===404?t('pubErr'):t('netErr'));return}
+ fromPublic(r.body);document.title=BRAND.name;veil(false);renderAll();
+}
+async function startCloud(auth){
+ CL={...auth,last:null,busy:false,dirty:false,retry:0,list:auth.list||[]};
+ const c=readJ('cita-cloud-v1');
+ if(c?.data&&c.bid===CL.bid&&c.last){
+  ({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND}=c.data);HOURS=copyHours(HOURS);CL.last=unpackRows(c.last);
+  renderAll();syncBadge();
+  if(!CL.token){CL.expired=true;return}
+  CL.dirty=!!diffRows(CL.last,snapRows());await push();await pull(false);
+ }else{
+  renderAll();syncBadge();
+  if(!CL.token){CL.expired=true;return}
+  veil(true);await pull(true);veil(false);
+ }
+}
+setInterval(()=>{if(CL&&!document.hidden)pull(false)},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CL)pull(false)});
+addEventListener('online',()=>{if(CL){CL.retry=0;push()}});
+document.addEventListener('submit',e=>{if(e.target.id==='acctForm'){e.preventDefault();doAuth()}});
+
 const cartSvcIds=()=>bk.cart.flatMap(c=>c.k==='b'?(BUN.find(b=>b.id===c.id)?.items||[]):[c.id]);
 const cartLines=()=>bk.cart.map(c=>{if(c.k==='b'){const b=BUN.find(x=>x.id===c.id);return b&&{c,name:nm(b),price:bunPrice(b),dur:bunDur(b)}}const s=svc(c.id);return s&&{c,name:nm(s),price:s.price,dur:s.dur}}).filter(Boolean);
 const canDo=(s,ids)=>ids.every(i=>!svc(i)||s.does.includes(svc(i).cat));
 const eligible=()=>STAFF.filter(s=>canDo(s,cartSvcIds()));
 const matchClientByPhone=ph=>{const d=(ph||'').replace(/\D/g,'');return d.length>=10?CLIENTS.find(x=>x.phone.replace(/\D/g,'')===d):null};
 function bkPricing(){
+ if(PUB)return pubPricing();
  const lines=cartLines(),subtotal=lines.reduce((a,l)=>a+l.price,0),dur=lines.reduce((a,l)=>a+l.dur,0);
  const matched=matchClientByPhone(bk.phone);
  let pkgOpt=null,pkgAmt=0;
@@ -677,7 +1096,7 @@ function bkPricing(){
  const loyHit=!!(on('loyalty')&&matched&&cliStats(matched).visits%LOY.n===LOY.n-1);
  const loyAmt=loyHit?Math.round(afterPkg*(LOY.p/100)):0;
  const afterLoy=Math.max(0,afterPkg-loyAmt);
- const giftObj=on('gifts')&&bk.giftCode?GIFTS.find(g=>g.code.toUpperCase()===bk.giftCode.toUpperCase()&&g.bal>0):null;
+ const giftObj=on('gifts')&&bk.giftCode?GIFTS.find(g=>g.code.toUpperCase()===bk.giftCode.toUpperCase()&&g.bal>0&&(g.status||'active')==='active'):null;
  const giftAmt=giftObj?Math.min(afterLoy,giftObj.bal):0;
  const total=Math.max(0,afterLoy-giftAmt);
  return {lines,subtotal,dur,matched,pkgOpt,pkgAmt,loyHit,loyAmt,giftObj,giftAmt,total,deposit:on('deposit')?Math.round(total*.2):0};
@@ -691,6 +1110,7 @@ function freeAt(sid,date,m,dur,ignore,isBlock){
  });
 }
 function slots(date,dur,ids){
+ if(PUB)return pubSlots(date);
  const h=HOURS[parse(date).getDay()];if(!h)return[];
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes(),out=[];
  for(let m=h[0];m+dur<=h[1];m+=30){if(date===T&&m<nowM+60)continue;const s=ids.find(id=>freeAt(id,date,m,dur));if(s)out.push({m,staff:s})}
@@ -698,6 +1118,7 @@ function slots(date,dur,ids){
 }
 const lgLoc=lg=>lg==='es'?'es-US':'en-US';
 function msg(a){
+ if(a.msgText)return a.msgText;
  const c=CLIENTS.find(x=>x.id===a.client),s=STAFF.find(x=>x.id===a.staff),lg=c?.lang||'en';
  const first=(c?.name||'').split(' ')[0];
  const d=parse(a.date).toLocaleDateString(lgLoc(lg),{weekday:'long',month:'long',day:'numeric'});
@@ -767,10 +1188,20 @@ function renderSite(){
  const days=[1,2,3,4,5,6,0];
  $('#hoursT').innerHTML=days.map(d=>{const h=HOURS[d];const dn=new Date(2023,0,1+d).toLocaleDateString(loc(),{weekday:'long'});return `<tr><td>${dn}</td><td>${h?fmtT(h[0])+' – '+fmtT(h[1]):t('closed')}</td></tr>`}).join('');
  renderBook();
+ renderCartBar();
+}
+const isPhone=()=>matchMedia('(max-width:860px)').matches;
+let bookSeen=false;
+function renderCartBar(){
+ const el=$('#cartBar');if(!el)return;
+ const lines=cartLines(),n=cartSvcIds().length;
+ const show=mode==='site'&&!bk.done&&lines.length&&isPhone()&&!bookSeen&&$('#modal').hidden;
+ el.hidden=!show;document.body.classList.toggle('hasbar',!!show);
+ if(show)$('#cartTxt').textContent=tf('cartN',{n:n===1?t('svcOne'):tf('svcMany',{n}),p:$$(lines.reduce((a,l)=>a+l.price,0))});
 }
 function renderGift(){
  let h=`<h3>${t('giftH')}</h3><div class="chips">${[25,50,100,150].map(a=>`<button class="chip sm" data-act="gamt" data-v="${a}" aria-pressed="${gAmt===a}">$${a}</button>`).join('')}</div><div class="row2"><label class="field">${t('gTo')}<input id="g-to" autocomplete="off"></label><label class="field">${t('gFrom')}<input id="g-from" autocomplete="off"></label></div><button class="btn" data-act="mkGift">${t('gMake')}</button><p class="small" style="margin-top:8px">${t('gNote')}</p>`;
- if(lastGift)h+=`<div class="gcard"><span><b>$${lastGift.amt}</b></span><span>${t('giftFor')} ${esc(lastGift.to)}<br><span class="small">${t('gCode')}: ${esc(lastGift.code)} · ${esc(BRAND.name)}</span></span></div>`;
+ if(lastGift)h+=`<div class="gcard"><span><b>$${lastGift.amt}</b></span><span>${t('giftFor')} ${esc(lastGift.to)}<br><span class="small">${t('gCode')}: ${esc(lastGift.code)} · ${esc(BRAND.name)}</span></span></div>${lastGift.pending?`<p class="small warn" style="margin-top:8px">${esc(tf('gPending',{name:BRAND.name}))}</p>`:''}`;
  $('#giftBox').innerHTML=h;
 }
 function renderBook(){
@@ -797,11 +1228,11 @@ function renderBook(){
  const ids=bk.staff==='any'?el2.map(s=>s.id):[bk.staff];
  h+=`<h3>${t('step2')}</h3><div class="chips"><button class="chip sm" data-act="staff" data-v="any" aria-pressed="${bk.staff==='any'}">${t('any')}</button>${el2.map(s=>`<button class="chip sm" data-act="staff" data-v="${s.id}" aria-pressed="${bk.staff===s.id}">${s.name}</button>`).join('')}</div>`;
  const days=[...Array(14)].map((_,i)=>ymd(addDays(today,i))).filter(d=>HOURS[parse(d).getDay()]);
- if(!bk.date)bk.date=days.find(d=>slots(d,pr.dur,ids).length)||days[0];
+ if(!bk.date){const d0=PUB?pubFirstDay(days):days.find(d=>slots(d,pr.dur,ids).length)||days[0];if(d0===undefined){el.innerHTML=h+`<p class="mute">${t('loadingT')}</p>`;return}bk.date=d0}
  h+=`<h3>${t('step3')}</h3><div class="chips scroll" style="flex-wrap:nowrap;padding-bottom:4px">${days.map(d=>`<button class="chip sm" style="flex:none" data-act="date" data-v="${d}" aria-pressed="${bk.date===d}">${d===T?t('todayB'):fmtD(d,{weekday:'short',day:'numeric'})}</button>`).join('')}</div>`;
- const sl=slots(bk.date,pr.dur,ids);
+ PS.loading=false;const sl=slots(bk.date,pr.dur,ids);
  if(!sl.some(x=>x.m===bk.start))bk.start=null;
- h+=sl.length?`<div class="chips">${sl.map(x=>`<button class="chip sm" data-act="time" data-v="${x.m}" aria-pressed="${bk.start===x.m}">${fmtT(x.m)}</button>`).join('')}</div>`:`<p class="mute">${t('noSlots')}</p>`;
+ h+=sl.length?`<div class="chips">${sl.map(x=>`<button class="chip sm" data-act="time" data-v="${x.m}" aria-pressed="${bk.start===x.m}">${fmtT(x.m)}</button>`).join('')}</div>`:`<p class="mute">${PS.loading?t('loadingT'):t('noSlots')}</p>`;
  if(bk.wl==='done')h+=`<p class="warn">${tf('wlDone',{d:fmtD(bk.date,{weekday:'long',month:'long',day:'numeric'})})}</p>`;
  else if(bk.wl==='open')h+=`<div class="warn"><div class="row2"><label class="field">${t('name')}<input id="w-name" autocomplete="name" value="${esc(bk.wn)}"></label><label class="field">${t('phone')}<input id="w-phone" type="tel" autocomplete="tel" value="${esc(bk.wp)}"></label></div><button class="btn" data-act="joinWl">${t('wlBtn')}</button></div>`;
  else if(bk.start==null&&on('waitlist'))h+=`<button class="linkb" data-act="wl">${t('wlJoin')}</button>`;
@@ -840,6 +1271,7 @@ function renderBkTotals(pr){
  return h;
 }
 function confirmBooking(){
+ if(PUB){confirmPub();return}
  const pr=bkPricing();
  const el2=eligible(),ids=bk.staff==='any'?el2.map(s=>s.id):[bk.staff];
  const sid=ids.find(id=>freeAt(id,bk.date,bk.start,pr.dur));if(!sid){renderBook();return}
@@ -856,13 +1288,14 @@ function confirmBooking(){
   pr.giftObj.bal-=pr.giftAmt;
   giftUsed={code:pr.giftObj.code,amt:pr.giftAmt};
  }
- const a={id:seq++,staff:sid,date:bk.date,start:bk.start,dur:pr.dur,items:itemIds,itemNames:snapItems(itemIds),label:bun?{en:bun.en,es:bun.es}:null,origPrice:pr.subtotal,price:pr.total,loyAmt:pr.loyAmt||0,pkgUsed,giftUsed,client:c.id,status:'confirmed',src:'site',remind:bk.remind,deposit:pr.deposit};
- APPTS.push(a);bk.done=a;saveData();renderBook();
+ const a={id:nid('','apt'),staff:sid,date:bk.date,start:bk.start,dur:pr.dur,items:itemIds,itemNames:snapItems(itemIds),label:bun?{en:bun.en,es:bun.es}:null,origPrice:pr.subtotal,price:pr.total,loyAmt:pr.loyAmt||0,pkgUsed,giftUsed,client:c.id,status:'confirmed',src:'site',remind:bk.remind,deposit:pr.deposit};
+ APPTS.push(a);bk.done=a;saveData();renderBook();renderCartBar();
+ if(isPhone())$('#book').scrollIntoView({block:'start'});
 }
 function findClient(name,phone,lang){
  const digits=phone.replace(/\D/g,'');
  let c=CLIENTS.find(x=>x.phone.replace(/\D/g,'')===digits);
- if(!c){c={id:'c'+(seq++),name:name.trim(),phone:phone.trim(),lang,notes:'',pk:[]};CLIENTS.push(c)}else c.lang=lang;
+ if(!c){c={id:nid('c','cli'),name:name.trim(),phone:phone.trim(),lang,notes:'',pk:[]};CLIENTS.push(c)}else c.lang=lang;
  return c;
 }
 
@@ -871,6 +1304,8 @@ function renderDash(){
  const vis={bun:on('bundles'),rew:on('loyalty')||on('packages')||on('gifts')};
  if(vis[dtab]===false)dtab='cal';
  document.querySelectorAll('[data-act=dtab]').forEach(b=>{b.hidden=vis[b.dataset.v]===false;b.setAttribute('aria-pressed',b.dataset.v===dtab)});
+ const inMore=!['cal','cli','svc'].includes(dtab);$('[data-bn=more]').setAttribute('aria-pressed',inMore);
+ $('#moreList').innerHTML=['bun','rew','web','ins','set'].filter(k=>vis[k]!==false).map(k=>`<button class="mitem" data-act="dtab" data-v="${k}" aria-pressed="${dtab===k}">${t({bun:'tBun',rew:'tRew',web:'tWeb',ins:'tIns',set:'tSet'}[k])}</button>`).join('');
  $('#dName').textContent=tf('dashT',{name:BRAND.name});
  $('#slugT').textContent=bookUrl().replace('https://','');
  ({cal:dCal,svc:dSvc,bun:dBun,rew:dRew,cli:dCli,web:dWeb,ins:dIns,set:dSet})[dtab]();
@@ -900,9 +1335,9 @@ function dCal(){
   g=`<div class="chips"><button class="chip sm" data-act="cstaff" data-v="all" aria-pressed="${calStaff==='all'}">${t('allS')}</button>${STAFF.map(s=>`<button class="chip sm" data-act="cstaff" data-v="${s.id}" aria-pressed="${calStaff===s.id}"><span class="dot" style="background:${s.c}"></span> ${s.name}</button>`).join('')}</div>`;
   g+=!h?`<p class="closed">${t('closed')}</p>`:`<div class="agenda">${rows.map(a=>{const c=CLIENTS.find(x=>x.id===a.client),s=STAFF.find(x=>x.id===a.staff),blk=a.kind==='block';return `<button data-act="appt" data-v="${a.id}" class="${selAppt===a.id?'sel':''}"><span><b>${fmtT(a.start)}</b><br><span class="small mute">${a.dur} ${t('min')}</span></span><span class="${a.status==='cancelled'||a.status==='noshow'?'x':''}"><span class="dot" style="background:${s.c}"></span> <b>${esc(blk?t(a.why):c?.name||'')}</b><br><span class="small mute">${blk?s.name:esc(apptName(a))+' · '+s.name}</span></span><span class="badge">${blk?t('block'):t('st_'+a.status)}</span></button>`}).join('')||`<p class="mute" style="padding:14px">${t('none')}</p>`}</div>`;
  }
- $('#dbody').innerHTML=`<div class="calnav"><strong>${fmtD(calDate,{weekday:'long',month:'long',day:'numeric'})}</strong><span class="mute">${live.length} ${t('appts')} · ${$$(live.reduce((s,a)=>s+a.price,0))} ${t('bookedV')}</span><button class="chip" data-act="day" data-v="-1" aria-label="${esc(t('prevDay'))}">‹</button><button class="chip" data-act="day" data-v="0">${t('todayB')}</button><button class="chip" data-act="day" data-v="1" aria-label="${esc(t('nextDay'))}">›</button></div>
- <div class="calnav"><div class="chips" style="margin:0"><button class="chip sm" data-act="cview" data-v="grid" aria-pressed="${calView==='grid'}">${t('grid')}</button><button class="chip sm" data-act="cview" data-v="list" aria-pressed="${calView==='list'}">${t('list')}</button></div>${h?`<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="apptForm">+ ${t('addAppt')}</button><button class="btn ghost" data-act="blockForm">+ ${t('block')}</button></div>`:''}</div>
- <div class="dgrid"><div class="scroll">${g}</div><aside class="detail">${detail()}</aside></div>`;
+ $('#dbody').innerHTML=`<div class="calnav"><strong><span class="lg">${fmtD(calDate,{weekday:'long',month:'long',day:'numeric'})}</span><span class="sh">${fmtD(calDate)}</span></strong><span class="mute">${live.length} ${t('appts')} · ${$$(live.reduce((s,a)=>s+a.price,0))} ${t('bookedV')}</span><button class="chip" data-act="day" data-v="-1" aria-label="${esc(t('prevDay'))}">‹</button><button class="chip" data-act="day" data-v="0">${t('todayB')}</button><button class="chip" data-act="day" data-v="1" aria-label="${esc(t('nextDay'))}">›</button></div>
+ <div class="calnav"><div class="chips" style="margin:0"><button class="chip sm" data-act="cview" data-v="grid" aria-pressed="${calView==='grid'}">${t('grid')}</button><button class="chip sm" data-act="cview" data-v="list" aria-pressed="${calView==='list'}">${t('list')}</button></div>${h?`<div class="calacts" style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="apptForm">+ ${t('addAppt')}</button><button class="btn ghost" data-act="blockForm">+ ${t('block')}</button></div>`:''}</div>
+ <div class="dgrid"><div class="scroll">${g}</div>${(selAppt||sideForm)?'<div class="dscrim" data-act="closeDetail"></div>':''}<aside class="detail${(selAppt||sideForm)?' open':''}" aria-label="${esc(t('pick'))}">${(selAppt||sideForm)?`<button class="del dclose" data-act="closeDetail" aria-label="${t('close')}">×</button>`:''}${detail()}</aside></div>`;
 }
 function apptFormSvcOpts(sid){
  const s=STAFF.find(x=>x.id===sid)||STAFF[0];
@@ -958,7 +1393,7 @@ function saveBlock(){
  const sid=$('#bf-staff').value,start=+$('#bf-start').value,h=HOURS[parse(calDate).getDay()];
  const lv=$('#bf-len').value,dur=lv==='rest'?h[1]-start:+lv;
  if(dur<15||start+dur>h[1]||!freeAt(sid,calDate,start,dur,null,true)){$('#bf-err').hidden=false;return}
- const a={id:seq++,kind:'block',why:$('#bf-why').value,staff:sid,date:calDate,start,dur,items:[],price:0,status:'confirmed'};
+ const a={id:nid('','apt'),kind:'block',why:$('#bf-why').value,staff:sid,date:calDate,start,dur,items:[],price:0,status:'confirmed'};
  APPTS.push(a);sideForm=null;selAppt=a.id;saveData();dCal();toast(t('blocked'),()=>{APPTS.splice(APPTS.indexOf(a),1);selAppt=null;saveData();dCal()});
 }
 function saveAppt(){
@@ -970,7 +1405,7 @@ function saveAppt(){
   if(!name||phone.replace(/\D/g,'').length<10){$('#af-name').focus();return}
   c=findClient(name,phone,L);
  }else c=CLIENTS.find(x=>x.id===$('#af-cli').value);
- const a={id:seq++,staff:sid,date:calDate,start,dur:sv.dur,items:[sv.id],itemNames:snapItems([sv.id]),label:null,price:sv.price,client:c.id,status:'confirmed',src:'walkin',remind:$('#af-rem').value,deposit:0};
+ const a={id:nid('','apt'),staff:sid,date:calDate,start,dur:sv.dur,items:[sv.id],itemNames:snapItems([sv.id]),label:null,price:sv.price,client:c.id,status:'confirmed',src:'walkin',remind:$('#af-rem').value,deposit:0};
  APPTS.push(a);sideForm=null;selAppt=a.id;saveData();dCal();
  toast(t('apptAdded'),()=>{APPTS.splice(APPTS.indexOf(a),1);selAppt=null;saveData();dCal()});
 }
@@ -989,7 +1424,7 @@ function bookFromWaitlist(wid){
  if(!found){toast(t('noOpenDay'));return}
  const prevState=w.state;
  const c=findClient(w.name,w.phone,w.lang||L);
- const a={id:seq++,staff:found.staff,date:w.date,start:found.start,dur,items,itemNames:items.length?snapItems(items):w.what,label:null,price,client:c.id,status:'confirmed',src:'walkin',remind:'whatsapp',deposit:0};
+ const a={id:nid('','apt'),staff:found.staff,date:w.date,start:found.start,dur,items,itemNames:items.length?snapItems(items):w.what,label:null,price,client:c.id,status:'confirmed',src:'walkin',remind:'whatsapp',deposit:0};
  w.state='booked';APPTS.push(a);selAppt=a.id;sideForm=null;saveData();dCal();
  toast(`${t('wlBooked')}: ${fmtT(found.start)}`,()=>{APPTS.splice(APPTS.indexOf(a),1);w.state=prevState;selAppt=null;saveData();dCal()});
 }
@@ -1003,8 +1438,8 @@ function tryMove(a,sid,start){
 }
 function dSvc(){
  const catOpts=cur=>CATS.map(c=>`<option value="${esc(c.id)}"${c.id===cur?' selected':''}>${esc(nm(c))}</option>`).join('');
- const cats=`<h2>${t('catH')}</h2><p class="small mute">${t('catNote')}</p><div class="scroll"><table class="t"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('whoDoes')}</th><th></th></tr></thead><tbody>${CATS.map(c=>`<tr><td><input id="c-${c.id}-en" data-cat="${c.id}" data-f="en" value="${esc(c.en)}" aria-label="${t('colEn')}"></td><td><input id="c-${c.id}-es" data-cat="${c.id}" data-f="es" value="${esc(c.es)}" aria-label="${t('colEs')}"></td><td><div class="who">${STAFF.map(st=>`<label><input type="checkbox" id="cs-${c.id}-${st.id}" data-catstaff="${c.id}" data-st="${st.id}"${st.does.includes(c.id)?' checked':''}>${esc(st.name)}</label>`).join('')}</div></td><td><button class="del" data-act="delCat" data-v="${c.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div><button class="btn ghost" style="margin-top:10px" data-act="addCat">+ ${t('addCat')}</button>`;
- const groups=CATS.map(c=>{const list=SVC.filter(s=>s.cat===c.id),nobody=!STAFF.some(st=>st.does.includes(c.id));return `<h2 style="margin-top:28px" id="ch-${c.id}">${esc(nm(c))}</h2>${nobody&&list.length?`<p class="small" style="color:#b42318">${t('noOne')}</p>`:''}${list.length?`<div class="scroll"><table class="t"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('colPrice')}</th><th>${t('colMin')}</th><th>${t('colCat')}</th><th></th></tr></thead><tbody>${list.map(s=>`<tr><td><input id="s-${s.id}-en" data-svc="${s.id}" data-f="en" value="${esc(s.en)}" aria-label="${t('colEn')}"></td><td><input id="s-${s.id}-es" data-svc="${s.id}" data-f="es" value="${esc(s.es)}" aria-label="${t('colEs')}"></td><td class="num"><input id="s-${s.id}-price" data-svc="${s.id}" data-f="price" type="number" min="0" inputmode="numeric" value="${s.price}" aria-label="${t('colPrice')}"></td><td class="num"><input id="s-${s.id}-dur" data-svc="${s.id}" data-f="dur" type="number" min="5" step="5" inputmode="numeric" value="${s.dur}" aria-label="${t('colMin')}"></td><td><select id="s-${s.id}-cat" data-svc="${s.id}" data-f="cat" aria-label="${t('colCat')}">${catOpts(s.cat)}</select></td><td><button class="del" data-act="delSvc" data-v="${s.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="small mute">${t('catEmpty')}</p>`}<button class="btn ghost" style="margin-top:10px" data-act="addSvc" data-v="${c.id}">+ ${t('addSvc')}</button>`}).join('');
+ const cats=`<h2>${t('catH')}</h2><p class="small mute">${t('catNote')}</p><div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('whoDoes')}</th><th></th></tr></thead><tbody>${CATS.map(c=>`<tr><td class="full" data-l="${t('colEn')}"><input id="c-${c.id}-en" data-cat="${c.id}" data-f="en" value="${esc(c.en)}" aria-label="${t('colEn')}"></td><td class="full" data-l="${t('colEs')}"><input id="c-${c.id}-es" data-cat="${c.id}" data-f="es" value="${esc(c.es)}" aria-label="${t('colEs')}"></td><td class="full" data-l="${t('whoDoes')}"><div class="who">${STAFF.map(st=>`<label><input type="checkbox" id="cs-${c.id}-${st.id}" data-catstaff="${c.id}" data-st="${st.id}"${st.does.includes(c.id)?' checked':''}>${esc(st.name)}</label>`).join('')}</div></td><td class="x"><button class="del" data-act="delCat" data-v="${c.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div><button class="btn ghost" style="margin-top:10px" data-act="addCat">+ ${t('addCat')}</button>`;
+ const groups=CATS.map(c=>{const list=SVC.filter(s=>s.cat===c.id),nobody=!STAFF.some(st=>st.does.includes(c.id));return `<h2 style="margin-top:28px" id="ch-${c.id}">${esc(nm(c))}</h2>${nobody&&list.length?`<p class="small" style="color:#b42318">${t('noOne')}</p>`:''}${list.length?`<div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('colPrice')}</th><th>${t('colMin')}</th><th>${t('colCat')}</th><th></th></tr></thead><tbody>${list.map(s=>`<tr><td class="full" data-l="${t('colEn')}"><input id="s-${s.id}-en" data-svc="${s.id}" data-f="en" value="${esc(s.en)}" aria-label="${t('colEn')}"></td><td class="full" data-l="${t('colEs')}"><input id="s-${s.id}-es" data-svc="${s.id}" data-f="es" value="${esc(s.es)}" aria-label="${t('colEs')}"></td><td class="num" data-l="${t('colPrice')}"><input id="s-${s.id}-price" data-svc="${s.id}" data-f="price" type="number" min="0" inputmode="numeric" value="${s.price}" aria-label="${t('colPrice')}"></td><td class="num" data-l="${t('colMin')}"><input id="s-${s.id}-dur" data-svc="${s.id}" data-f="dur" type="number" min="5" step="5" inputmode="numeric" value="${s.dur}" aria-label="${t('colMin')}"></td><td class="full" data-l="${t('colCat')}"><select id="s-${s.id}-cat" data-svc="${s.id}" data-f="cat" aria-label="${t('colCat')}">${catOpts(s.cat)}</select></td><td class="x"><button class="del" data-act="delSvc" data-v="${s.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="small mute">${t('catEmpty')}</p>`}<button class="btn ghost" style="margin-top:10px" data-act="addSvc" data-v="${c.id}">+ ${t('addSvc')}</button>`}).join('');
  $('#dbody').innerHTML=`<p>${t('svcNote')}</p>`+cats+groups;
 }
 function dBun(){
@@ -1024,7 +1459,7 @@ function dRew(){
  $('#dbody').innerHTML=`<div class="wgrid">
  ${on('loyalty')?`<div class="box"><h2>${t('loyH')}</h2><div class="row2"><label class="field">${t('every')} (${t('visitsW')})<input id="loy-n" type="number" min="3" max="20" value="${LOY.n}"></label><label class="field">${t('pctOff')}<input id="loy-p" type="number" min="5" max="100" value="${LOY.p}"></label></div><p class="small mute">${t('loyNote')}</p>
  <div id="loyList">${loyList()}</div></div>`:''}
- ${on('packages')?`<div class="box"><h2>${t('pkgH')}</h2><div class="scroll"><table class="t"><thead><tr><th>${t('colEn')}</th><th>${t('pkgSessions')}</th><th>${t('colPrice')}</th><th>${t('pkgSave')}</th></tr></thead><tbody>${PKGS.map(k=>`<tr><td>${esc(nm(k))}</td><td class="num"><input id="pk-${k.id}-n" data-pkg="${k.id}" data-f="n" type="number" min="2" value="${k.n}" aria-label="${t('pkgSessions')}"></td><td class="num"><input id="pk-${k.id}-price" data-pkg="${k.id}" data-f="price" type="number" min="0" value="${k.price}" aria-label="${t('colPrice')}"></td><td id="pks-${k.id}">${$$(svc(k.svc)?svc(k.svc).price*k.n-k.price:0)}</td></tr>`).join('')}</tbody></table></div>
+ ${on('packages')?`<div class="box"><h2>${t('pkgH')}</h2><div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('pkgSessions')}</th><th>${t('colPrice')}</th><th>${t('pkgSave')}</th></tr></thead><tbody>${PKGS.map(k=>`<tr><td class="full"><b>${esc(nm(k))}</b></td><td class="num" data-l="${t('pkgSessions')}"><input id="pk-${k.id}-n" data-pkg="${k.id}" data-f="n" type="number" min="2" value="${k.n}" aria-label="${t('pkgSessions')}"></td><td class="num" data-l="${t('colPrice')}"><input id="pk-${k.id}-price" data-pkg="${k.id}" data-f="price" type="number" min="0" value="${k.price}" aria-label="${t('colPrice')}"></td><td id="pks-${k.id}" class="full" data-l="${t('pkgSave')}">${$$(svc(k.svc)?svc(k.svc).price*k.n-k.price:0)}</td></tr>`).join('')}</tbody></table></div>
  <h3>${t('newPkg')}</h3><div class="row2"><select id="np-svc" aria-label="${t('svcLbl')}">${SVC.map(s=>`<option value="${s.id}">${esc(nm(s))} · ${$$(s.price)}</option>`).join('')}</select><input id="np-n" type="number" min="2" value="5" aria-label="${t('pkgSessions')}"></div><button class="btn ghost" style="margin-top:8px" data-act="mkPkg">+ ${t('newPkg')}</button>
  <h3>${t('sell')}</h3><div class="row2"><select id="ps-c" aria-label="${t('client')}">${CLIENTS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><select id="ps-p" aria-label="${t('pkgH')}">${PKGS.map(k=>`<option value="${k.id}">${esc(nm(k))}</option>`).join('')}</select></div><button class="btn" style="margin-top:8px" data-act="sell">${t('sellB')}</button>
  <h3>${t('active')}</h3>${act.map(x=>{const k=PKGS.find(p=>p.id===x.k.p);return `<div class="line"><span><b>${esc(x.c.name)}</b><br><span class="small mute">${esc(nm(k))} · ${x.k.left} ${t('left')}</span></span><button class="cp" data-act="useOne" data-v="${x.c.id}" data-i2="${x.i}">${t('useOne')}</button></div>`}).join('')||`<p class="mute">${t('none')}</p>`}</div>`:''}
@@ -1049,7 +1484,7 @@ function dWeb(){
  const u=bookUrl(),fg=onCoral(BRAND.color);
  const codes={
   btn:`<a href="${u}" target="_blank"\n   style="background:${BRAND.color};color:${fg};padding:14px 28px;\n   border-radius:999px;font-weight:700;text-decoration:none">\n  ${t('bookNow')}\n</a>`,
-  embed:`<iframe src="${u}/book?embed=1" width="100%" height="780"\n  style="border:0" title="${tf('bookWith',{name:BRAND.name})}"></iframe>`,
+  embed:`<iframe src="${CL?.slug?u+'&amp;embed=1':u+'/book?embed=1'}" width="100%" height="780"\n  style="border:0" title="${tf('bookWith',{name:BRAND.name})}"></iframe>`,
   pop:`<script src="https://cita.app/widget.js" data-business="${slug()}"\n  data-color="${BRAND.color}" async><\/script>`
  };
  const opt=(k,h,p)=>`<div class="box"><h3>${t(h)}</h3><p class="small">${t(p)}</p><pre id="code-${k}">${esc(codes[k])}</pre><button class="cp" data-act="copy" data-v="${k}">${t('copy')}</button></div>`;
@@ -1100,7 +1535,7 @@ function hoursEditor(H,pfx){
 }
 function dSet(){
  const ty=curType(),P=PRESETS[ty];
- $('#dbody').innerHTML=`<div class="wgrid">
+ $('#dbody').innerHTML=`<div class="box" style="margin-bottom:20px;max-width:640px"><h2>${t('acct')}</h2><p class="small mute">${CL?.token?esc(tf('acctOn',{email:CL.user.email})):t('acctOff')}</p>${CL?.slug?`<p class="small" style="word-break:break-all"><b>${t('link')}:</b> ${esc(bookUrl())}</p>`:''}<button class="btn${CL?.token?' ghost':''}" data-act="acct">${CL?.token?t('acctManage'):t('signIn')}</button></div><div class="wgrid">
  <div class="box"><h2>${t('setTypeH')}</h2><div class="tcur">${icon(ty,34)}<div><b>${esc(nm(P))}</b><br><span class="small mute">${esc(CATS.map(c=>nm(c)).join(' · '))}</span></div></div><button class="btn ghost" data-act="onb" style="margin-top:14px">${t('chType')}</button></div>
  <div class="box"><h2>${t('teamH')}</h2><p class="small mute">${t('teamP')}</p>${STAFF.map(s=>`<div class="trow"><input type="color" id="stc-${s.id}" value="${s.c}" data-stc="${s.id}" aria-label="${t('color')}: ${esc(s.name)}"><input id="stn-${s.id}" value="${esc(s.name)}" data-stn="${s.id}" aria-label="${t('memberName')}"><button class="del" data-act="delStaff" data-v="${s.id}" aria-label="${t('remove')}: ${esc(s.name)}">×</button></div>`).join('')}<button class="btn ghost" data-act="addStaff" style="margin-top:6px">+ ${t('addMember')}</button></div>
  </div>
@@ -1171,7 +1606,7 @@ function finishOnb(){
 let undoFn=null,toastT;
 function toast(text,undo){const el=$('#toast');el.innerHTML=`<span>${esc(text)}</span>${undo?`<button data-act="undo">${t('undo')}</button>`:''}`;el.hidden=false;undoFn=undo||null;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;undoFn=null},6000)}
 function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView}))}catch(e){}}
-function saveData(){try{localStorage.setItem('cita-data-v1',JSON.stringify({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}))}catch(e){}}
+function saveData(){if(PUB)return;if(CL){globalize();cloudChanged();return}try{localStorage.setItem('cita-data-v1',JSON.stringify({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}))}catch(e){}}
 function onCoral(hex){
  const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex||'');
  if(!m)return'#fff';
@@ -1183,7 +1618,7 @@ function applyBrand(){
  document.documentElement.style.setProperty('--coral',BRAND.color);
  document.documentElement.style.setProperty('--on-coral',onCoral(BRAND.color));
 }
-function openBook(){lastFocus=document.activeElement;$('#mTitle').textContent=BRAND.name;$('#mbody').appendChild($('#menuSec'));$('#modal').hidden=false;renderSite();$('#mClose')?.focus()}
+function openBook(){$('#cartBar').hidden=true;lastFocus=document.activeElement;$('#mTitle').textContent=BRAND.name;$('#mbody').appendChild($('#menuSec'));$('#modal').hidden=false;renderSite();$('#mClose')?.focus()}
 function closeModal(){if($('#modal').hidden)return;$('#site').insertBefore($('#menuSec'),$('#workSec'));$('#modal').hidden=true;lastFocus?.focus?.();lastFocus=null}
 function renderAll(){
  document.documentElement.lang=L;applyBrand();
@@ -1193,10 +1628,13 @@ function renderAll(){
  $('#mClose')?.setAttribute('aria-label',t('closeM'));
  $('#l-en').setAttribute('aria-pressed',L==='en');$('#l-es').setAttribute('aria-pressed',L==='es');
  $('#m-site').setAttribute('aria-pressed',mode==='site');$('#m-dash').setAttribute('aria-pressed',mode==='dash');
- $('#site').hidden=mode!=='site';$('#dash').hidden=mode!=='dash';
+ $('#site').hidden=mode!=='site';$('#dash').hidden=mode!=='dash';$('#bnav').hidden=mode!=='dash';$('#moreSheet').hidden=true;
+ $('#moreClose')?.setAttribute('aria-label',t('close'));
  document.querySelectorAll('[data-i=sample]').forEach(e=>e.hidden=BRAND.sample===false);
  renderSite();if(mode==='dash')renderDash();
  renderOnb();
+ renderCartBar();
+ syncBadge();renderAcct();
 }
 function downloadIcs(a){
  const s=STAFF.find(x=>x.id===a.staff);
@@ -1224,7 +1662,8 @@ document.addEventListener('click',e=>{
  else if(act==='time'){bk.start=+v;bk.wl=null;renderBook();$('#f-name')?.focus()}
  else if(act==='applyGift'){
   const code=($('#f-gift')?.value||'').trim().toUpperCase();bk.giftIn=code;
-  const g=code&&GIFTS.find(x=>x.code.toUpperCase()===code&&x.bal>0);
+  if(PUB){bk.giftCode=code||null;bk.giftErr=false;renderBook();return}
+  const g=code&&GIFTS.find(x=>x.code.toUpperCase()===code&&x.bal>0&&(x.status||'active')==='active');
   if(!code){bk.giftCode=null;bk.giftErr=false}
   else if(g){bk.giftCode=g.code;bk.giftErr=false}
   else{bk.giftCode=null;bk.giftErr=true}
@@ -1232,26 +1671,35 @@ document.addEventListener('click',e=>{
  }
  else if(act==='confirm')confirmBooking();
  else if(act==='wl'){bk.wl='open';renderBook();$('#w-name')?.focus()}
- else if(act==='joinWl'){if(!bk.wn.trim()||bk.wp.replace(/\D/g,'').length<10){$('#w-name').focus();return}const items=cartSvcIds();WAIT.push({id:seq++,name:bk.wn.trim(),phone:bk.wp.trim(),lang:bk.rlang||L,date:bk.date,items,what:snapItems(items),state:'waiting'});bk.wl='done';saveData();renderBook()}
+ else if(act==='joinWl'){if(PUB){pubWaitlist();return}if(!bk.wn.trim()||bk.wp.replace(/\D/g,'').length<10){$('#w-name').focus();return}const items=cartSvcIds();WAIT.push({id:nid('','wl'),name:bk.wn.trim(),phone:bk.wp.trim(),lang:bk.rlang||L,date:bk.date,items,what:snapItems(items),state:'waiting'});bk.wl='done';saveData();renderBook()}
  else if(act==='again'){bk=freshBk();renderSite()}
  else if(act==='addCal'){if(bk.done)downloadIcs(bk.done)}
  else if(act==='gamt'){gAmt=+v;renderGift()}
- else if(act==='mkGift'){const to=$('#g-to').value.trim();if(!to){$('#g-to').focus();return}lastGift={code:slug().slice(0,5).toUpperCase()+'-'+(1000+Math.floor(Math.random()*9000)),amt:gAmt,bal:gAmt,to,from:$('#g-from').value.trim()};GIFTS.push(lastGift);saveData();renderGift()}
+ else if(act==='mkGift'){const to=$('#g-to').value.trim();if(!to){$('#g-to').focus();return}if(PUB){pubGift(to,$('#g-from').value.trim());return}lastGift={id:nid('g','gft'),code:slug().slice(0,5).toUpperCase()+'-'+(1000+Math.floor(Math.random()*9000)),amt:gAmt,bal:gAmt,to,from:$('#g-from').value.trim(),status:'active'};GIFTS.push(lastGift);saveData();renderGift()}
  else if(act==='openBook')openBook();
+ else if(act==='acct')openAcct();
+ else if(act==='closeAcct')closeAcct();
+ else if(act==='acctTab'){acctUI.tab=v;acctUI.err='';renderAcct();$('#ac-email')?.focus()}
+ else if(act==='signOut')signOut();
+ else if(act==='pickBiz')pickBiz(v);
  else if(act==='closeModal')closeModal();
- else if(act==='dtab'){dtab=v;sideForm=null;renderDash()}
+ else if(act==='dtab'){dtab=v;sideForm=null;$('#moreSheet').hidden=true;renderDash();if(b.closest('.bnav,.msheet'))scrollTo(0,0)}
  else if(act==='day'){calDate=+v?ymd(addDays(parse(calDate),+v)):T;selAppt=null;sideForm=null;dCal()}
  else if(act==='cview'){calView=v;save();dCal()}
  else if(act==='cstaff'){calStaff=v;dCal()}
- else if(act==='appt'){selAppt=+v;sideForm=null;dCal()}
- else if(act==='blockForm'){sideForm='block';dCal()}
- else if(act==='apptForm'){sideForm='appt';dCal()}
+ else if(act==='appt'){selAppt=idv(v);sideForm=null;dCal();if(isPhone())$('.detail .dclose')?.focus()}
+ else if(act==='closeDetail'){const was=selAppt;selAppt=null;sideForm=null;dCal();if(was)$(`[data-act=appt][data-v="${was}"]`)?.focus()}
+ else if(act==='more'){$('#moreSheet').hidden=false;$('#moreClose').focus()}
+ else if(act==='closeMore'){$('#moreSheet').hidden=true;$('[data-bn=more]').focus()}
+ else if(act==='goBook'){$('#book').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if(act==='blockForm'){sideForm='block';dCal();if(isPhone())$('.detail .dclose')?.focus()}
+ else if(act==='apptForm'){sideForm='appt';dCal();if(isPhone())$('.detail .dclose')?.focus()}
  else if(act==='closeSide'){sideForm=null;dCal()}
  else if(act==='saveBlock')saveBlock();
  else if(act==='saveAppt')saveAppt();
  else if(act==='rmBlock'){const i=APPTS.findIndex(x=>x.id===selAppt),a=APPTS[i];APPTS.splice(i,1);selAppt=null;saveData();dCal();toast(t('deleted'),()=>{APPTS.push(a);saveData();dCal()})}
- else if(act==='offer'){const w=WAIT.find(x=>x.id===+v);w.state='offered';saveData();dCal()}
- else if(act==='bookWl')bookFromWaitlist(+v);
+ else if(act==='offer'){const w=WAIT.find(x=>x.id===idv(v));w.state='offered';saveData();dCal()}
+ else if(act==='bookWl')bookFromWaitlist(idv(v));
  else if(act==='st'){
   const a=APPTS.find(x=>x.id===selAppt);if(!a)return;
   const prev=a.status;a.status=v;
@@ -1269,16 +1717,16 @@ document.addEventListener('click',e=>{
  }
  else if(act==='copy'){const txt=v==='link'?bookUrl():$('#code-'+v).textContent;navigator.clipboard?.writeText(txt).then(()=>{b.textContent=t('copied')},()=>{}).finally(()=>setTimeout(()=>b.textContent=t('copy'),1500))}
  else if(act==='delSvc'){const i=SVC.findIndex(s=>s.id===v),s=SVC[i];SVC.splice(i,1);bk.cart=bk.cart.filter(c=>c.id!==v);const hitB=BUN.filter(b=>b.items.includes(v));BUN=BUN.filter(b=>!b.items.includes(v));const hitP=PKGS.filter(p=>p.svc===v);PKGS=PKGS.filter(p=>p.svc!==v);saveData();dSvc();toast(`${t('deleted')}: ${nm(s)}`,()=>{SVC.splice(i,0,s);BUN.push(...hitB);PKGS.push(...hitP);saveData();dSvc()})}
- else if(act==='addCat'){const id='k'+(seq++);CATS.push({id,en:I.en.newCat,es:I.es.newCat});STAFF.forEach(st=>st.does.push(id));saveData();dSvc();const f=$(`#c-${id}-en`);f?.focus();f?.select()}
+ else if(act==='addCat'){const id=nid('k','cat');CATS.push({id,en:I.en.newCat,es:I.es.newCat});STAFF.forEach(st=>st.does.push(id));saveData();dSvc();const f=$(`#c-${id}-en`);f?.focus();f?.select()}
  else if(act==='delCat'){const n=SVC.filter(s=>s.cat===v).length;if(n){toast(tf('catBusy',{n}));return}const i=CATS.findIndex(c=>c.id===v),c=CATS[i],had=STAFF.filter(st=>st.does.includes(v));CATS.splice(i,1);had.forEach(st=>st.does=st.does.filter(x=>x!==v));saveData();dSvc();toast(`${t('deleted')}: ${nm(c)}`,()=>{CATS.splice(i,0,c);had.forEach(st=>st.does.push(v));saveData();dSvc()})}
- else if(act==='addSvc'){const id='n'+(seq++);SVC.push({id,cat:v,en:I.en.newSvc,es:I.es.newSvc,price:50,dur:60});saveData();dSvc();const f=$(`#s-${id}-en`);f?.focus();f?.select()}
+ else if(act==='addSvc'){const id=nid('n','svc');SVC.push({id,cat:v,en:I.en.newSvc,es:I.es.newSvc,price:50,dur:60});saveData();dSvc();const f=$(`#s-${id}-en`);f?.focus();f?.select()}
  else if(act==='delBun'){const i=BUN.findIndex(x=>x.id===v),bn=BUN[i];BUN.splice(i,1);bk.cart=bk.cart.filter(c=>c.id!==v);saveData();dBun();toast(`${t('deleted')}: ${nm(bn)}`,()=>{BUN.splice(i,0,bn);saveData();dBun()})}
- else if(act==='mkBun'){const ids=nbPreview();if(ids.length<2)return;const en=$('#nb-en').value.trim()||$('#nb-es').value.trim()||I.en.newName,es=$('#nb-es').value.trim()||en;BUN.push({id:'b'+(seq++),en,es,items:ids,off:Math.min(90,Math.max(0,+$('#nb-off').value||0))});saveData();dBun();toast(t('bunCreated'))}
- else if(act==='sell'){const c=CLIENTS.find(x=>x.id===$('#ps-c').value),k=PKGS.find(x=>x.id===$('#ps-p').value);if(!c||!k)return;c.pk=c.pk||[];c.pk.push({p:k.id,left:k.n});saveData();dRew();toast(t('sold'),()=>{c.pk.pop();saveData();dRew()})}
+ else if(act==='mkBun'){const ids=nbPreview();if(ids.length<2)return;const en=$('#nb-en').value.trim()||$('#nb-es').value.trim()||I.en.newName,es=$('#nb-es').value.trim()||en;BUN.push({id:nid('b','bun'),en,es,items:ids,off:Math.min(90,Math.max(0,+$('#nb-off').value||0))});saveData();dBun();toast(t('bunCreated'))}
+ else if(act==='sell'){const c=CLIENTS.find(x=>x.id===$('#ps-c').value),k=PKGS.find(x=>x.id===$('#ps-p').value);if(!c||!k)return;c.pk=c.pk||[];c.pk.push({id:nid('k','cpk'),p:k.id,left:k.n});saveData();dRew();toast(t('sold'),()=>{c.pk.pop();saveData();dRew()})}
  else if(act==='useOne'){const c=CLIENTS.find(x=>x.id===v),k=c.pk[+b.dataset.i2];k.left--;saveData();dRew();toast(`${c.name}: ${k.left} ${t('left')}`,()=>{k.left++;saveData();dRew()})}
  else if(act==='issueGift'){const to=$('#gi-to').value.trim(),amt=Math.max(5,+$('#gi-amt').value||0);if(!to){$('#gi-to').focus();return}GIFTS.push({code:slug().slice(0,5).toUpperCase()+'-'+(1000+Math.floor(Math.random()*9000)),amt,bal:amt,to,from:BRAND.name});saveData();dRew();toast(t('issued'))}
  else if(act==='color'){BRAND.color=v;applyBrand();saveData();dWeb()}
- else if(act==='delPhoto'){const i=PHOTOS.findIndex(p=>p.id===+v),p=PHOTOS[i];PHOTOS.splice(i,1);saveData();dWeb();toast(t('deleted'),()=>{PHOTOS.splice(i,0,p);saveData();dWeb()})}
+ else if(act==='delPhoto'){const i=PHOTOS.findIndex(p=>p.id===idv(v)),p=PHOTOS[i];PHOTOS.splice(i,1);saveData();dWeb();toast(t('deleted'),()=>{PHOTOS.splice(i,0,p);saveData();dWeb()})}
  else if(act==='cli'){openCli=openCli===v?null:v;$('#cliList').innerHTML=cliRows(cliFilter())}
  else if(act==='resetDemo'){applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,color:BRAND.color,feat:curFeat(),team:STAFF.map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
  else if(act==='onb')openOnb(true);
@@ -1291,7 +1739,7 @@ document.addEventListener('click',e=>{
  else if(act==='ofinish')finishOnb();
  else if(act==='oskip'){applyPreset('salon');saveData();closeOnb();renderAll()}
  else if(act==='oclose'){closeOnb();applyBrand()}
- else if(act==='addStaff'){const id='m'+(seq++);STAFF.push({id,name:t('newMember'),c:TEAMC[STAFF.length%TEAMC.length],does:CATS.map(c=>c.id)});saveData();dSet();const f=$('#stn-'+id);f?.focus();f?.select()}
+ else if(act==='addStaff'){const id=nid('m','stf');STAFF.push({id,name:t('newMember'),c:TEAMC[STAFF.length%TEAMC.length],does:CATS.map(c=>c.id)});saveData();dSet();const f=$('#stn-'+id);f?.focus();f?.select()}
  else if(act==='delStaff'){
   const s0=STAFF.find(x=>x.id===v);if(!s0)return;
   if(STAFF.length<2){toast(t('needOne'));return}
@@ -1299,7 +1747,7 @@ document.addEventListener('click',e=>{
   const i=STAFF.indexOf(s0),gone=APPTS.filter(a=>a.staff===v);STAFF.splice(i,1);APPTS=APPTS.filter(a=>a.staff!==v);if(bk.staff===v)bk.staff='any';if(calStaff===v)calStaff='all';
   saveData();dSet();toast(`${t('deleted')}: ${s0.name}`,()=>{STAFF.splice(i,0,s0);APPTS.push(...gone);saveData();dSet()});
  }
- else if(act==='mkPkg'){const s0=svc($('#np-svc').value),n=Math.max(2,Math.round(+$('#np-n').value||0));if(!s0)return;PKGS.push({id:'p'+(seq++),en:`${n} × ${s0.en}`,es:`${n} × ${s0.es||s0.en}`,svc:s0.id,n,price:Math.round(s0.price*n*.9)});saveData();dRew();toast(t('pkgMade'))}
+ else if(act==='mkPkg'){const s0=svc($('#np-svc').value),n=Math.max(2,Math.round(+$('#np-n').value||0));if(!s0)return;PKGS.push({id:nid('p','pkg'),en:`${n} × ${s0.en}`,es:`${n} × ${s0.es||s0.en}`,svc:s0.id,n,price:Math.round(s0.price*n*.9)});saveData();dRew();toast(t('pkgMade'))}
  else if(act==='undo'){undoFn?.();undoFn=null;$('#toast').hidden=true}
 });
 document.addEventListener('input',e=>{
@@ -1360,14 +1808,14 @@ document.addEventListener('change',e=>{
  else if(x.id==='af-staff'){const sel=$('#af-svc');if(sel)sel.innerHTML=apptFormSvcOpts(x.value);const er=$('#af-err');if(er)er.hidden=true}
  else if(x.id==='af-start'||x.id==='af-svc'){const er=$('#af-err');if(er)er.hidden=true}
  else if(x.id==='br-name'||x.id==='br-area'||x.id==='br-addr'||x.id==='br-phone'||x.id==='br-color')dWeb();
- else if(x.id==='upl'){const files=[...x.files].slice(0,8),cap=$('#pf-cap').value.trim(),st=$('#pf-staff').value;Promise.all(files.map(resizeImg)).then(srcs=>{srcs.filter(Boolean).forEach(src=>PHOTOS.unshift({id:seq++,img:src,staff:st,cap:{en:cap||I.en.newPhoto,es:cap||I.es.newPhoto}}));saveData();dWeb()})}
+ else if(x.id==='upl'){const files=[...x.files].slice(0,8),cap=$('#pf-cap').value.trim(),st=$('#pf-staff').value;Promise.all(files.map(resizeImg)).then(srcs=>{srcs.filter(Boolean).forEach(src=>PHOTOS.unshift({id:nid('','pho'),img:src,staff:st,cap:{en:cap||I.en.newPhoto,es:cap||I.es.newPhoto}}));saveData();dWeb()})}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(onb){if(!onb.first){closeOnb();applyBrand()}return}closeModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#acct').hidden){closeAcct();return}if(onb){if(!onb.first){closeOnb();applyBrand()}return}if(!$('#moreSheet').hidden){$('#moreSheet').hidden=true;$('[data-bn=more]').focus();return}if(mode==='dash'&&(selAppt||sideForm)&&isPhone()){selAppt=null;sideForm=null;dCal();return}closeModal()});
 
 /* drag to reschedule */
 document.addEventListener('pointerdown',e=>{
  const b=e.target.closest('#calGrid .ap');if(!b||e.button)return;
- const a=APPTS.find(x=>x.id===+b.dataset.v);if(!a||a.status!=='confirmed')return;
+ const a=APPTS.find(x=>x.id===idv(b.dataset.v));if(!a||a.status!=='confirmed')return;
  drag={b,a,x:e.clientX,y:e.clientY,moved:false,top:parseFloat(b.style.top),dm:0};
  b.setPointerCapture(e.pointerId);
 });
@@ -1388,7 +1836,10 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('pointercancel',()=>{if(drag){drag=null;dCal()}});
 
 window.claude?.hot?.snapshot?.(()=>({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}));
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{bookSeen=es[0].isIntersecting;renderCartBar()},{threshold:.15}).observe($('#book'));
+matchMedia('(max-width:860px)').addEventListener?.('change',()=>renderCartBar());
 const start=d=>{
+ if(PUB){try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L}catch(e){}if(QS.get('lang')==='es')L='es';startPublic();return}
  let firstRun=false;
  try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView}catch(e){}
  if(d&&d.APPTS&&d.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}=d);if(d.CATS)CATS=d.CATS;if(d.HOURS)HOURS=copyHours(d.HOURS);STAFF=d.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
@@ -1400,6 +1851,8 @@ const start=d=>{
   }catch(e){}
  }
  ensureCats();
+ const auth=readJ('cita-cloud-auth');
+ if(auth?.bid){startCloud(auth);return}
  renderAll();
  if(firstRun)openOnb(false);
 };
