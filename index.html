@@ -746,7 +746,7 @@ const freshBk=()=>({cart:[],staff:'any',date:null,start:null,name:'',phone:'',re
 let bk=freshBk();
 /* ---------- online: account, sync with the server, public booking page ---------- */
 // Once the API is online, put its address here so nobody has to type it.
-const DEFAULT_API='';
+const DEFAULT_API='https://cita-api.onrender.com';
 const GID=/^[a-z]{1,4}_[A-Za-z0-9_-]{8,40}$/;
 const rid=p=>{const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';return p+'_'+[...crypto.getRandomValues(new Uint8Array(12))].map(b=>a[b%a.length]).join('')};
 const QS=new URLSearchParams(location.search);
