@@ -122,7 +122,7 @@ button{cursor:pointer;border:0;background:none}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 .times,.col{position:relative;height:var(--gh,726px)}
 .col{border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 66px)}
-.offhrs{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--line) 55%,transparent) 0 6px,transparent 6px 12px);pointer-events:none;z-index:1}
+.offhrs{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--line) 55%,transparent) 0 6px,transparent 6px 12px);pointer-events:none;z-index:0}
 .times span{position:absolute;right:6px;font-size:13px;color:var(--mute);transform:translateY(-50%)}
 .now{position:absolute;left:0;right:0;height:2px;background:var(--coral);z-index:3;pointer-events:none}
 .ap{position:absolute;left:4px;right:4px;border-radius:9px;padding:4px 7px;font-size:13px;line-height:1.25;text-align:left;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,var(--card));color:var(--ink);border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);touch-action:none;cursor:grab}
@@ -230,8 +230,8 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
 
 /* onboarding + settings */
 .acctb{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;color:var(--bg);font-weight:600;font-size:15px;background:color-mix(in srgb,var(--bg) 14%,transparent)}
-.acctb[data-st=saved]::after,.acctb[data-st=saving]::after,.acctb[data-st=offline]::after,.acctb[data-st=exp]::after{content:"";width:8px;height:8px;border-radius:50%;background:#3bb273}
-.acctb[data-st=saving]::after{background:#e3a008}.acctb[data-st=offline]::after,.acctb[data-st=exp]::after{background:#e5484d}
+.acctb[data-st=saved]::after,.acctb[data-st=saving]::after,.acctb[data-st=offline]::after,.acctb[data-st=exp]::after,.acctb[data-st=rej]::after{content:"";width:8px;height:8px;border-radius:50%;background:#3bb273}
+.acctb[data-st=saving]::after{background:#e3a008}.acctb[data-st=offline]::after,.acctb[data-st=exp]::after,.acctb[data-st=rej]::after{background:#e5484d}
 .abox{max-width:460px}a.chip{display:inline-flex;align-items:center;text-decoration:none;color:inherit}.abox details summary{cursor:pointer;min-height:32px}
 .veil{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-weight:600;color:var(--mute)}
 .pub #g-view,.pub #acctBtn{display:none}
@@ -485,8 +485,8 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const today=new Date();today.setHours(0,0,0,0);
-const T=ymd(today);
+let today=new Date();today.setHours(0,0,0,0);
+let T=ymd(today);
 
 const I={
 en:{tSet:'Settings',mSiteS:'Website',mDashS:'Dashboard',moreT:'More',cartGo:'Choose a time',cartN:'{n} · {p}',svcOne:'1 service',svcMany:'{n} services',setTypeH:'Business type',chType:'Change business type',typeChanged:'Business type updated',featH:'Features',featP:'Turn on only what you use. Your booking page and this dashboard show only the features that are on.',teamH:'Team',teamP:'Rename people, pick their calendar color or add someone new. Choose who does what in Services.',color:'Color',memberName:'Name',addMember:'Add person',newMember:'New person',hasAppts:'{name} has upcoming appointments. Move or cancel them first.',needOne:'Keep at least one person on the team.',featOn:'{f} is on',featOff:'{f} is off',recommended:'Recommended',newPkg:'Create package',pkgMade:'Package created',
@@ -519,6 +519,7 @@ insH:'Últimos 7 días',rev:'Ingresos',apptsK:'Citas',onlineK:'En línea',avg:'T
 viewLbl:'Vista',langLbl:'Idioma',prevDay:'Día anterior',nextDay:'Día siguiente',closeM:'Cerrar',bookWith:'Reserva con {name}',resetDemo:'Reiniciar datos demo',resetDone:'Datos demo reiniciados',bAddr:'Dirección',bPhone:'Teléfono',addAppt:'Agregar cita',newClient:'+ Cliente nuevo',svcLbl:'Servicio',saveAppt:'Guardar cita',apptAdded:'Cita agregada',bookSpot:'Reservar espacio libre',wlBooked:'Reservado de la lista de espera',st_booked:'Reservada',welcomeBack:'¡Hola de nuevo, {name}!',loyAuto:'Premio de lealtad aplicado ({p}% desc.)',usePkg:'Usar 1 sesión: {pkg} ({n} restantes)',giftCode:'Código de tarjeta de regalo (opcional)',apply:'Aplicar',giftBad:'Código no encontrado o saldo $0.',giftApplied:'Tarjeta de regalo ({code})',pkgCredit:'Sesión de paquete',loyDisc:'Lealtad ({p}% desc.)',discounts:'Créditos y descuentos',noOpenDay:'No hay espacio libre hoy para este servicio.',blockTooLong:'El bloqueo choca con una cita o pasa la hora de cierre.'}
 };
 Object.assign(I.en,{"acct": "Account", "signIn": "Sign in", "signUp": "Create account", "acctH": "Save your business online", "acctP": "Sign in to keep your business safe on a server, use it from any phone or computer, and give clients a real booking link.", "acctOnH": "Saved online", "acctOn": "Signed in as {email}. Every change is saved to the server.", "acctOff": "Only saved on this device.", "acctManage": "Account & booking link", "email": "Email", "password": "Password", "passHint": "At least 8 characters.", "server": "Server address", "serverP": "The address of your Cita API server.", "needServer": "Enter the server address (it starts with https://).", "needLogin": "Enter your email and password.", "wait": "One moment…", "upNote": "The business on this device is uploaded to your new account.", "signOut": "Sign out", "saved": "Saved", "saving": "Saving…", "offlineS": "Offline", "offline": "Offline. Changes are kept on this device and saved when you're back online.", "syncFail": "Couldn't save that change.", "netErr": "Couldn't reach the server. Check the connection and try again.", "uploaded": "Your business is now saved online", "loggedIn": "Signed in", "expired": "Please sign in again to keep saving changes.", "bizGone": "This business no longer exists online.", "openLink": "Open", "yourBiz": "Your businesses", "loading": "Loading…", "loadingT": "Finding open times…", "pubErr": "This booking page doesn't exist. Check the link.", "gPending": "Pay at {name} to activate this card."});Object.assign(I.es,{"acct": "Cuenta", "signIn": "Iniciar sesión", "signUp": "Crear cuenta", "acctH": "Guarda tu negocio en línea", "acctP": "Inicia sesión para guardar tu negocio en un servidor, usarlo desde cualquier teléfono o computadora y dar a tus clientes un enlace real para reservar.", "acctOnH": "Guardado en línea", "acctOn": "Sesión iniciada como {email}. Cada cambio se guarda en el servidor.", "acctOff": "Solo guardado en este dispositivo.", "acctManage": "Cuenta y enlace de reservas", "email": "Correo", "password": "Contraseña", "passHint": "Al menos 8 caracteres.", "server": "Dirección del servidor", "serverP": "La dirección de tu servidor de la API de Cita.", "needServer": "Escribe la dirección del servidor (empieza con https://).", "needLogin": "Escribe tu correo y contraseña.", "wait": "Un momento…", "upNote": "El negocio de este dispositivo se sube a tu cuenta nueva.", "signOut": "Cerrar sesión", "saved": "Guardado", "saving": "Guardando…", "offlineS": "Sin conexión", "offline": "Sin conexión. Los cambios se quedan en este dispositivo y se guardan al volver la conexión.", "syncFail": "No se pudo guardar ese cambio.", "netErr": "No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.", "uploaded": "Tu negocio ya está guardado en línea", "loggedIn": "Sesión iniciada", "expired": "Vuelve a iniciar sesión para seguir guardando cambios.", "bizGone": "Este negocio ya no existe en línea.", "openLink": "Abrir", "yourBiz": "Tus negocios", "loading": "Cargando…", "loadingT": "Buscando horarios…", "pubErr": "Esta página de reservas no existe. Revisa el enlace.", "gPending": "Paga en {name} para activar esta tarjeta."});
+Object.assign(I.en,{"offH": "Not taking bookings", "offP": "Their past appointments and revenue are kept.", "bringBack": "Bring back", "staffOff": "{name} no longer takes bookings. Past appointments are kept.", "svcOwed": "{n} client(s) still have prepaid sessions for this service. Use them up first.", "closedAppts": "You're closed this day, but these appointments are still booked. Cancel them or rebook them on an open day.", "notSaved": "Not saved", "rejP": "The server didn't accept your latest changes. They are still on this device.", "retry": "Try again", "dropEdits": "Discard my changes", "leaveUnsaved": "Some changes aren't saved online yet. Sign out and lose them?", "saveFirst": "Your latest changes aren't saved yet. Save or discard them before switching."});Object.assign(I.es,{"offH": "Sin recibir reservas", "offP": "Se conservan sus citas pasadas y sus ingresos.", "bringBack": "Reincorporar", "staffOff": "{name} ya no recibe reservas. Se conservan sus citas pasadas.", "svcOwed": "{n} cliente(s) aún tienen sesiones prepagadas de este servicio. Úsalas primero.", "closedAppts": "Este día está cerrado, pero estas citas siguen reservadas. Cancélalas o prográmalas en un día abierto.", "notSaved": "Sin guardar", "rejP": "El servidor no aceptó tus últimos cambios. Siguen en este dispositivo.", "retry": "Intentar de nuevo", "dropEdits": "Descartar mis cambios", "leaveUnsaved": "Hay cambios que aún no se guardan en línea. ¿Cerrar sesión y perderlos?", "saveFirst": "Tus últimos cambios aún no se guardan. Guárdalos o descártalos antes de cambiar."});
 let L='en',mode='site',dtab='cal',calDate=T,selAppt=null,cat='all',cliQ='',openCli=null,calView=innerWidth<640?'list':'grid',calStaff='all',sideForm=null,gAmt=50,lastGift=null,lastFocus=null;
 const t=k=>{const v=I[L][k]??I.en[k]??k;return typeof v==='string'&&v.includes('{')?v.replace(/\{(pro|Pro|pros|Pros)\}/g,(_,x)=>word(x)):v};
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
@@ -750,9 +751,12 @@ const DEFAULT_API='https://cita-api.onrender.com';
 const GID=/^[a-z]{1,4}_[A-Za-z0-9_-]{8,40}$/;
 const rid=p=>{const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';return p+'_'+[...crypto.getRandomValues(new Uint8Array(12))].map(b=>a[b%a.length]).join('')};
 const QS=new URLSearchParams(location.search);
-try{if(/^https?:\/\//.test(QS.get('api')||''))localStorage.setItem('cita-api',QS.get('api').replace(/\/+$/,''))}catch(e){}
-const apiBase=()=>{try{return localStorage.getItem('cita-api')||DEFAULT_API}catch(e){return DEFAULT_API}};
 const PUB=QS.get('b');
+// ?api= only counts on a public booking page (?b=), where no login is ever sent, and is never stored.
+// The owner's server is the one typed in the sign-in form. The old key could be set by any link, so it is dropped.
+const linkApi=/^https?:\/\//.test(QS.get('api')||'')?QS.get('api').replace(/\/+$/,''):'';
+try{localStorage.removeItem('cita-api')}catch(e){}
+const apiBase=()=>{if(PUB)return linkApi||DEFAULT_API;try{return localStorage.getItem('cita-server')||DEFAULT_API}catch(e){return DEFAULT_API}};
 let CL=null;
 // new ids: short local ones on this device only; random global ones once synced online
 const nid=(p,c)=>CL?rid(c||p||'x'):(p?p+(seq++):seq++);
@@ -793,7 +797,19 @@ function toRows(){
  };
 }
 const noFeats=()=>Object.fromEntries(FEATS.map(f=>[f,false]));
+// Server data ends up in HTML attributes and styles: ids, keywords, colors and numbers must be exactly that.
+// Free text (names, notes) is left alone here and escaped where it is shown.
+function clean(v,k=''){
+ if(Array.isArray(v))return v.map(x=>clean(x,k));
+ if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([n,x])=>[n,clean(x,n)]));
+ if(typeof v!=='string')return v;
+ if(/^(id|status|source|remind|blockReason|state|lang)$|Ids?$/.test(k))return /^[\w-]{1,64}$/.test(v)?v:'invalid';
+ if(/^(color|a|b|bg)$/.test(k))return /^#[0-9a-f]{3,8}$/i.test(v)?v:'#ff5a3c';
+ if(/(Cents|Min|Pct|Left)$|^(start|sort|sessions|visits|pct|[0-6])$/.test(k))return +v||0;
+ return v;
+}
 function fromState(s){
+ s=clean(s);
  const b=s.business;
  BRAND={type:b.type,name:b.name,area:b.area,address:b.address,phone:b.phone,color:b.color,feat:{...noFeats(),...b.features},sample:false};
  HOURS=copyHours(b.hours);LOY={n:b.loyalty.visits,p:b.loyalty.pct};
@@ -858,18 +874,24 @@ function cloudChanged(){if(!CL)return;CL.dirty=true;cacheCloud();syncBadge();cle
 async function push(){
  if(!CL?.token||!CL.last||CL.busy)return;
  const cur=snapRows(),body=diffRows(CL.last,cur);
- if(!body){CL.dirty=false;syncBadge();return}
- CL.busy=true;syncBadge();let r;
+ if(!body){CL.dirty=false;CL.rej=null;syncBadge();return}
+ CL.busy=CL.dirty=true;syncBadge();let r;
+ const later=()=>{CL.busy=false;CL.offline=true;syncBadge();clearTimeout(CL.timer);CL.timer=setTimeout(push,Math.min(60000,2000*2**(CL.retry++)))};
  try{r=await api('POST',`/businesses/${CL.bid}/sync`,body)}
- catch(e){CL.busy=false;CL.offline=true;syncBadge();clearTimeout(CL.timer);CL.timer=setTimeout(push,Math.min(60000,2000*2**(CL.retry++)));return}
+ catch(e){return later()}
+ if(r.status>=500||r.status===429||r.status===408)return later();
  CL.busy=false;CL.offline=false;CL.retry=0;
  if(r.status===401)return expired();
- if(r.status!==200){toast(r.body?.message?`${t('syncFail')} ${r.body.message}`:t('syncFail'));return pull(true)}
- CL.last=cur;cacheCloud();
+ if(r.status!==200){
+  // refused: keep the edits here. The next change tries again, and the account box offers retry or discard.
+  const m=r.body?.message||t('syncFail');if(CL.rej!==m){CL.rej=m;toast(r.body?.message?`${t('syncFail')} ${m}`:m)}
+  syncBadge();renderAcct();return;
+ }
+ CL.rej=null;CL.last=cur;cacheCloud();
  if(diffRows(CL.last,snapRows()))return push();
  CL.dirty=false;syncBadge();
 }
-const uiBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!$('#onb').hidden||!$('#acct').hidden||!!drag};
+const uiBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!$('#onb').hidden||!$('#acct').hidden||!!drag||!!undoFn};
 async function pull(force){
  if(!CL?.token||!CL.bid)return;
  if(!force&&(CL.busy||CL.dirty))return;
@@ -883,6 +905,9 @@ async function pull(force){
  CL.raw=raw;applyState(r.body);
 }
 function applyState(s){
+ // undo works on the objects that are about to be replaced
+ if(undoFn){undoFn=null;$('#toast').hidden=true}
+ CL.rej=null;
  fromState(s);CL.slug=s.business.slug;CL.last=snapRows();CL.dirty=false;cacheCloud();
  if(selAppt!=null&&!APPTS.some(a=>a.id===selAppt))selAppt=null;
  bk.cart=bk.cart.filter(c=>c.k==='b'?BUN.some(b=>b.id===c.id):SVC.some(s=>s.id===c.id));
@@ -897,6 +922,11 @@ function signOut(){
  try{localStorage.removeItem('cita-cloud-auth');localStorage.removeItem('cita-cloud-v1')}catch(e){}
  location.href=location.pathname;
 }
+async function leave(){
+ if(CL?.dirty)await push();
+ if(CL?.dirty&&!confirm(t('leaveUnsaved')))return;
+ signOut();
+}
 async function connect(token,user){
  const prev=CL;
  CL={token,user,bid:null,slug:null,last:null,busy:false,dirty:false,retry:0,list:[]};
@@ -904,7 +934,7 @@ async function connect(token,user){
  CL.list=me.body.businesses;
  if(prev?.bid&&prev.last&&CL.list.some(b=>b.id===prev.bid)){
   // signed in again: send what was changed meanwhile
-  Object.assign(CL,{bid:prev.bid,slug:prev.slug,last:prev.last});saveAuth();await push();await pull(!CL.dirty);toast(t('loggedIn'));return;
+  Object.assign(CL,{bid:prev.bid,slug:prev.slug,last:prev.last});saveAuth();await push();if(!CL.dirty)await pull(true);toast(t('loggedIn'));return;
  }
  if(CL.list.length){CL.bid=CL.list[0].id;saveAuth();veil(true);await pull(true);veil(false);toast(t('loggedIn'));return}
  // a new account: upload the business that is on this device
@@ -912,17 +942,17 @@ async function connect(token,user){
  if(c.status!==201)throw new Error('create');
  Object.assign(CL,{bid:c.body.business.id,slug:c.body.business.slug,list:[{id:c.body.business.id,name:BRAND.name,slug:c.body.business.slug}],last:emptyRows()});
  saveAuth();globalize();selAppt=null;renderAll();
- await push();await pull(true);
- toast(t('uploaded'));
+ await push();if(CL.dirty)return;
+ await pull(true);toast(t('uploaded'));
 }
 function syncBadge(){
  const b=$('#acctBtn');if(!b)return;
- const st=!CL?'off':!CL.token?'exp':CL.offline?'offline':(CL.busy||CL.dirty)?'saving':'saved';
- b.dataset.st=st;$('#acctL').textContent=t({off:'signIn',exp:'signIn',offline:'offlineS',saving:'saving',saved:'saved'}[st]);
- b.setAttribute('aria-label',st==='off'||st==='exp'?t('signIn'):`${t('acct')}: ${t({offline:'offline',saving:'saving',saved:'saved'}[st])}`);
+ const st=!CL?'off':!CL.token?'exp':CL.offline?'offline':CL.rej?'rej':(CL.busy||CL.dirty)?'saving':'saved';
+ b.dataset.st=st;$('#acctL').textContent=t({off:'signIn',exp:'signIn',offline:'offlineS',rej:'notSaved',saving:'saving',saved:'saved'}[st]);
+ b.setAttribute('aria-label',st==='off'||st==='exp'?t('signIn'):`${t('acct')}: ${t({offline:'offline',rej:'notSaved',saving:'saving',saved:'saved'}[st])}`);
  if(!$('#acct').hidden&&CL?.token){const s=$('#acctSync');if(s)s.textContent=syncText()}
 }
-const syncText=()=>!CL?.token?'':CL.offline?t('offline'):(CL.busy||CL.dirty)?t('saving'):t('saved');
+const syncText=()=>!CL?.token?'':CL.offline?t('offline'):CL.rej?t('notSaved'):(CL.busy||CL.dirty)?t('saving'):t('saved');
 function veil(on2,text){const v=$('#veil');v.hidden=!on2;if(on2)v.innerHTML=`<p>${esc(text||t('loading'))}</p>`}
 
 /* account dialog */
@@ -934,8 +964,9 @@ function renderAcct(){
  const el=$('#acct');if(el.hidden)return;
  let b;
  if(CL?.token){
-  b=`<h2 id="acctT" tabindex="-1">${t('acctOnH')}</h2><p class="mute">${esc(tf('acctOn',{email:CL.user.email}))}</p>
+  b=`<h2 id="acctT" tabindex="-1">${t(CL.rej?'notSaved':'acctOnH')}</h2><p class="mute">${esc(CL.rej?CL.user.email:tf('acctOn',{email:CL.user.email}))}</p>
   <p class="small mute" id="acctSync" role="status">${syncText()}</p>
+  ${CL.rej?`<div class="warn"><p class="small" style="margin-top:0">${t('rejP')}<br><b>${esc(CL.rej)}</b></p><div class="acts"><button class="btn" data-act="retrySync">${t('retry')}</button><button class="btn ghost" data-act="dropEdits">${t('dropEdits')}</button></div></div>`:''}
   <h3>${t('link')}</h3><p class="small" style="word-break:break-all">${esc(bookUrl())}</p>
   <div class="chips"><button class="chip sm" data-act="copy" data-v="link">${t('copy')}</button><a class="chip sm" href="${esc(bookUrl())}" target="_blank" rel="noopener">${t('openLink')}</a></div>
   ${CL.list.length>1?`<h3>${t('yourBiz')}</h3><div class="chips">${CL.list.map(x=>`<button class="chip sm" data-act="pickBiz" data-v="${esc(x.id)}" aria-pressed="${x.id===CL.bid}">${esc(x.name)}</button>`).join('')}</div>`:''}
@@ -959,7 +990,7 @@ async function doAuth(){
  acctUI.email=email;acctUI.err='';
  if(!/^https?:\/\/\S+$/.test(srv)){acctUI.err=t('needServer');renderAcct();$('#ac-api')?.focus();return}
  if(!email||!password){acctUI.err=t('needLogin');renderAcct();$(email?'#ac-pass':'#ac-email').focus();return}
- try{localStorage.setItem('cita-api',srv)}catch(e){}
+ try{localStorage.setItem('cita-server',srv)}catch(e){}
  acctUI.busy=true;renderAcct();
  try{
   const r=await api('POST','/auth/'+(acctUI.tab==='up'?'signup':'login'),{email,password},false);
@@ -972,6 +1003,7 @@ async function doAuth(){
 async function pickBiz(id){
  if(!CL||id===CL.bid)return;
  if(CL.dirty)await push();
+ if(CL.dirty){toast(t('saveFirst'));return}
  Object.assign(CL,{bid:id,last:null,raw:null});saveAuth();closeAcct();veil(true);bk=freshBk();selAppt=null;await pull(true);veil(false);
 }
 
@@ -986,7 +1018,7 @@ function pubGet(key,path,store){
 function pubSlots(date){
  const key=date+'|'+pubQ(),r=PS.slots[key];
  if(r===undefined){PS.loading=true;pubGet(key,`/availability?date=${date}&${pubQ()}`,PS.slots);return[]}
- return (r?.slots||[]).map(x=>({m:x.start,staff:x.staffId}));
+ return (r?.slots||[]).map(x=>({m:+x.start,staff:x.staffId}));
 }
 function pubFirstDay(days){
  const key=pubQ(),r=PS.days[key];
@@ -1035,6 +1067,7 @@ async function pubGift(to,from){
  if(r?.status===201){lastGift={code:r.body.giftCard.code,amt:gAmt,bal:gAmt,to,from,pending:true};renderGift()}else toast(r?.body?.message||t('netErr'));
 }
 function fromPublic(p){
+ p=clean(p);
  const b=p.business;
  BRAND={type:b.type,name:b.name,area:b.area,address:b.address,phone:b.phone,color:b.color,feat:{...noFeats(),...b.features},sample:false};
  HOURS=copyHours(b.hours);LOY=b.loyalty?{n:b.loyalty.visits,p:b.loyalty.pct}:{n:10,p:50};PS.dep=b.depositPct||0;
@@ -1066,13 +1099,24 @@ async function startCloud(auth){
   veil(true);await pull(true);veil(false);
  }
 }
-setInterval(()=>{if(CL&&!document.hidden)pull(false)},20000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CL)pull(false)});
+// the page can stay open past midnight
+function rollDay(){
+ const n=new Date();n.setHours(0,0,0,0);if(ymd(n)===T||uiBusy())return;
+ const was=T;today=n;T=ymd(n);if(calDate===was){calDate=T;selAppt=null;sideForm=null}
+ if(bk.date&&bk.date<T){bk.date=null;bk.start=null}
+ PS.slots={};PS.days={};
+ renderAll();
+}
+setInterval(()=>{if(document.hidden)return;rollDay();if(CL)pull(false)},20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;rollDay();if(CL)pull(false)});
 addEventListener('online',()=>{if(CL){CL.retry=0;push()}});
 document.addEventListener('submit',e=>{if(e.target.id==='acctForm'){e.preventDefault();doAuth()}});
 
 const cartSvcIds=()=>bk.cart.flatMap(c=>c.k==='b'?(BUN.find(b=>b.id===c.id)?.items||[]):[c.id]);
 const cartLines=()=>bk.cart.map(c=>{if(c.k==='b'){const b=BUN.find(x=>x.id===c.id);return b&&{c,name:nm(b),price:bunPrice(b),dur:bunDur(b)}}const s=svc(c.id);return s&&{c,name:nm(s),price:s.price,dur:s.dur}}).filter(Boolean);
+// Someone with no categories takes no bookings. People who leave are kept that way so their past appointments stay.
+const team=()=>{const a=STAFF.filter(s=>s.does.length);return a.length?a:STAFF};
+const staffOf=id=>STAFF.find(s=>s.id===id)||{id:null,name:'—',c:'#8b8b94',does:[]};
 const canDo=(s,ids)=>ids.every(i=>!svc(i)||s.does.includes(svc(i).cat));
 const eligible=()=>STAFF.filter(s=>canDo(s,cartSvcIds()));
 const matchClientByPhone=ph=>{const d=(ph||'').replace(/\D/g,'');return d.length>=10?CLIENTS.find(x=>x.phone.replace(/\D/g,'')===d):null};
@@ -1119,7 +1163,7 @@ function slots(date,dur,ids){
 const lgLoc=lg=>lg==='es'?'es-US':'en-US';
 function msg(a){
  if(a.msgText)return a.msgText;
- const c=CLIENTS.find(x=>x.id===a.client),s=STAFF.find(x=>x.id===a.staff),lg=c?.lang||'en';
+ const c=CLIENTS.find(x=>x.id===a.client),s=staffOf(a.staff),lg=c?.lang||'en';
  const first=(c?.name||'').split(' ')[0];
  const d=parse(a.date).toLocaleDateString(lgLoc(lg),{weekday:'long',month:'long',day:'numeric'});
  const tm=new Date(2000,0,1,0,a.start).toLocaleTimeString(lgLoc(lg),{hour:'numeric',minute:'2-digit'});
@@ -1181,7 +1225,7 @@ function renderSite(){
  const inCart=(k,id)=>bk.cart.some(c=>c.k===k&&c.id===id);
  $('#svcList').innerHTML=SVC.filter(s=>cat==='all'||s.cat===cat).map(s=>`<div class="svc"><div><b>${esc(nm(s))}</b><div class="mute small">${s.dur} ${t('min')} · ${esc(catName(s.cat))}</div></div><span class="p">${$$(s.price)}</span><button class="add" data-act="toggle" data-k="s" data-v="${s.id}" aria-pressed="${inCart('s',s.id)}">${inCart('s',s.id)?t('added'):t('add')}</button></div>`).join('');
  $('#bunList').innerHTML=BUN.map(b=>`<div class="bun"><span class="tag">${t('save')} ${$$(bunBase(b)-bunPrice(b))}</span><h3>${esc(nm(b))}</h3><div class="small">${b.items.map(i=>esc(nm(svc(i)))).join(' + ')} · ${bunDur(b)} ${t('min')}</div><div class="pr">${$$(bunPrice(b))}<s>${$$(bunBase(b))}</s></div><button class="add" data-act="toggle" data-k="b" data-v="${b.id}" aria-pressed="${inCart('b',b.id)}">${inCart('b',b.id)?t('added'):t('add')}</button></div>`).join('');
- $('#gal').innerHTML=PHOTOS.map(p=>`<figure>${tile(p)}<figcaption>${esc(nm(p.cap))} <span class="mute">· ${STAFF.find(s=>s.id===p.staff)?.name||''}</span></figcaption></figure>`).join('');
+ $('#gal').innerHTML=PHOTOS.map(p=>`<figure>${tile(p)}<figcaption>${esc(nm(p.cap))} <span class="mute">· ${esc(STAFF.find(s=>s.id===p.staff)?.name||'')}</span></figcaption></figure>`).join('');
  $('#loyBig').textContent=tf('loyT',{n:LOY.n,p:LOY.p});
  $('#pkgList').innerHTML=PKGS.map(k=>{const sv=svc(k.svc);return `<div class="pk"><b>${esc(nm(k))}</b> · ${$$(k.price)}<br><span class="small">${k.n} ${t('sessions')}${sv?' · '+tf('vsSingle',{x:$$(sv.price*k.n-k.price)}):''}</span></div>`}).join('');
  renderGift();
@@ -1207,12 +1251,12 @@ function renderGift(){
 function renderBook(){
  const el=$('#book');
  if(bk.done){
-  const a=bk.done,s=STAFF.find(x=>x.id===a.staff);
+  const a=bk.done,s=staffOf(a.staff);
   const perks=[];
   if(a.pkgUsed)perks.push(`${t('pkgCredit')} (-${$$(a.pkgUsed.amt)})`);
   if(a.loyAmt)perks.push(`${tf('loyDisc',{p:LOY.p})} (-${$$(a.loyAmt)})`);
   if(a.giftUsed)perks.push(`${tf('giftApplied',{code:a.giftUsed.code})} (-${$$(a.giftUsed.amt)})`);
-  el.innerHTML=`<p class="ok">${t('booked')}</p><p><b>${fmtD(a.date,{weekday:'long',month:'long',day:'numeric'})}, ${fmtT(a.start)}</b><br>${esc(apptName(a))}<br>${t('with')} ${s.name} · ${$$(a.price)}${a.deposit?` · ${t('paidDep')} ${$$(a.deposit)}`:''}${perks.length?`<br><span class="small mute">${esc(perks.join(' · '))}</span>`:''}</p>
+  el.innerHTML=`<p class="ok">${t('booked')}</p><p><b>${fmtD(a.date,{weekday:'long',month:'long',day:'numeric'})}, ${fmtT(a.start)}</b><br>${esc(apptName(a))}<br>${t('with')} ${esc(s.name)} · ${$$(a.price)}${a.deposit?` · ${t('paidDep')} ${$$(a.deposit)}`:''}${perks.length?`<br><span class="small mute">${esc(perks.join(' · '))}</span>`:''}</p>
   <h3>${t('preview')} · ${a.remind==='whatsapp'?t('wa'):t('sms')}</h3><div class="bubble">${esc(msg(a))}</div>
   <div class="acts"><button class="btn" data-act="addCal">${t('addCal')}</button><button class="btn ghost" data-act="again">${t('another')}</button></div>`;
   return;
@@ -1226,7 +1270,7 @@ function renderBook(){
  if(!el2.length){el.innerHTML=h+`<p class="warn">${t('noStaff')}</p>`;return}
  if(bk.staff!=='any'&&!el2.some(s=>s.id===bk.staff))bk.staff='any';
  const ids=bk.staff==='any'?el2.map(s=>s.id):[bk.staff];
- h+=`<h3>${t('step2')}</h3><div class="chips"><button class="chip sm" data-act="staff" data-v="any" aria-pressed="${bk.staff==='any'}">${t('any')}</button>${el2.map(s=>`<button class="chip sm" data-act="staff" data-v="${s.id}" aria-pressed="${bk.staff===s.id}">${s.name}</button>`).join('')}</div>`;
+ h+=`<h3>${t('step2')}</h3><div class="chips"><button class="chip sm" data-act="staff" data-v="any" aria-pressed="${bk.staff==='any'}">${t('any')}</button>${el2.map(s=>`<button class="chip sm" data-act="staff" data-v="${s.id}" aria-pressed="${bk.staff===s.id}">${esc(s.name)}</button>`).join('')}</div>`;
  const days=[...Array(14)].map((_,i)=>ymd(addDays(today,i))).filter(d=>HOURS[parse(d).getDay()]);
  if(!bk.date){const d0=PUB?pubFirstDay(days):days.find(d=>slots(d,pr.dur,ids).length)||days[0];if(d0===undefined){el.innerHTML=h+`<p class="mute">${t('loadingT')}</p>`;return}bk.date=d0}
  h+=`<h3>${t('step3')}</h3><div class="chips scroll" style="flex-wrap:nowrap;padding-bottom:4px">${days.map(d=>`<button class="chip sm" style="flex:none" data-act="date" data-v="${d}" aria-pressed="${bk.date===d}">${d===T?t('todayB'):fmtD(d,{weekday:'short',day:'numeric'})}</button>`).join('')}</div>`;
@@ -1317,27 +1361,28 @@ function dCal(){
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
  const oh=Object.values(HOURS).filter(Boolean),ap=day.filter(a=>a.status!=='cancelled');
  const OPEN=Math.floor(Math.min(...oh.map(x=>x[0]),...ap.map(a=>a.start),540)/60)*60,CLOSE_MAX=Math.ceil(Math.max(...oh.map(x=>x[1]),...ap.map(a=>a.start+a.dur),OPEN+480)/60)*60,NH=(CLOSE_MAX-OPEN)/60,GH=NH*66;
+ const crew=STAFF.filter(s=>team().includes(s)||ap.some(a=>a.staff===s.id));
  let g;
  if(calView==='grid'){
-  g=`<div class="cal" id="calGrid" style="grid-template-columns:46px repeat(${STAFF.length},minmax(110px,1fr));--gh:${GH}px"><div class="ch"></div>${STAFF.map(s=>`<div class="ch"><span class="dot" style="background:${s.c}"></span>${s.name}</div>`).join('')}`;
-  if(!h)g+=`<div class="closed">${t('closed')}</div>`;
+  g=`<div class="cal" id="calGrid" style="grid-template-columns:46px repeat(${crew.length},minmax(110px,1fr));--gh:${GH}px"><div class="ch"></div>${crew.map(s=>`<div class="ch"><span class="dot" style="background:${esc(s.c)}"></span>${esc(s.name)}</div>`).join('')}`;
+  if(!h&&!ap.length)g+=`<div class="closed">${t('closed')}</div>`;
   else{
    g+=`<div class="times">${[...Array(NH+1)].map((_,i)=>`<span style="top:${i===0?8:i===NH?GH-8:i*66}px">${fmtT(OPEN+i*60).replace(':00','')}</span>`).join('')}</div>`;
    const nowLine=calDate===T&&nowM>OPEN&&nowM<CLOSE_MAX?`<div class="now" style="top:${(nowM-OPEN)*PX}px"></div>`:'';
-   const preOff=h[0]>OPEN?`<div class="offhrs" style="top:0;height:${(h[0]-OPEN)*PX}px"></div>`:'';
-   const postOff=h[1]<CLOSE_MAX?`<div class="offhrs" style="top:${(h[1]-OPEN)*PX}px;height:${(CLOSE_MAX-h[1])*PX}px"></div>`:'';
-   g+=STAFF.map(s=>`<div class="col" data-s="${s.id}">${preOff}${postOff}${nowLine}${day.filter(a=>a.staff===s.id).map(a=>{const c=CLIENTS.find(x=>x.id===a.client);const blk=a.kind==='block';return `<button class="ap ${blk?'block ':''}${a.status}${selAppt===a.id?' sel':''}" style="--c:${s.c};top:${(a.start-OPEN)*PX}px;height:${Math.max(22,a.dur*PX-2)}px" data-act="appt" data-v="${a.id}"><b>${esc(blk?t(a.why):c?.name.split(' ')[0]||'')}</b>${fmtT(a.start)}${blk?'':' · '+esc(apptName(a))}</button>`}).join('')}</div>`).join('');
+   const preOff=!h?`<div class="offhrs" style="top:0;height:${GH}px"></div>`:h[0]>OPEN?`<div class="offhrs" style="top:0;height:${(h[0]-OPEN)*PX}px"></div>`:'';
+   const postOff=h&&h[1]<CLOSE_MAX?`<div class="offhrs" style="top:${(h[1]-OPEN)*PX}px;height:${(CLOSE_MAX-h[1])*PX}px"></div>`:'';
+   g+=crew.map(s=>`<div class="col" data-s="${s.id}">${preOff}${postOff}${nowLine}${day.filter(a=>a.staff===s.id).map(a=>{const c=CLIENTS.find(x=>x.id===a.client);const blk=a.kind==='block';return `<button class="ap ${blk?'block ':''}${a.status}${selAppt===a.id?' sel':''}" style="--c:${esc(s.c)};top:${(a.start-OPEN)*PX}px;height:${Math.max(22,a.dur*PX-2)}px" data-act="appt" data-v="${a.id}"><b>${esc(blk?t(a.why):c?.name.split(' ')[0]||'')}</b>${fmtT(a.start)}${blk?'':' · '+esc(apptName(a))}</button>`}).join('')}</div>`).join('');
   }
   g+='</div>';
   if(h)g+=`<p class="small mute" style="margin-top:8px">${t('dragHint')}</p>`;
  }else{
-  const rows=day.filter(a=>calStaff==='all'||a.staff===calStaff);
-  g=`<div class="chips"><button class="chip sm" data-act="cstaff" data-v="all" aria-pressed="${calStaff==='all'}">${t('allS')}</button>${STAFF.map(s=>`<button class="chip sm" data-act="cstaff" data-v="${s.id}" aria-pressed="${calStaff===s.id}"><span class="dot" style="background:${s.c}"></span> ${s.name}</button>`).join('')}</div>`;
-  g+=!h?`<p class="closed">${t('closed')}</p>`:`<div class="agenda">${rows.map(a=>{const c=CLIENTS.find(x=>x.id===a.client),s=STAFF.find(x=>x.id===a.staff),blk=a.kind==='block';return `<button data-act="appt" data-v="${a.id}" class="${selAppt===a.id?'sel':''}"><span><b>${fmtT(a.start)}</b><br><span class="small mute">${a.dur} ${t('min')}</span></span><span class="${a.status==='cancelled'||a.status==='noshow'?'x':''}"><span class="dot" style="background:${s.c}"></span> <b>${esc(blk?t(a.why):c?.name||'')}</b><br><span class="small mute">${blk?s.name:esc(apptName(a))+' · '+s.name}</span></span><span class="badge">${blk?t('block'):t('st_'+a.status)}</span></button>`}).join('')||`<p class="mute" style="padding:14px">${t('none')}</p>`}</div>`;
+  const rows=day.filter(a=>calStaff==='all'||!crew.some(s=>s.id===calStaff)||a.staff===calStaff);
+  g=`<div class="chips"><button class="chip sm" data-act="cstaff" data-v="all" aria-pressed="${calStaff==='all'}">${t('allS')}</button>${crew.map(s=>`<button class="chip sm" data-act="cstaff" data-v="${s.id}" aria-pressed="${calStaff===s.id}"><span class="dot" style="background:${esc(s.c)}"></span> ${esc(s.name)}</button>`).join('')}</div>`;
+  g+=!h&&!rows.length?`<p class="closed">${t('closed')}</p>`:`<div class="agenda">${rows.map(a=>{const c=CLIENTS.find(x=>x.id===a.client),s=staffOf(a.staff),blk=a.kind==='block';return `<button data-act="appt" data-v="${a.id}" class="${selAppt===a.id?'sel':''}"><span><b>${fmtT(a.start)}</b><br><span class="small mute">${a.dur} ${t('min')}</span></span><span class="${a.status==='cancelled'||a.status==='noshow'?'x':''}"><span class="dot" style="background:${esc(s.c)}"></span> <b>${esc(blk?t(a.why):c?.name||'')}</b><br><span class="small mute">${blk?esc(s.name):esc(apptName(a)+' · '+s.name)}</span></span><span class="badge">${blk?t('block'):t('st_'+a.status)}</span></button>`}).join('')||`<p class="mute" style="padding:14px">${t('none')}</p>`}</div>`;
  }
  $('#dbody').innerHTML=`<div class="calnav"><strong><span class="lg">${fmtD(calDate,{weekday:'long',month:'long',day:'numeric'})}</span><span class="sh">${fmtD(calDate)}</span></strong><span class="mute">${live.length} ${t('appts')} · ${$$(live.reduce((s,a)=>s+a.price,0))} ${t('bookedV')}</span><button class="chip" data-act="day" data-v="-1" aria-label="${esc(t('prevDay'))}">‹</button><button class="chip" data-act="day" data-v="0">${t('todayB')}</button><button class="chip" data-act="day" data-v="1" aria-label="${esc(t('nextDay'))}">›</button></div>
  <div class="calnav"><div class="chips" style="margin:0"><button class="chip sm" data-act="cview" data-v="grid" aria-pressed="${calView==='grid'}">${t('grid')}</button><button class="chip sm" data-act="cview" data-v="list" aria-pressed="${calView==='list'}">${t('list')}</button></div>${h?`<div class="calacts" style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="apptForm">+ ${t('addAppt')}</button><button class="btn ghost" data-act="blockForm">+ ${t('block')}</button></div>`:''}</div>
- <div class="dgrid"><div class="scroll">${g}</div>${(selAppt||sideForm)?'<div class="dscrim" data-act="closeDetail"></div>':''}<aside class="detail${(selAppt||sideForm)?' open':''}" aria-label="${esc(t('pick'))}">${(selAppt||sideForm)?`<button class="del dclose" data-act="closeDetail" aria-label="${t('close')}">×</button>`:''}${detail()}</aside></div>`;
+ ${!h&&ap.length?`<p class="warn small">${t('closedAppts')}</p>`:''}<div class="dgrid"><div class="scroll">${g}</div>${(selAppt||sideForm)?'<div class="dscrim" data-act="closeDetail"></div>':''}<aside class="detail${(selAppt||sideForm)?' open':''}" aria-label="${esc(t('pick'))}">${(selAppt||sideForm)?`<button class="del dclose" data-act="closeDetail" aria-label="${t('close')}">×</button>`:''}${detail()}</aside></div>`;
 }
 function apptFormSvcOpts(sid){
  const s=STAFF.find(x=>x.id===sid)||STAFF[0];
@@ -1348,7 +1393,7 @@ function detail(){
  let d='';
  if(sideForm==='block'&&h){
   const times=[];for(let m=h[0];m<h[1];m+=15)times.push(m);
-  d=`<h2>${t('block')}</h2><label class="field">${t('bWho')}<select id="bf-staff">${STAFF.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+  d=`<h2>${t('block')}</h2><label class="field">${t('bWho')}<select id="bf-staff">${team().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
   <div class="row2"><label class="field">${t('bStart')}<select id="bf-start">${times.map(m=>`<option value="${m}" ${m===Math.max(h[0],720)?'selected':''}>${fmtT(m)}</option>`).join('')}</select></label>
   <label class="field">${t('bLen')}<select id="bf-len">${[15,30,45,60,120].map(n=>`<option value="${n}" ${n===30?'selected':''}>${n} ${t('min')}</option>`).join('')}<option value="rest">${t('allDay')}</option></select></label></div>
   <label class="field">${t('bWhy')}<select id="bf-why">${['lunch','brk','personal','training'].map(w=>`<option value="${w}">${t(w)}</option>`).join('')}</select></label>
@@ -1356,13 +1401,13 @@ function detail(){
   <div class="acts"><button class="btn" data-act="saveBlock">${t('saveB')}</button><button class="btn ghost" data-act="closeSide">${t('close')}</button></div>`;
  }else if(sideForm==='appt'&&h){
   const times=[];for(let m=h[0];m<h[1];m+=15)times.push(m);
-  const st0=STAFF[0];
+  const st0=team()[0];
   const sv0=SVC.find(sv=>st0.does.includes(sv.cat))||SVC[0];
   const firstFree=times.find(m=>sv0&&freeAt(st0.id,calDate,m,sv0.dur))??h[0];
   d=`<h2>${t('addAppt')}</h2>
   <label class="field">${t('client')}<select id="af-cli">${CLIENTS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}<option value="__new">${t('newClient')}</option></select></label>
   <div id="af-newbox" hidden><div class="row2"><label class="field">${t('name')}<input id="af-name"></label><label class="field">${t('phone')}<input id="af-phone" type="tel" placeholder="(813) 555-0100"></label></div></div>
-  <div class="row2"><label class="field">${t('bWho')}<select id="af-staff">${STAFF.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+  <div class="row2"><label class="field">${t('bWho')}<select id="af-staff">${team().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
   <label class="field">${t('bStart')}<select id="af-start">${times.map(m=>`<option value="${m}" ${m===firstFree?'selected':''}>${fmtT(m)}</option>`).join('')}</select></label></div>
   <label class="field">${t('svcLbl')}<select id="af-svc">${apptFormSvcOpts(st0.id)}</select></label>
   <label class="field">${t('remind')}<select id="af-rem"><option value="whatsapp">${t('wa')}</option><option value="sms">${t('sms')}</option></select></label>
@@ -1371,15 +1416,15 @@ function detail(){
  }else{
   const a=APPTS.find(x=>x.id===selAppt&&x.date===calDate);
   if(!a)d=`<p class="mute">${t('pick')}</p>`;
-  else if(a.kind==='block'){const s=STAFF.find(x=>x.id===a.staff);d=`<span class="badge">${t('block')}</span><h2 style="margin-top:10px">${t(a.why)}</h2><p>${s.name} · ${fmtT(a.start)}–${fmtT(a.start+a.dur)}</p><button class="btn ghost" data-act="rmBlock">${t('rmBlock')}</button>`}
+  else if(a.kind==='block'){const s=staffOf(a.staff);d=`<span class="badge">${t('block')}</span><h2 style="margin-top:10px">${t(a.why)}</h2><p>${esc(s.name)} · ${fmtT(a.start)}–${fmtT(a.start+a.dur)}</p><button class="btn ghost" data-act="rmBlock">${t('rmBlock')}</button>`}
   else{
-   const c=CLIENTS.find(x=>x.id===a.client),s=STAFF.find(x=>x.id===a.staff);
+   const c=CLIENTS.find(x=>x.id===a.client),s=staffOf(a.staff);
    const perks=[];
    if(a.pkgUsed)perks.push(`${t('pkgCredit')} (-${$$(a.pkgUsed.amt)})`);
    if(a.loyAmt)perks.push(`${tf('loyDisc',{p:LOY.p})} (-${$$(a.loyAmt)})`);
    if(a.giftUsed)perks.push(`${tf('giftApplied',{code:a.giftUsed.code})} (-${$$(a.giftUsed.amt)})`);
    d=`<span class="badge">${t('st_'+a.status)}</span><h2 style="margin-top:10px">${esc(c?.name||'')}</h2><p class="mute">${esc(c?.phone||'')}</p>
-   <dl class="kv"><dt>${t('when')}</dt><dd>${fmtD(a.date)}, ${fmtT(a.start)}–${fmtT(a.start+a.dur)}</dd><dt>${t('svcs')}</dt><dd>${esc(a.label?nm(a.label)+' ('+a.items.map(i=>svc(i)?nm(svc(i)):'').filter(Boolean).join(' + ')+')':apptName(a))}</dd><dt>${t('with')}</dt><dd>${s.name}</dd><dt>${t('price')}</dt><dd>${$$(a.price)}${a.origPrice&&a.origPrice!==a.price?` <s class="mute">${$$(a.origPrice)}</s>`:''}${a.deposit?` · ${t('paidDep')} ${$$(a.deposit)}`:''}</dd>${perks.length?`<dt>${t('discounts')}</dt><dd>${esc(perks.join(' · '))}</dd>`:''}<dt>${t('src')}</dt><dd>${a.src==='site'?t('online'):t('walkin')}</dd><dt>${t('lang')}</dt><dd>${c?.lang==='es'?'Español':'English'}</dd></dl>
+   <dl class="kv"><dt>${t('when')}</dt><dd>${fmtD(a.date)}, ${fmtT(a.start)}–${fmtT(a.start+a.dur)}</dd><dt>${t('svcs')}</dt><dd>${esc(a.label?nm(a.label)+' ('+a.items.map(i=>svc(i)?nm(svc(i)):'').filter(Boolean).join(' + ')+')':apptName(a))}</dd><dt>${t('with')}</dt><dd>${esc(s.name)}</dd><dt>${t('price')}</dt><dd>${$$(a.price)}${a.origPrice&&a.origPrice!==a.price?` <s class="mute">${$$(a.origPrice)}</s>`:''}${a.deposit?` · ${t('paidDep')} ${$$(a.deposit)}`:''}</dd>${perks.length?`<dt>${t('discounts')}</dt><dd>${esc(perks.join(' · '))}</dd>`:''}<dt>${t('src')}</dt><dd>${a.src==='site'?t('online'):t('walkin')}</dd><dt>${t('lang')}</dt><dd>${c?.lang==='es'?'Español':'English'}</dd></dl>
    ${c?.notes?`<p class="small"><b>${t('notes')}:</b> ${esc(c.notes)}</p>`:''}
    <h3>${t('preview')} · ${a.remind==='sms'?t('sms'):t('wa')}</h3><div class="bubble">${esc(msg(a))}</div>
    ${a.status==='confirmed'?`<div class="acts"><button class="btn" data-act="st" data-v="done">${t('done')}</button><button class="btn ghost" data-act="st" data-v="noshow">${t('noshow')}</button><button class="btn ghost" data-act="st" data-v="cancelled">${t('cancel')}</button></div>`:''}`;
@@ -1394,7 +1439,7 @@ function saveBlock(){
  const lv=$('#bf-len').value,dur=lv==='rest'?h[1]-start:+lv;
  if(dur<15||start+dur>h[1]||!freeAt(sid,calDate,start,dur,null,true)){$('#bf-err').hidden=false;return}
  const a={id:nid('','apt'),kind:'block',why:$('#bf-why').value,staff:sid,date:calDate,start,dur,items:[],price:0,status:'confirmed'};
- APPTS.push(a);sideForm=null;selAppt=a.id;saveData();dCal();toast(t('blocked'),()=>{APPTS.splice(APPTS.indexOf(a),1);selAppt=null;saveData();dCal()});
+ APPTS.push(a);sideForm=null;selAppt=a.id;saveData();dCal();toast(t('blocked'),()=>{APPTS=APPTS.filter(x=>x!==a);selAppt=null;saveData();dCal()});
 }
 function saveAppt(){
  const sid=$('#af-staff').value,start=+$('#af-start').value,svId=$('#af-svc').value,sv=svc(svId);
@@ -1407,7 +1452,7 @@ function saveAppt(){
  }else c=CLIENTS.find(x=>x.id===$('#af-cli').value);
  const a={id:nid('','apt'),staff:sid,date:calDate,start,dur:sv.dur,items:[sv.id],itemNames:snapItems([sv.id]),label:null,price:sv.price,client:c.id,status:'confirmed',src:'walkin',remind:$('#af-rem').value,deposit:0};
  APPTS.push(a);sideForm=null;selAppt=a.id;saveData();dCal();
- toast(t('apptAdded'),()=>{APPTS.splice(APPTS.indexOf(a),1);selAppt=null;saveData();dCal()});
+ toast(t('apptAdded'),()=>{APPTS=APPTS.filter(x=>x!==a);selAppt=null;saveData();dCal()});
 }
 function bookFromWaitlist(wid){
  const w=WAIT.find(x=>x.id===wid);if(!w)return;
@@ -1415,7 +1460,7 @@ function bookFromWaitlist(wid){
  const items=(w.items||[]).filter(i=>svc(i));
  const dur=items.length?items.reduce((s,i)=>s+svc(i).dur,0):45;
  const price=items.length?items.reduce((s,i)=>s+svc(i).price,0):40;
- const staffList=items.length?STAFF.filter(s=>canDo(s,items)):STAFF;
+ const staffList=items.length?STAFF.filter(s=>canDo(s,items)):team();
  let found=null;
  for(let m=h[0];m+dur<=h[1]&&!found;m+=15){
   const s=staffList.find(st=>freeAt(st.id,w.date,m,dur));
@@ -1426,7 +1471,7 @@ function bookFromWaitlist(wid){
  const c=findClient(w.name,w.phone,w.lang||L);
  const a={id:nid('','apt'),staff:found.staff,date:w.date,start:found.start,dur,items,itemNames:items.length?snapItems(items):w.what,label:null,price,client:c.id,status:'confirmed',src:'walkin',remind:'whatsapp',deposit:0};
  w.state='booked';APPTS.push(a);selAppt=a.id;sideForm=null;saveData();dCal();
- toast(`${t('wlBooked')}: ${fmtT(found.start)}`,()=>{APPTS.splice(APPTS.indexOf(a),1);w.state=prevState;selAppt=null;saveData();dCal()});
+ toast(`${t('wlBooked')}: ${fmtT(found.start)}`,()=>{APPTS=APPTS.filter(x=>x!==a);w.state=prevState;selAppt=null;saveData();dCal()});
 }
 function tryMove(a,sid,start){
  const s=STAFF.find(x=>x.id===sid);
@@ -1470,7 +1515,7 @@ const loyList=()=>CLIENTS.map(c=>{const v=cliStats(c).visits;return `<div class=
 function cliStats(c){
  const mine=APPTS.filter(a=>a.client===c.id);
  const done=mine.filter(a=>a.status==='done');
- const nxt=mine.filter(a=>a.status==='confirmed'&&a.date>=T).sort((a,b)=>(a.date+pad(a.start)).localeCompare(b.date+pad(b.start)))[0];
+ const nxt=mine.filter(a=>a.status==='confirmed'&&a.date>=T).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)[0];
  return {visits:done.length,last:done.map(a=>a.date).sort().pop(),spent:done.reduce((s,a)=>s+a.price,0),nxt};
 }
 const cliFilter=()=>CLIENTS.filter(c=>!cliQ||c.name.toLowerCase().includes(cliQ.toLowerCase())||c.phone.includes(cliQ));
@@ -1499,13 +1544,13 @@ function dWeb(){
    <label class="field">${t('bName')}<input id="br-name" value="${esc(BRAND.name)}"></label>
    <label class="field">${t('bArea')}<input id="br-area" value="${esc(BRAND.area)}"></label>
    <div class="row2"><label class="field">${t('bAddr')}<input id="br-addr" value="${esc(BRAND.address||'')}"></label><label class="field">${t('bPhone')}<input id="br-phone" value="${esc(BRAND.phone||'')}"></label></div>
-   <div class="field">${t('bColor')}<div class="swatches">${SWATCH.map(c=>`<button class="sw" style="background:${c}" data-act="color" data-v="${c}" aria-pressed="${BRAND.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" id="br-color" value="${BRAND.color}" aria-label="${t('bColor')}"></div></div>
+   <div class="field">${t('bColor')}<div class="swatches">${SWATCH.map(c=>`<button class="sw" style="background:${c}" data-act="color" data-v="${c}" aria-pressed="${BRAND.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" id="br-color" value="${esc(BRAND.color)}" aria-label="${t('bColor')}"></div></div>
    <h3>${t('noWeb')}</h3><ul class="places"><li>${t('p1')}</li><li>${t('p2')}</li><li>${t('p3')}</li><li>${t('p4')}</li></ul>
    <h3>${t('qrH')}</h3><div id="qr">${esc(u.replace('https://',''))}</div>
   </div>
  </div>
  ${on('gallery')?`<h2 style="margin-top:32px">${t('portH')}</h2><p class="small mute">${t('portP')}</p>
- <div class="row2" style="max-width:640px;align-items:end"><label class="field">${t('cap')}<input id="pf-cap"></label><label class="field">${t('by')}<select id="pf-staff">${STAFF.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label></div>
+ <div class="row2" style="max-width:640px;align-items:end"><label class="field">${t('cap')}<input id="pf-cap"></label><label class="field">${t('by')}<select id="pf-staff">${team().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label></div>
  <label class="btn" style="cursor:pointer">${t('upload')}<input type="file" id="upl" accept="image/*" multiple hidden></label>
  <div class="gal">${PHOTOS.map(p=>`<figure>${tile(p)}<figcaption>${esc(nm(p.cap))}</figcaption><button class="del" data-act="delPhoto" data-v="${p.id}" aria-label="${t('remove')}">×</button></figure>`).join('')}</div>`:''}`;
  if(window.QRCode){try{$('#qr').textContent='';new QRCode($('#qr'),{text:u,width:148,height:148,colorDark:'#2a1714',colorLight:'#ffffff'})}catch(e){}}
@@ -1514,11 +1559,11 @@ function dIns(){
  const days=[...Array(7)].map((_,i)=>ymd(addDays(today,i-6)));
  const A=APPTS.filter(a=>a.kind!=='block'&&days.includes(a.date)&&(a.status==='done'||a.status==='confirmed'));
  const rev=A.reduce((s,a)=>s+a.price,0),on=A.filter(a=>a.src==='site').length;
- const bars=(rows,c)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="bars">${rows.map(r=>`<div class="brow"><span>${esc(r[0])}</span><div class="tr"><i style="width:${r[1]/mx*100}%;${r[2]?'--c:'+r[2]:c?'--c:'+c:''}"></i></div><span>${r[3]??r[1]}</span></div>`).join('')}</div>`};
+ const bars=(rows,c)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="bars">${rows.map(r=>`<div class="brow"><span>${esc(r[0])}</span><div class="tr"><i style="width:${r[1]/mx*100}%;${r[2]?'--c:'+esc(r[2]):c?'--c:'+c:''}"></i></div><span>${r[3]??r[1]}</span></div>`).join('')}</div>`};
  const byDay=days.map(d=>{const v=A.filter(a=>a.date===d).reduce((s,a)=>s+a.price,0);return [d===T?t('todayB'):fmtD(d,{weekday:'short',day:'numeric'}),v,null,$$(v)]});
  const cnt={};A.forEach(a=>a.items.forEach(i=>cnt[i]=(cnt[i]||0)+1));
  const top=Object.entries(cnt).filter(([i])=>svc(i)).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([i,n])=>[nm(svc(i)),n]);
- const bySt=STAFF.map(s=>{const v=A.filter(a=>a.staff===s.id).reduce((x,a)=>x+a.price,0);return [s.name,v,s.c,$$(v)]});
+ const bySt=STAFF.map(s=>{const v=A.filter(a=>a.staff===s.id).reduce((x,a)=>x+a.price,0);return [s.name,v,s.c,$$(v),s]}).filter(r=>r[1]||team().includes(r[4]));
  $('#dbody').innerHTML=`<h2>${t('insH')}</h2><div class="kpis"><div class="kpi hot">${t('rev')}<b>${$$(rev)}</b></div><div class="kpi">${t('apptsK')}<b>${A.length}</b></div><div class="kpi">${t('onlineK')}<b>${A.length?Math.round(on/A.length*100):0}%</b></div><div class="kpi">${t('avg')}<b>${$$(A.length?rev/A.length:0)}</b></div></div>
  <div class="ins"><div><h3>${t('revDay')}</h3>${bars(byDay)}</div><div><h3>${t('topSvc')}</h3>${bars(top,'#138a92')}</div><div><h3>${t('byStaff')}</h3>${bars(bySt)}</div></div>`;
 }
@@ -1534,10 +1579,10 @@ function hoursEditor(H,pfx){
  return `<div class="hrs">${[1,2,3,4,5,6,0].map(d=>{const h=H[d],dn=dayName(d);return `<div class="hrow"><label class="hday"><input type="checkbox" id="${pfx}-ho-${d}" data-hopen="${d}" data-pfx="${pfx}"${h?' checked':''}>${cap1(dn)}</label>${h?`<select id="${pfx}-hf-${d}" data-hfrom="${d}" data-pfx="${pfx}" aria-label="${esc(dn)}: ${t('hFrom')}">${opts(h[0])}</select><span class="mute" aria-hidden="true">–</span><select id="${pfx}-ht-${d}" data-hto="${d}" data-pfx="${pfx}" aria-label="${esc(dn)}: ${t('hTo')}">${opts(h[1])}</select>`:`<span class="mute small">${t('closed')}</span>`}</div>`}).join('')}</div>`;
 }
 function dSet(){
- const ty=curType(),P=PRESETS[ty];
+ const ty=curType(),P=PRESETS[ty],off=STAFF.filter(s=>!team().includes(s));
  $('#dbody').innerHTML=`<div class="box" style="margin-bottom:20px;max-width:640px"><h2>${t('acct')}</h2><p class="small mute">${CL?.token?esc(tf('acctOn',{email:CL.user.email})):t('acctOff')}</p>${CL?.slug?`<p class="small" style="word-break:break-all"><b>${t('link')}:</b> ${esc(bookUrl())}</p>`:''}<button class="btn${CL?.token?' ghost':''}" data-act="acct">${CL?.token?t('acctManage'):t('signIn')}</button></div><div class="wgrid">
  <div class="box"><h2>${t('setTypeH')}</h2><div class="tcur">${icon(ty,34)}<div><b>${esc(nm(P))}</b><br><span class="small mute">${esc(CATS.map(c=>nm(c)).join(' · '))}</span></div></div><button class="btn ghost" data-act="onb" style="margin-top:14px">${t('chType')}</button></div>
- <div class="box"><h2>${t('teamH')}</h2><p class="small mute">${t('teamP')}</p>${STAFF.map(s=>`<div class="trow"><input type="color" id="stc-${s.id}" value="${s.c}" data-stc="${s.id}" aria-label="${t('color')}: ${esc(s.name)}"><input id="stn-${s.id}" value="${esc(s.name)}" data-stn="${s.id}" aria-label="${t('memberName')}"><button class="del" data-act="delStaff" data-v="${s.id}" aria-label="${t('remove')}: ${esc(s.name)}">×</button></div>`).join('')}<button class="btn ghost" data-act="addStaff" style="margin-top:6px">+ ${t('addMember')}</button></div>
+ <div class="box"><h2>${t('teamH')}</h2><p class="small mute">${t('teamP')}</p>${team().map(s=>`<div class="trow"><input type="color" id="stc-${s.id}" value="${esc(s.c)}" data-stc="${s.id}" aria-label="${t('color')}: ${esc(s.name)}"><input id="stn-${s.id}" value="${esc(s.name)}" data-stn="${s.id}" aria-label="${t('memberName')}"><button class="del" data-act="delStaff" data-v="${s.id}" aria-label="${t('remove')}: ${esc(s.name)}">×</button></div>`).join('')}<button class="btn ghost" data-act="addStaff" style="margin-top:6px">+ ${t('addMember')}</button>${off.length?`<h3>${t('offH')}</h3><p class="small mute">${t('offP')}</p>${off.map(s=>`<div class="line"><b>${esc(s.name)}</b><button class="cp" data-act="backStaff" data-v="${s.id}" aria-label="${t('bringBack')}: ${esc(s.name)}">${t('bringBack')}</button></div>`).join('')}`:''}</div>
  </div>
  <div class="box" style="margin-top:20px;max-width:640px"><h2>${t('hrsH')}</h2><p class="small mute">${t('hrsP')}</p>${hoursEditor(HOURS,'set')}</div>
  <h2 style="margin-top:32px">${t('featH')}</h2><p class="mute">${t('featP')}</p>${featGrid(ty,curFeat(),'set')}`;
@@ -1547,7 +1592,7 @@ function dSet(){
 let onb=null;
 function pickType(id){
  const P=PRESETS[id];onb.type=id;
- onb.team=onb.switching?STAFF.map(s=>s.name):P.staff.map(s=>s.name);
+ onb.team=onb.switching?team().map(s=>s.name):P.staff.map(s=>s.name);
  onb.feat=Object.fromEntries(FEATS.map(f=>[f,P.feat.includes(f)]));
  if(!onb.colorSet)onb.color=P.color;
  onb.hours=copyHours(onb.switching?HOURS:P.hours);
@@ -1680,7 +1725,9 @@ document.addEventListener('click',e=>{
  else if(act==='acct')openAcct();
  else if(act==='closeAcct')closeAcct();
  else if(act==='acctTab'){acctUI.tab=v;acctUI.err='';renderAcct();$('#ac-email')?.focus()}
- else if(act==='signOut')signOut();
+ else if(act==='signOut')leave();
+ else if(act==='retrySync'){CL.rej=null;push().then(renderAcct)}
+ else if(act==='dropEdits')pull(true).then(renderAcct);
  else if(act==='pickBiz')pickBiz(v);
  else if(act==='closeModal')closeModal();
  else if(act==='dtab'){dtab=v;sideForm=null;$('#moreSheet').hidden=true;renderDash();if(b.closest('.bnav,.msheet'))scrollTo(0,0)}
@@ -1716,8 +1763,8 @@ document.addEventListener('click',e=>{
   }
  }
  else if(act==='copy'){const txt=v==='link'?bookUrl():$('#code-'+v).textContent;navigator.clipboard?.writeText(txt).then(()=>{b.textContent=t('copied')},()=>{}).finally(()=>setTimeout(()=>b.textContent=t('copy'),1500))}
- else if(act==='delSvc'){const i=SVC.findIndex(s=>s.id===v),s=SVC[i];SVC.splice(i,1);bk.cart=bk.cart.filter(c=>c.id!==v);const hitB=BUN.filter(b=>b.items.includes(v));BUN=BUN.filter(b=>!b.items.includes(v));const hitP=PKGS.filter(p=>p.svc===v);PKGS=PKGS.filter(p=>p.svc!==v);saveData();dSvc();toast(`${t('deleted')}: ${nm(s)}`,()=>{SVC.splice(i,0,s);BUN.push(...hitB);PKGS.push(...hitP);saveData();dSvc()})}
- else if(act==='addCat'){const id=nid('k','cat');CATS.push({id,en:I.en.newCat,es:I.es.newCat});STAFF.forEach(st=>st.does.push(id));saveData();dSvc();const f=$(`#c-${id}-en`);f?.focus();f?.select()}
+ else if(act==='delSvc'){const owed=CLIENTS.filter(c=>(c.pk||[]).some(k=>k.left>0&&PKGS.find(p=>p.id===k.p)?.svc===v)).length;if(owed){toast(tf('svcOwed',{n:owed}));return}const i=SVC.findIndex(s=>s.id===v),s=SVC[i];SVC.splice(i,1);bk.cart=bk.cart.filter(c=>c.id!==v);const hitB=BUN.filter(b=>b.items.includes(v));BUN=BUN.filter(b=>!b.items.includes(v));const hitP=PKGS.filter(p=>p.svc===v);PKGS=PKGS.filter(p=>p.svc!==v);saveData();dSvc();toast(`${t('deleted')}: ${nm(s)}`,()=>{SVC.splice(i,0,s);BUN.push(...hitB);PKGS.push(...hitP);saveData();dSvc()})}
+ else if(act==='addCat'){const id=nid('k','cat');CATS.push({id,en:I.en.newCat,es:I.es.newCat});team().forEach(st=>st.does.push(id));saveData();dSvc();const f=$(`#c-${id}-en`);f?.focus();f?.select()}
  else if(act==='delCat'){const n=SVC.filter(s=>s.cat===v).length;if(n){toast(tf('catBusy',{n}));return}const i=CATS.findIndex(c=>c.id===v),c=CATS[i],had=STAFF.filter(st=>st.does.includes(v));CATS.splice(i,1);had.forEach(st=>st.does=st.does.filter(x=>x!==v));saveData();dSvc();toast(`${t('deleted')}: ${nm(c)}`,()=>{CATS.splice(i,0,c);had.forEach(st=>st.does.push(v));saveData();dSvc()})}
  else if(act==='addSvc'){const id=nid('n','svc');SVC.push({id,cat:v,en:I.en.newSvc,es:I.es.newSvc,price:50,dur:60});saveData();dSvc();const f=$(`#s-${id}-en`);f?.focus();f?.select()}
  else if(act==='delBun'){const i=BUN.findIndex(x=>x.id===v),bn=BUN[i];BUN.splice(i,1);bk.cart=bk.cart.filter(c=>c.id!==v);saveData();dBun();toast(`${t('deleted')}: ${nm(bn)}`,()=>{BUN.splice(i,0,bn);saveData();dBun()})}
@@ -1728,7 +1775,7 @@ document.addEventListener('click',e=>{
  else if(act==='color'){BRAND.color=v;applyBrand();saveData();dWeb()}
  else if(act==='delPhoto'){const i=PHOTOS.findIndex(p=>p.id===idv(v)),p=PHOTOS[i];PHOTOS.splice(i,1);saveData();dWeb();toast(t('deleted'),()=>{PHOTOS.splice(i,0,p);saveData();dWeb()})}
  else if(act==='cli'){openCli=openCli===v?null:v;$('#cliList').innerHTML=cliRows(cliFilter())}
- else if(act==='resetDemo'){applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,color:BRAND.color,feat:curFeat(),team:STAFF.map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
+ else if(act==='resetDemo'){applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,color:BRAND.color,feat:curFeat(),team:team().map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
  else if(act==='onb')openOnb(true);
  else if(act==='otype'){pickType(v);renderOnb();$(`[data-act=otype][data-v=${v}]`)?.focus()}
  else if(act==='onext'){if(!onb.type)return;onb.step=Math.min(3,onb.step+1);renderOnb();$('#onbT')?.focus()}
@@ -1742,11 +1789,17 @@ document.addEventListener('click',e=>{
  else if(act==='addStaff'){const id=nid('m','stf');STAFF.push({id,name:t('newMember'),c:TEAMC[STAFF.length%TEAMC.length],does:CATS.map(c=>c.id)});saveData();dSet();const f=$('#stn-'+id);f?.focus();f?.select()}
  else if(act==='delStaff'){
   const s0=STAFF.find(x=>x.id===v);if(!s0)return;
-  if(STAFF.length<2){toast(t('needOne'));return}
+  if(team().length<2){toast(t('needOne'));return}
   if(APPTS.some(a=>a.staff===v&&a.kind!=='block'&&a.status==='confirmed'&&a.date>=T)){toast(tf('hasAppts',{name:s0.name}));return}
+  if(APPTS.some(a=>a.staff===v&&a.kind!=='block')){
+   const does=s0.does,blocks=APPTS.filter(a=>a.staff===v&&a.kind==='block'&&a.date>=T);
+   s0.does=[];APPTS=APPTS.filter(a=>!blocks.includes(a));if(bk.staff===v)bk.staff='any';if(calStaff===v)calStaff='all';
+   saveData();dSet();toast(tf('staffOff',{name:s0.name}),()=>{s0.does=does;APPTS.push(...blocks);saveData();dSet()});return;
+  }
   const i=STAFF.indexOf(s0),gone=APPTS.filter(a=>a.staff===v);STAFF.splice(i,1);APPTS=APPTS.filter(a=>a.staff!==v);if(bk.staff===v)bk.staff='any';if(calStaff===v)calStaff='all';
   saveData();dSet();toast(`${t('deleted')}: ${s0.name}`,()=>{STAFF.splice(i,0,s0);APPTS.push(...gone);saveData();dSet()});
  }
+ else if(act==='backStaff'){const s0=STAFF.find(x=>x.id===v);if(s0){s0.does=CATS.map(c=>c.id);saveData();dSet()}}
  else if(act==='mkPkg'){const s0=svc($('#np-svc').value),n=Math.max(2,Math.round(+$('#np-n').value||0));if(!s0)return;PKGS.push({id:nid('p','pkg'),en:`${n} × ${s0.en}`,es:`${n} × ${s0.es||s0.en}`,svc:s0.id,n,price:Math.round(s0.price*n*.9)});saveData();dRew();toast(t('pkgMade'))}
  else if(act==='undo'){undoFn?.();undoFn=null;$('#toast').hidden=true}
 });
