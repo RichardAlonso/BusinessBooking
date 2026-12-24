@@ -1,0 +1,19 @@
+{
+  "name": "Cita — Business Booking",
+  "short_name": "Cita",
+  "description": "Bilingual appointment booking, client wallet, POS checkout, and retention tools for local service businesses.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf7f2",
+  "theme_color": "#1e1916",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

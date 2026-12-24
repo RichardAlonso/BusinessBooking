@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Cita — Business Booking Platform</title>
 <meta name="claude:search" content="A bilingual English and Spanish appointment booking platform for salons, barbershops, spas, personal trainers, health clinics, pet groomers, immigration services and other service businesses, with a first-run setup that picks the business type and features. Features curated luxury themes, conversion sales funnels (1-click bundle upgrades, smart add-ons, off-peak pricing, multi-provider chained bookings, checkout package upsells), a client account & wallet drawer with peer-to-peer gift card transfers and referrals, and a SaaS business workspace with drag-to-reschedule calendar, POS checkout with tips, Cmd+K quick search, win-back insights and cloud sync.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,6 +216,9 @@ button{cursor:pointer;border:0;background:none}
 .revcard .stars{color:var(--gold);letter-spacing:.08em;font-size:14px}
 .revcard p{margin:0;font-size:14px;line-height:1.55}
 .revcard b{font-size:13px;color:var(--mute)}
+.starpick{display:flex;gap:4px;margin:6px 0 8px}
+.starpick button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;color:var(--mute);display:grid;place-items:center}
+.starpick button.on{color:var(--gold);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}
 
 .warn{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);padding:11px 13px;border-radius:12px;font-size:13.5px}
 .field{display:grid;gap:4px;margin-bottom:10px;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.03em}
@@ -558,9 +564,9 @@ body.hasbar #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
       <div>
         <p class="loc" id="hLoc">South Tampa · Nails · Hair · Lashes</p>
         <h1 id="hName">Bella Studio</h1>
-        <p class="lead" data-i="heroP">Pick your services, choose your stylist and grab an open time. We'll remind you by WhatsApp or text, in English or Spanish.</p>
+        <p class="lead" id="hLead" data-i="heroP">Pick your services, choose your stylist and grab an open time. We'll remind you by WhatsApp or text, in English or Spanish.</p>
         <div class="hacts">
-          <a class="btn" href="#menuSec" data-i="bookNow">Book now</a>
+          <a class="btn" id="hBookBtn" href="#menuSec" data-i="bookNow">Book now</a>
           <button class="btn ghost" data-act="openWallet" data-i="openWalBtn">My account &amp; wallet</button>
         </div>
         <div class="trust">
@@ -785,7 +791,9 @@ Object.assign(I.en,{
  flashH:'Flash-fill open slots (next 48h)',flashP:'Fill empty chairs using your own audience — $0 marketplace commission.',flashNone:'No open slots found in the next 48 hours.',flashNoDisc:'Standard price',flashCopy:'Copy post',flashCopied:'Promo post copied!',
  selSlot:'Selected: {d}, {tm} · {who}',needName:'Enter your full name to continue.',needPhone:'Enter a 10-digit mobile number to continue.',
  portEmpty:'No photos uploaded yet. Add real photos of your work and they will appear automatically on your booking page.',
- revEye:'Client feedback',revSecH:'What clients say',revManH:'Client reviews & feedback',revManP:'Add real client reviews and feedback. They only appear on your booking page once you add them.',revName:'Client name',revRating:'Rating',revText:'Feedback / review',revAdd:'Add review',revAdded:'Review added',revEmpty:'No reviews yet. Add your first client review above.',revCount:'({n} reviews)',revCount1:'(1 review)'
+ revEye:'Client feedback',revSecH:'What clients say',revManH:'Client reviews & feedback',revManP:'Add real client reviews and feedback. They only appear on your booking page once you add them.',revName:'Client name',revRating:'Rating',revText:'Feedback / review',revAdd:'Add review',revAdded:'Review added',revEmpty:'No reviews yet. Add your first client review above.',revCount:'({n} reviews)',revCount1:'(1 review)',
+ bTag:'Banner tagline (top line)',bTagP:'Leave blank to auto-show your area & categories.',bSub:'Welcome subtitle',bCta:'Main button label (optional)',bResetCopy:'Reset banner to auto',bCopyReset:'Banner reset to automatic text',
+ revReqH:'Ask for a review',revReqBtn:'Request review on WhatsApp',wLeaveRev:'★ Review',wReviewed:'✓ Reviewed',wRevSubmit:'Post review',wRevThanks:'Thank you for your review!',wRevPh:'Share how your visit went…'
 });
 Object.assign(I.es,{
  navSvc:'Servicios',navBun:'Paquetes',navPort:'Nuestro trabajo',navRew:'Premios y Regalos',navVisit:'Visítanos',openWalBtn:'Mi cuenta y billetera',walTitle:'Mi cuenta y billetera',navReserve:'Reservar ({n}) · {p}',
@@ -810,7 +818,9 @@ Object.assign(I.es,{
  flashH:'Llenado rápido · Espacios libres (48h)',flashP:'Llena espacios vacíos con tu propia audiencia — $0 comisión de marketplace.',flashNone:'No hay espacios libres en las próximas 48 horas.',flashNoDisc:'Precio regular',flashCopy:'Copiar anuncio',flashCopied:'¡Anuncio copiado!',
  selSlot:'Elegido: {d}, {tm} · {who}',needName:'Ingresa tu nombre completo para continuar.',needPhone:'Ingresa un celular de 10 dígitos para continuar.',
  portEmpty:'Aún no has subido fotos. Agrega fotos reales de tu trabajo y aparecerán automáticamente en tu página de reservas.',
- revEye:'Opiniones',revSecH:'Lo que dicen los clientes',revManH:'Reseñas y comentarios de clientes',revManP:'Agrega reseñas reales de tus clientes. Solo aparecen en tu página de reservas cuando las agregas.',revName:'Nombre del cliente',revRating:'Calificación',revText:'Comentario / reseña',revAdd:'Agregar reseña',revAdded:'Reseña agregada',revEmpty:'Aún no hay reseñas. Agrega la primera arriba.',revCount:'({n} reseñas)',revCount1:'(1 reseña)'
+ revEye:'Opiniones',revSecH:'Lo que dicen los clientes',revManH:'Reseñas y comentarios de clientes',revManP:'Agrega reseñas reales de tus clientes. Solo aparecen en tu página de reservas cuando las agregas.',revName:'Nombre del cliente',revRating:'Calificación',revText:'Comentario / reseña',revAdd:'Agregar reseña',revAdded:'Reseña agregada',revEmpty:'Aún no hay reseñas. Agrega la primera arriba.',revCount:'({n} reseñas)',revCount1:'(1 reseña)',
+ bTag:'Línea superior del banner',bTagP:'Déjalo vacío para mostrar automáticamente tu zona y categorías.',bSub:'Subtítulo de bienvenida',bCta:'Texto del botón principal (opcional)',bResetCopy:'Restaurar banner automático',bCopyReset:'Banner restaurado al texto automático',
+ revReqH:'Pedir una reseña',revReqBtn:'Pedir reseña por WhatsApp',wLeaveRev:'★ Reseña',wReviewed:'✓ Reseñado',wRevSubmit:'Publicar reseña',wRevThanks:'¡Gracias por tu reseña!',wRevPh:'Cuéntanos cómo fue tu visita…'
 });
 const INTAKE_FORMS={
  salon:{q:{en:'Any allergies, sensitivities, or recent treatments?',es:'¿Alergias, sensibilidad o tratamientos recientes?'},tags:{en:['None','Sensitive skin','Latex allergy','Color-treated'],es:['Ninguna','Piel sensible','Alergia al látex','Cabello teñido']},waiver:{en:'I confirm the info above is accurate and agree to the booking policy.',es:'Confirmo que esta información es correcta y acepto la política de reservas.'}},
@@ -846,7 +856,7 @@ const THEMES={
  midnight:{en:'Midnight Spa',es:'Spa Nocturno',color:'#c9a875',sw:['#12100f','#211d1a','#c9a875','#f4eee6']}
 };
 let L='en',mode='site',dtab='cal',calDate=T,selAppt=null,cat='all',cliQ='',openCli=null,calView=innerWidth<640?'list':'grid',calStaff='all',sideForm=null,gAmt=50,lastGift=null,lastFocus=null;
-let themePreset='editorial',clientUser=null,walletTab='appts',sendGiftCode=null,lastTransfer=null,refShared=false,posTipPct=20,posMethod='card',winSent={},cancelH=24,intakeOn=true,commMap={},closeRange='7d',flashOff=15,REVIEWS=[];
+let themePreset='editorial',clientUser=null,walletTab='appts',sendGiftCode=null,lastTransfer=null,refShared=false,posTipPct=20,posMethod='card',winSent={},cancelH=24,intakeOn=true,commMap={},closeRange='7d',flashOff=15,REVIEWS=[],brandCopy={tagline:'',heroSub:'',cta:''},wRevId=null,wRevRate=5;
 const t=k=>{const v=I[L][k]??I.en[k]??k;return typeof v==='string'&&v.includes('{')?v.replace(/\{(pro|Pro|pros|Pros)\}/g,(_,x)=>word(x)):v};
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
 const loc=()=>L==='es'?'es-US':'en-US';
@@ -1694,12 +1704,15 @@ function renderSite(){
  }
  if($('#revSec')){
   $('#revSec').hidden=!REVIEWS.length;
-  if(REVIEWS.length)$('#revList').innerHTML=REVIEWS.map(r=>`<div class="revcard"><div class="stars" aria-label="${r.rating}/5">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><p>“${esc(r.text)}”</p><b>— ${esc(r.name)}</b></div>`).join('');
+  if(REVIEWS.length)$('#revList').innerHTML=REVIEWS.map(r=>`<div class="revcard"><div class="stars" aria-label="${r.rating}/5">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><p>“${esc(r.text)}”</p><b>— ${esc(r.name)}${r.svc?' · '+esc(r.svc):''}</b></div>`).join('');
  }
  $('#loyCol').hidden=!on('loyalty');$('#pkgCol').hidden=!on('packages')||!PKGS.length;$('#giftBox').hidden=!on('gifts');
  $('#rewSec').hidden=$('#loyCol').hidden&&$('#pkgCol').hidden&&$('#giftBox').hidden;
  $('#hName').textContent=BRAND.name;
- $('#hLoc').textContent=[BRAND.area,...CATS.filter(c=>SVC.some(s=>s.cat===c.id)).map(c=>nm(c))].filter(Boolean).join(' · ');
+ const autoLoc=[BRAND.area,...CATS.filter(c=>SVC.some(s=>s.cat===c.id)).map(c=>nm(c))].filter(Boolean).join(' · ');
+ $('#hLoc').textContent=(brandCopy.tagline||'').trim()||autoLoc;
+ if($('#hLead'))$('#hLead').textContent=(brandCopy.heroSub||'').trim()||t('heroP');
+ if($('#hBookBtn'))$('#hBookBtn').textContent=(brandCopy.cta||'').trim()||t('bookNow');
  $('#hAddr').innerHTML=esc(BRAND.address||'').replace(/,\s*/,'<br>');
  $('#hPhone').textContent=BRAND.phone||'';
  $('#visitBox').hidden=!BRAND.address&&!BRAND.phone;
@@ -1953,14 +1966,14 @@ function openWallet(tab){
 }
 function closeWallet(){
  if($('#drawerBg').hidden)return;
- $('#drawerBg').hidden=true;sendGiftCode=null;lastTransfer=null;refShared=false;
+ $('#drawerBg').hidden=true;sendGiftCode=null;lastTransfer=null;refShared=false;wRevId=null;
  lastFocus?.focus?.();lastFocus=null;renderCartBar();
 }
 function clientGifts(c){
  return GIFTS.filter(g=>g.owner===c.id||(!g.owner&&g.to.toLowerCase()===c.name.toLowerCase()));
 }
 function signInClient(c){
- clientUser=c.id;save();
+ clientUser=c.id;walletTab='appts';wRevId=null;sendGiftCode=null;lastTransfer=null;refShared=false;save();
  if(!bk.name)bk.name=c.name;
  if(!bk.phone)bk.phone=c.phone;
  if(!bk.rlang)bk.rlang=c.lang;
@@ -2010,7 +2023,11 @@ function renderWallet(){
    return `<div class="wcard"><div class="line" style="padding:0"><b>${fmtD(a.date)} · ${fmtT(a.start)}</b><span class="badge">${t('st_'+a.status)}</span></div><div class="small" style="margin:6px 0">${esc(apptName(a))}<br><span class="mute">${t('with')} ${esc(s.name)} · ${$$(a.price)}</span></div>${freeChg?`<div class="acts"><button class="btn xs ghost" data-act="wResched" data-v="${esc(a.id)}">${t('wResched')}</button><button class="btn xs ghost" data-act="wCancel" data-v="${esc(a.id)}">${t('cancel')}</button></div>`:`<div class="small mute" style="margin-top:6px">🔒 ${esc(tf('wLocked',{h:cancelH,name:BRAND.name}))}</div>${BRAND.phone?`<div class="acts"><a class="wa-btn" href="${esc(waLink(BRAND.phone,chgMsg))}" target="_blank" rel="noopener">${WA_IC}${t('waMsgBiz')}</a></div>`:''}`}</div>`;
   }).join(''):`<p class="small mute">${t('wNoAppts')}</p>`;
   if(past.length){
-   h+=`<h3>${t('wPast')}</h3>`+past.slice(0,5).map(a=>{const s=staffOf(a.staff);return `<div class="wcard" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>${esc(apptName(a))}</b><div class="small mute">${fmtD(a.date)} · ${esc(s.name)} · ${$$(a.price)}</div></div><button class="cp" data-act="wRebook" data-v="${esc(a.id)}">${t('wRebook')}</button></div>`}).join('');
+   h+=`<h3>${t('wPast')}</h3>`+past.slice(0,5).map(a=>{
+    const s=staffOf(a.staff),doneRev=REVIEWS.some(r=>String(r.apptId)===String(a.id));
+    const isOpen=String(wRevId)===String(a.id);
+    return `<div class="wcard"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(apptName(a))}</b><div class="small mute">${fmtD(a.date)} · ${esc(s.name)} · ${$$(a.price)}</div></div><div style="display:flex;gap:6px;align-items:center">${doneRev?`<span class="badge">${t('wReviewed')}</span>`:`<button class="cp" data-act="openWRev" data-v="${esc(a.id)}">${t('wLeaveRev')}</button>`}<button class="cp" data-act="wRebook" data-v="${esc(a.id)}">${t('wRebook')}</button></div></div>${isOpen?`<div class="sendbox"><div class="starpick">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=wRevRate?'on':''}" data-act="wRevStar" data-v="${n}" aria-label="${n}/5">★</button>`).join('')}</div><label class="field"><textarea id="wr-text" rows="2" placeholder="${esc(t('wRevPh'))}"></textarea></label><div class="acts"><button class="btn xs" data-act="submitWRev" data-v="${esc(a.id)}">${t('wRevSubmit')}</button><button class="btn xs ghost" data-act="openWRev" data-v="">${t('close')}</button></div></div>`:''}</div>`;
+   }).join('');
   }
  }else if(walletTab==='perks'){
   if(on('loyalty'))h+=`<div class="loy-card"><span class="eyebrow" style="color:var(--gold)">${esc(BRAND.name)}</span><div style="font-family:var(--serif);font-size:28px;line-height:1.1;margin-bottom:8px">${tf('loyT',{n:LOY.n,p:LOY.p})}</div>${dots(st.visits)}<div class="small" style="opacity:.82;margin-top:8px">${st.visits%LOY.n} / ${LOY.n} ${t('visits')}${st.visits%LOY.n===LOY.n-1?' · ★ '+t('nextRew'):''}</div></div>`;
@@ -2162,7 +2179,7 @@ function detail(){
    ${c?.notes?`<p class="small" style="padding:10px 12px;background:var(--blush);border-radius:10px"><b>${t('notes')}:</b> ${esc(c.notes)}</p>`:''}
    <h3>${t('preview')} · ${a.remind==='sms'?t('sms'):t('wa')}</h3><div class="bubble" style="margin-bottom:8px">${esc(msg(a))}</div>
    ${c?.phone?`<div style="margin-bottom:10px">${a.remind==='sms'?`<a class="cp" href="${esc(smsLink(c.phone,msg(a)))}">${t('sendSms')}</a>`:`<a class="wa-btn" href="${esc(waLink(c.phone,msg(a)))}" target="_blank" rel="noopener">${WA_IC}${t('sendWa')}</a>`}</div>`:''}
-   ${a.status==='confirmed'?`<div class="acts"><button class="btn" data-act="openPos">${t('posOpen')}</button><button class="btn ghost" data-act="st" data-v="noshow">${t('noshow')}</button><button class="btn ghost" data-act="st" data-v="cancelled">${t('cancel')}</button></div>`:''}`;
+   ${a.status==='confirmed'?`<div class="acts"><button class="btn" data-act="openPos">${t('posOpen')}</button><button class="btn ghost" data-act="st" data-v="noshow">${t('noshow')}</button><button class="btn ghost" data-act="st" data-v="cancelled">${t('cancel')}</button></div>`:a.status==='done'&&c?.phone?(()=>{const rMsg=(c.lang==='es')?`¡Hola ${c.name.split(' ')[0]}! Gracias por visitarnos en ${BRAND.name}. Si te gustó tu ${apptName(a)}, nos encantaría leer tu reseña en: ${bookUrl()}`:`Hi ${c.name.split(' ')[0]}! Thank you for visiting ${BRAND.name}. If you enjoyed your ${apptName(a)}, we'd love a quick review here: ${bookUrl()}`;return `<div class="perk" style="margin-top:12px"><div class="small" style="font-weight:700;margin-bottom:6px">★ ${t('revReqH')}</div><a class="wa-btn" href="${esc(waLink(c.phone,rMsg))}" target="_blank" rel="noopener">${WA_IC}${t('revReqBtn')}</a></div>`})():''}`;
   }
  }
  const wl=WAIT.filter(w=>w.date===calDate);
@@ -2279,6 +2296,10 @@ function dWeb(){
    <div class="field">${t('presetH')}<div class="presets">${Object.entries(THEMES).map(([k,pr])=>`<button class="pcard" data-act="preset" data-v="${k}" aria-pressed="${themePreset===k}"><span class="pbar">${pr.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${esc(nm(pr))}</b></button>`).join('')}</div></div>
    <label class="field">${t('bName')}<input id="br-name" value="${esc(BRAND.name)}"></label>
    <label class="field">${t('bArea')}<input id="br-area" value="${esc(BRAND.area)}"></label>
+   <label class="field">${t('bTag')}<input id="br-tag" placeholder="${esc([BRAND.area,...CATS.filter(c=>SVC.some(s=>s.cat===c.id)).map(c=>nm(c))].filter(Boolean).join(' · '))}" value="${esc(brandCopy.tagline||'')}"><span class="small mute" style="font-weight:400">${t('bTagP')}</span></label>
+   <label class="field">${t('bSub')}<textarea id="br-sub" rows="2" placeholder="${esc(t('heroP'))}">${esc(brandCopy.heroSub||'')}</textarea></label>
+   <label class="field">${t('bCta')}<input id="br-cta" placeholder="${esc(t('bookNow'))}" value="${esc(brandCopy.cta||'')}"></label>
+   ${(brandCopy.tagline||brandCopy.heroSub||brandCopy.cta)?`<div style="margin:-4px 0 10px"><button class="linkb" data-act="resetCopy">${t('bResetCopy')}</button></div>`:''}
    ${BRAND.address||BRAND.phone?'':`<p class="warn small">${t('noContact')}</p>`}<div class="row2"><label class="field">${t('bAddr')}<input id="br-addr" placeholder="123 Main St, City" value="${esc(BRAND.address||'')}"></label><label class="field">${t('bPhone')}<input id="br-phone" type="tel" placeholder="(555) 555-0100" value="${esc(BRAND.phone||'')}"></label></div>
    <div class="field">${t('bColor')}<div class="swatches">${SWATCH.map(c=>`<button class="sw" style="background:${c}" data-act="color" data-v="${c}" aria-pressed="${BRAND.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" id="br-color" value="${esc(BRAND.color)}" aria-label="${t('bColor')}"></div></div>
    <h3>${t('noWeb')}</h3><ul class="places"><li>${t('p1')}</li><li>${t('p2')}</li><li>${t('p3')}</li><li>${t('p4')}</li></ul>
@@ -2550,7 +2571,7 @@ function finishOnb(){
 /* ---------- shared ---------- */
 let undoFn=null,toastT;
 function toast(text,undo){const el=$('#toast');el.innerHTML=`<span>${esc(text)}</span>${undo?`<button data-act="undo">${t('undo')}</button>`:''}`;el.hidden=false;undoFn=undo||null;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;undoFn=null},6000)}
-function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView,themePreset,clientUser,cancelH,intakeOn,commMap,REVIEWS}))}catch(e){}}
+function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView,themePreset,clientUser,cancelH,intakeOn,commMap,REVIEWS,brandCopy}))}catch(e){}}
 const isDemo=()=>!CL&&!PUB&&BRAND.sample!==false;
 let localBad=false,cacheBad=false;
 function saveData(){if(PUB)return true;if(CL){globalize();cloudChanged();return true}try{localStorage.setItem('cita-data-v1',JSON.stringify({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}));localBad=false}catch(e){localBad=true}saveWarn();return !localBad}
@@ -2714,6 +2735,16 @@ document.addEventListener('click',e=>{
   toast(tf('wGiftAppliedToast',{code:v}));
  }
  else if(act==='openSendGift'){sendGiftCode=!v||sendGiftCode===v?null:v;renderWallet()}
+ else if(act==='openWRev'){wRevId=!v||String(wRevId)===String(v)?null:v;wRevRate=5;renderWallet()}
+ else if(act==='wRevStar'){wRevRate=Math.min(5,Math.max(1,+v||5));renderWallet()}
+ else if(act==='submitWRev'){
+  const a=APPTS.find(x=>String(x.id)===String(v)),c=curClient();if(!a||!c)return;
+  const txt=($('#wr-text')?.value||'').trim();if(!txt){$('#wr-text')?.focus();return}
+  const parts=c.name.trim().split(/\s+/),shortNm=parts.length>1?`${parts[0]} ${parts[1][0]}.`:parts[0];
+  REVIEWS.unshift({id:'rv'+Date.now(),apptId:a.id,name:shortNm,rating:wRevRate,text:txt,svc:apptName(a)});
+  wRevId=null;save();renderSite();renderWallet();toast(t('wRevThanks'));
+ }
+ else if(act==='resetCopy'){brandCopy={tagline:'',heroSub:'',cta:''};save();renderSite();dWeb();toast(t('bCopyReset'))}
  else if(act==='sendGift'){
   const g=GIFTS.find(x=>x.code===v),sender=curClient();if(!g||!sender)return;
   const rName=($('#sg-name')?.value||'').trim(),rPhone=($('#sg-phone')?.value||'').trim();
@@ -2890,6 +2921,9 @@ document.addEventListener('input',e=>{
  else if(x.id==='cmdInput')renderCmd(x.value);
  else if(x.id==='br-name'){BRAND.name=x.value.trim()||'My Salon';$('#dName').textContent=BRAND.name;$('#slugT').textContent=bookUrl().replace('https://','');saveData()}
  else if(x.id==='br-area'){BRAND.area=x.value.trim();saveData()}
+ else if(x.id==='br-tag'){brandCopy.tagline=x.value;save();renderSite()}
+ else if(x.id==='br-sub'){brandCopy.heroSub=x.value;save();renderSite()}
+ else if(x.id==='br-cta'){brandCopy.cta=x.value;save();renderSite()}
  else if(x.id==='br-addr'){BRAND.address=x.value.trim();saveData()}
  else if(x.id==='br-phone'){BRAND.phone=x.value.trim();saveData()}
  else if(x.id==='br-color'){BRAND.color=x.value;applyBrand();saveData()}
@@ -2925,7 +2959,7 @@ document.addEventListener('change',e=>{
  else if(x.id==='af-cli'){const nb=$('#af-newbox');if(nb)nb.hidden=x.value!=='__new'}
  else if(x.id==='af-staff'){const sel=$('#af-svc');if(sel)sel.innerHTML=apptFormSvcOpts(x.value);const er=$('#af-err');if(er)er.hidden=true}
  else if(x.id==='af-start'||x.id==='af-svc'){const er=$('#af-err');if(er)er.hidden=true}
- else if(x.id==='br-name'||x.id==='br-area'||x.id==='br-addr'||x.id==='br-phone'||x.id==='br-color')dWeb();
+ else if(x.id==='br-name'||x.id==='br-area'||x.id==='br-addr'||x.id==='br-phone'||x.id==='br-color'||x.id==='br-tag'||x.id==='br-sub'||x.id==='br-cta')dWeb();
  else if(x.id==='upl'){const files=[...x.files].slice(0,8),cap=$('#pf-cap').value.trim(),st=$('#pf-staff').value;Promise.all(files.map(resizeImg)).then(srcs=>{addPhotos(srcs.filter(Boolean).map(src=>({id:nid('','pho'),img:src,staff:st,cap:{en:cap||I.en.newPhoto,es:cap||I.es.newPhoto}})));dWeb()})}
 });
 document.addEventListener('keydown',e=>{
@@ -2969,7 +3003,7 @@ matchMedia('(max-width:860px)').addEventListener?.('change',()=>renderCartBar())
 const start=d=>{
  if(PUB){try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L}catch(e){}if(QS.get('lang')==='es')L='es';startPublic();return}
  let firstRun=false;
- try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView;if(u.themePreset&&THEMES[u.themePreset])themePreset=u.themePreset;if(u.clientUser)clientUser=u.clientUser;if(typeof u.cancelH==='number')cancelH=u.cancelH;if(typeof u.intakeOn==='boolean')intakeOn=u.intakeOn;if(u.commMap&&typeof u.commMap==='object')commMap=u.commMap;if(Array.isArray(u.REVIEWS))REVIEWS=u.REVIEWS}catch(e){}
+ try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView;if(u.themePreset&&THEMES[u.themePreset])themePreset=u.themePreset;if(u.clientUser)clientUser=u.clientUser;if(typeof u.cancelH==='number')cancelH=u.cancelH;if(typeof u.intakeOn==='boolean')intakeOn=u.intakeOn;if(u.commMap&&typeof u.commMap==='object')commMap=u.commMap;if(Array.isArray(u.REVIEWS))REVIEWS=u.REVIEWS;if(u.brandCopy&&typeof u.brandCopy==='object')brandCopy={tagline:u.brandCopy.tagline||'',heroSub:u.brandCopy.heroSub||'',cta:u.brandCopy.cta||''}}catch(e){}
  if(d&&d.APPTS&&d.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}=d);if(d.CATS)CATS=d.CATS;if(d.HOURS)HOURS=copyHours(d.HOURS);STAFF=d.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
  else{
   try{
@@ -2987,6 +3021,7 @@ const start=d=>{
  if(firstRun)openOnb(false);
 };
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
 </body>
