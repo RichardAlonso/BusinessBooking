@@ -207,6 +207,12 @@ button{cursor:pointer;border:0;background:none}
 .pay-pill b{font-family:var(--serif);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
 .flash-slots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .flash-slots span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--blush);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.sel-slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;margin:10px 0 4px;border-radius:12px;background:color-mix(in srgb,var(--ok) 11%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 32%,transparent);font-size:13px;font-weight:600;color:var(--ink)}
+.revgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
+.revcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:8px;box-shadow:var(--sh-sm)}
+.revcard .stars{color:var(--gold);letter-spacing:.08em;font-size:14px}
+.revcard p{margin:0;font-size:14px;line-height:1.55}
+.revcard b{font-size:13px;color:var(--mute)}
 
 .warn{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);padding:11px 13px;border-radius:12px;font-size:13.5px}
 .field{display:grid;gap:4px;margin-bottom:10px;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.03em}
@@ -558,7 +564,7 @@ body.hasbar #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
           <button class="btn ghost" data-act="openWallet" data-i="openWalBtn">My account &amp; wallet</button>
         </div>
         <div class="trust">
-          <span><strong>★ 4.9</strong> <span data-i="trRev">(180+ reviews)</span></span>
+          <span id="trRevWrap" hidden><strong id="trStars">★ 5.0</strong> <span id="trRevCnt"></span></span>
           <span data-i="trBil">English &amp; Español</span>
           <span data-i="trWa">Free 24h changes</span>
         </div>
@@ -592,12 +598,20 @@ body.hasbar #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     </div>
   </section>
 
-  <section class="band" id="workSec" style="padding-top:12px">
+  <section class="band" id="workSec" style="padding-top:12px" hidden>
     <div class="wrap">
       <span class="eyebrow" data-i="workEye">Portfolio</span>
       <h2 data-i="workH">Our work</h2>
       <p class="mute small" data-i="workP">Recent work by our team.</p>
       <div class="gal" id="gal"></div>
+    </div>
+  </section>
+
+  <section class="band" id="revSec" style="padding-top:12px" hidden>
+    <div class="wrap">
+      <span class="eyebrow" data-i="revEye">Client feedback</span>
+      <h2 data-i="revSecH">What clients say</h2>
+      <div class="revgrid" id="revList"></div>
     </div>
   </section>
 
@@ -768,7 +782,10 @@ Object.assign(I.en,{
  wRepeatH:'Repeat your last visit',wRepeatBtn:'1-tap rebook',
  intakeCardH:'Pre-visit intake',intakeSetH:'Pre-visit intake & waiver form',intakeSetP:'Ask vertical-specific intake questions and collect a policy consent checkbox during checkout.',waiverSigned:'Waiver signed',waiverReq:'Please check the consent box to confirm.',
  closeH:'Daily closeout & staff payouts',closeToday:'Today',close7d:'Last 7 days',closeCsv:'Export CSV',closeCsvOk:'Closeout CSV downloaded',payCard:'Card',payTap:'Tap to Pay',payCash:'Cash',payDep:'Deposits',payGift:'Gift cards',colAppts:'Visits',colRev:'Services',colComm:'Comm %',colCommAmt:'Commission',colTips:'Tips (100%)',colPayout:'Total payout',
- flashH:'Flash-fill open slots (next 48h)',flashP:'Fill empty chairs using your own audience — $0 marketplace commission.',flashNone:'No open slots found in the next 48 hours.',flashNoDisc:'Standard price',flashCopy:'Copy post',flashCopied:'Promo post copied!'
+ flashH:'Flash-fill open slots (next 48h)',flashP:'Fill empty chairs using your own audience — $0 marketplace commission.',flashNone:'No open slots found in the next 48 hours.',flashNoDisc:'Standard price',flashCopy:'Copy post',flashCopied:'Promo post copied!',
+ selSlot:'Selected: {d}, {tm} · {who}',needName:'Enter your full name to continue.',needPhone:'Enter a 10-digit mobile number to continue.',
+ portEmpty:'No photos uploaded yet. Add real photos of your work and they will appear automatically on your booking page.',
+ revEye:'Client feedback',revSecH:'What clients say',revManH:'Client reviews & feedback',revManP:'Add real client reviews and feedback. They only appear on your booking page once you add them.',revName:'Client name',revRating:'Rating',revText:'Feedback / review',revAdd:'Add review',revAdded:'Review added',revEmpty:'No reviews yet. Add your first client review above.',revCount:'({n} reviews)',revCount1:'(1 review)'
 });
 Object.assign(I.es,{
  navSvc:'Servicios',navBun:'Paquetes',navPort:'Nuestro trabajo',navRew:'Premios y Regalos',navVisit:'Visítanos',openWalBtn:'Mi cuenta y billetera',walTitle:'Mi cuenta y billetera',navReserve:'Reservar ({n}) · {p}',
@@ -790,7 +807,10 @@ Object.assign(I.es,{
  wRepeatH:'Repite tu última visita',wRepeatBtn:'Repetir en 1 toque',
  intakeCardH:'Formulario previo',intakeSetH:'Formulario previo y consentimiento',intakeSetP:'Haz preguntas según tu tipo de negocio y solicita confirmación de política al reservar.',waiverSigned:'Consentimiento firmado',waiverReq:'Marca la casilla de consentimiento para confirmar.',
  closeH:'Cierre diario y pagos al equipo',closeToday:'Hoy',close7d:'Últimos 7 días',closeCsv:'Exportar CSV',closeCsvOk:'CSV de cierre descargado',payCard:'Tarjeta',payTap:'Tap to Pay',payCash:'Efectivo',payDep:'Depósitos',payGift:'Tarjetas regalo',colAppts:'Citas',colRev:'Servicios',colComm:'Com. %',colCommAmt:'Comisión',colTips:'Propinas (100%)',colPayout:'Pago total',
- flashH:'Llenado rápido · Espacios libres (48h)',flashP:'Llena espacios vacíos con tu propia audiencia — $0 comisión de marketplace.',flashNone:'No hay espacios libres en las próximas 48 horas.',flashNoDisc:'Precio regular',flashCopy:'Copiar anuncio',flashCopied:'¡Anuncio copiado!'
+ flashH:'Llenado rápido · Espacios libres (48h)',flashP:'Llena espacios vacíos con tu propia audiencia — $0 comisión de marketplace.',flashNone:'No hay espacios libres en las próximas 48 horas.',flashNoDisc:'Precio regular',flashCopy:'Copiar anuncio',flashCopied:'¡Anuncio copiado!',
+ selSlot:'Elegido: {d}, {tm} · {who}',needName:'Ingresa tu nombre completo para continuar.',needPhone:'Ingresa un celular de 10 dígitos para continuar.',
+ portEmpty:'Aún no has subido fotos. Agrega fotos reales de tu trabajo y aparecerán automáticamente en tu página de reservas.',
+ revEye:'Opiniones',revSecH:'Lo que dicen los clientes',revManH:'Reseñas y comentarios de clientes',revManP:'Agrega reseñas reales de tus clientes. Solo aparecen en tu página de reservas cuando las agregas.',revName:'Nombre del cliente',revRating:'Calificación',revText:'Comentario / reseña',revAdd:'Agregar reseña',revAdded:'Reseña agregada',revEmpty:'Aún no hay reseñas. Agrega la primera arriba.',revCount:'({n} reseñas)',revCount1:'(1 reseña)'
 });
 const INTAKE_FORMS={
  salon:{q:{en:'Any allergies, sensitivities, or recent treatments?',es:'¿Alergias, sensibilidad o tratamientos recientes?'},tags:{en:['None','Sensitive skin','Latex allergy','Color-treated'],es:['Ninguna','Piel sensible','Alergia al látex','Cabello teñido']},waiver:{en:'I confirm the info above is accurate and agree to the booking policy.',es:'Confirmo que esta información es correcta y acepto la política de reservas.'}},
@@ -826,7 +846,7 @@ const THEMES={
  midnight:{en:'Midnight Spa',es:'Spa Nocturno',color:'#c9a875',sw:['#12100f','#211d1a','#c9a875','#f4eee6']}
 };
 let L='en',mode='site',dtab='cal',calDate=T,selAppt=null,cat='all',cliQ='',openCli=null,calView=innerWidth<640?'list':'grid',calStaff='all',sideForm=null,gAmt=50,lastGift=null,lastFocus=null;
-let themePreset='editorial',clientUser=null,walletTab='appts',sendGiftCode=null,lastTransfer=null,refShared=false,posTipPct=20,posMethod='card',winSent={},cancelH=24,intakeOn=true,commMap={},closeRange='7d',flashOff=15;
+let themePreset='editorial',clientUser=null,walletTab='appts',sendGiftCode=null,lastTransfer=null,refShared=false,posTipPct=20,posMethod='card',winSent={},cancelH=24,intakeOn=true,commMap={},closeRange='7d',flashOff=15,REVIEWS=[];
 const t=k=>{const v=I[L][k]??I.en[k]??k;return typeof v==='string'&&v.includes('{')?v.replace(/\{(pro|Pro|pros|Pros)\}/g,(_,x)=>word(x)):v};
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
 const loc=()=>L==='es'?'es-US':'en-US';
@@ -1028,7 +1048,7 @@ function applyPreset(type,o={}){
  [[1,0,3],[3,1,2],[5,2,1]].forEach(([ci,pi,left])=>{if(PKGS[pi])CLIENTS[ci].pk.push({p:PKGS[pi].id,left})});
  const pre=slug().slice(0,5).toUpperCase();
  GIFTS=[{code:pre+'-4821',amt:50,bal:50,to:'Camila Ortiz',from:'Sofía'},{code:pre+'-1937',amt:100,bal:35,to:'Jessica Tran',from:'Mike'}];
- PHOTOS=P.photos.map((p,i)=>({id:i+1,...p,staff:STAFF[p.st%STAFF.length].id}));
+ PHOTOS=[];
  const times=[570,660,780,870];
  for(let o2=-6;o2<=6;o2++){
   const d=addDays(today,o2),h=HOURS[d.getDay()];if(!h)continue;const ds=ymd(d);
@@ -1132,7 +1152,7 @@ function fromState(s){
  PKGS=s.packages.map(x=>({id:x.id,en:x.en,es:x.es,svc:x.serviceId,n:x.sessions,price:x.priceCents/100}));
  CLIENTS=s.clients.map(x=>({id:x.id,name:x.name,phone:x.phone,lang:x.lang,notes:x.notes,pk:s.clientPackages.filter(k=>k.clientId===x.id).map(k=>({id:k.id,p:k.packageId,left:k.sessionsLeft}))}));
  GIFTS=s.giftCards.map(g=>({id:g.id,code:g.code,amt:g.amountCents/100,bal:g.balanceCents/100,to:g.toName,from:g.fromName,status:g.status}));
- PHOTOS=s.photos.map(p=>({...(p.image?{img:p.image}:p.art||{}),id:p.id,staff:p.staffId,cap:{en:p.captionEn,es:p.captionEs}}));
+ PHOTOS=s.photos.filter(p=>p.image).map(p=>({img:p.image,id:p.id,staff:p.staffId,cap:{en:p.captionEn,es:p.captionEs}}));
  WAIT=s.waitlist.map(w=>({id:w.id,name:w.name,phone:w.phone,lang:w.lang,date:w.date,items:[...w.serviceIds],what:w.what,state:w.state}));
  APPTS=s.appointments.map(a=>{
   const o={id:a.id,staff:a.staffId,date:a.date,start:a.start,dur:a.durationMin,items:[...a.serviceIds],price:a.priceCents/100,status:a.status};
@@ -1389,7 +1409,7 @@ function fromPublic(p){
  SVC=p.services.map(x=>({id:x.id,cat:x.categoryId,en:x.en,es:x.es,price:x.priceCents/100,dur:x.durationMin}));
  BUN=p.bundles.map(x=>({id:x.id,en:x.en,es:x.es,items:[...x.serviceIds],off:x.discountPct}));
  PKGS=p.packages.map(x=>({id:x.id,en:x.en,es:x.es,svc:x.serviceId,n:x.sessions,price:x.priceCents/100}));
- PHOTOS=p.photos.map(x=>({...(x.image?{img:x.image}:x.art||{}),id:x.id,staff:x.staffId,cap:x.caption}));
+ PHOTOS=p.photos.filter(x=>x.image).map(x=>({img:x.image,id:x.id,staff:x.staffId,cap:x.caption}));
  CLIENTS=[];APPTS=[];GIFTS=[];WAIT=[];
 }
 async function startPublic(){
@@ -1660,7 +1680,22 @@ function renderSite(){
  renderClientNav();
  if(!on('bundles'))bk.cart=bk.cart.filter(c=>c.k!=='b');
  $('#bunSec').hidden=!on('bundles')||!BUN.length;
- $('#workSec').hidden=!on('gallery')||!PHOTOS.length;
+ const realPhotos=PHOTOS.filter(p=>p.img);
+ $('#workSec').hidden=!on('gallery')||!realPhotos.length;
+ if($('#navWork'))$('#navWork').hidden=$('#workSec').hidden;
+ const trWrap=$('#trRevWrap');
+ if(trWrap){
+  trWrap.hidden=!REVIEWS.length;
+  if(REVIEWS.length){
+   const avg=(REVIEWS.reduce((s,r)=>s+(+r.rating||5),0)/REVIEWS.length).toFixed(1);
+   $('#trStars').textContent='★ '+avg;
+   $('#trRevCnt').textContent=REVIEWS.length===1?t('revCount1'):tf('revCount',{n:REVIEWS.length});
+  }
+ }
+ if($('#revSec')){
+  $('#revSec').hidden=!REVIEWS.length;
+  if(REVIEWS.length)$('#revList').innerHTML=REVIEWS.map(r=>`<div class="revcard"><div class="stars" aria-label="${r.rating}/5">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><p>“${esc(r.text)}”</p><b>— ${esc(r.name)}</b></div>`).join('');
+ }
  $('#loyCol').hidden=!on('loyalty');$('#pkgCol').hidden=!on('packages')||!PKGS.length;$('#giftBox').hidden=!on('gifts');
  $('#rewSec').hidden=$('#loyCol').hidden&&$('#pkgCol').hidden&&$('#giftBox').hidden;
  $('#hName').textContent=BRAND.name;
@@ -1682,7 +1717,7 @@ function renderSite(){
  const popIds=new Set(CATS.map(c=>SVC.find(s=>s.cat===c.id)?.id).filter(Boolean));
  $('#svcList').innerHTML=SVC.filter(s=>cat==='all'||s.cat===cat).map(s=>`<div class="svc"><div><div class="svc-hd"><b>${esc(nm(s))}</b>${popIds.has(s.id)?`<span class="pop">${t('pop')}</span>`:''}</div><div class="mute small">${s.dur} ${t('min')} · ${esc(catName(s.cat))}</div></div><span class="p">${$$(s.price)}</span><button class="add" data-act="toggle" data-k="s" data-v="${s.id}" aria-pressed="${inCart('s',s.id)}">${inCart('s',s.id)?'✓ '+t('added'):'+ '+t('add')}</button></div>`).join('');
  $('#bunList').innerHTML=BUN.map(b=>`<div class="bun"><span class="tag">${t('save')} ${$$(bunBase(b)-bunPrice(b))}</span><h3>${esc(nm(b))}</h3><div class="small" style="opacity:.8">${b.items.map(i=>esc(nm(svc(i)))).join(' + ')} · ${bunDur(b)} ${t('min')}</div><div class="pr">${$$(bunPrice(b))}<s>${$$(bunBase(b))}</s></div><button class="add" data-act="toggle" data-k="b" data-v="${b.id}" aria-pressed="${inCart('b',b.id)}">${inCart('b',b.id)?'✓ '+t('added'):'+ '+t('add')}</button></div>`).join('');
- $('#gal').innerHTML=PHOTOS.map(p=>`<figure>${tile(p)}<figcaption>${esc(nm(p.cap))} <span class="mute">· ${esc(STAFF.find(s=>s.id===p.staff)?.name||'')}</span></figcaption></figure>`).join('');
+ $('#gal').innerHTML=realPhotos.map(p=>`<figure>${tile(p)}<figcaption>${esc(nm(p.cap))} <span class="mute">· ${esc(STAFF.find(s=>s.id===p.staff)?.name||'')}</span></figcaption></figure>`).join('');
  $('#loyBig').textContent=tf('loyT',{n:LOY.n,p:LOY.p});
  $('#pkgList').innerHTML=PKGS.map(k=>{const sv=svc(k.svc);return `<div class="pk"><div><b>${esc(nm(k))}</b> · <span class="numv">${$$(k.price)}</span><br><span class="small mute">${k.n} ${t('sessions')}${sv?' · '+tf('vsSingle',{x:$$(sv.price*k.n-k.price)}):''}</span></div><button class="chip sm" data-act="pickPkgSvc" data-v="${esc(k.svc)}">${t('add')}</button></div>`}).join('');
  renderGift();
@@ -1766,7 +1801,10 @@ function renderBook(){
   h+=`<h3>${t('step3')}</h3><div class="chips scroll dstrip" style="flex-wrap:nowrap;padding-bottom:4px;margin-bottom:8px">${days.map(d=>`<button class="chip sm" style="flex:none" data-act="date" data-v="${d}" aria-pressed="${bk.date===d}">${d===T?t('todayB'):fmtD(d,{weekday:'short',day:'numeric'})}</button>`).join('')}</div>`;
   PS.loading=false;sl=slots(bk.date,pr.dur,ids);
  }
- if(!sl.some(x=>x.m===bk.start))bk.start=null;
+ if(!sl.some(x=>x.m===bk.start)){
+  if(sl.length){bk.start=sl[0].m;bk.period=periodOf(sl[0].m)}
+  else bk.start=null;
+ }
  if(sl.length){
   const grp={morn:sl.filter(x=>periodOf(x.m)==='morn'),aft:sl.filter(x=>periodOf(x.m)==='aft'),eve:sl.filter(x=>periodOf(x.m)==='eve')};
   if(!bk.period||!grp[bk.period]?.length)bk.period=['morn','aft','eve'].find(p=>grp[p].length)||'morn';
@@ -1780,14 +1818,17 @@ function renderBook(){
  }
  if(bk.wl==='done')h+=`<p class="warn" style="margin-top:8px">${tf('wlDone',{d:fmtD(bk.date,{weekday:'long',month:'long',day:'numeric'})})}</p>`;
  else if(bk.wl==='open')h+=`<div class="warn" style="margin-top:8px"><div class="row2"><label class="field">${t('name')}<input id="w-name" autocomplete="name" value="${esc(bk.wn)}"></label><label class="field">${t('phone')}<input id="w-phone" type="tel" autocomplete="tel" value="${esc(bk.wp)}"></label></div><button class="btn" data-act="joinWl">${t('wlBtn')}</button></div>`;
- else if(bk.start==null&&on('waitlist'))h+=`<div><button class="linkb" data-act="wl">${t('wlJoin')}</button></div>`;
+ else if(on('waitlist'))h+=`<div style="margin-top:4px"><button class="linkb" data-act="wl">${t('wlJoin')}</button></div>`;
  if(bk.start!=null){
   const rl=bk.rlang||L;
   const prNow=bkPricing();
   const inf=intakeForm(),tags=inf.tags[L]||inf.tags.en;
   const recIds=!chainGroups?(bk.staff==='any'?el2.map(s=>s.id):[bk.staff]):[];
   const recExtra=!PUB&&!chainGroups&&bk.recur!=='none'?recurPlan(bk.date,bk.start,prNow.dur,recIds,bk.recur):[];
-  h+=`<h3>${t('step4')}</h3>
+  const chosen=sl.find(x=>x.m===bk.start);
+  const selPro=chainGroups?chosen?.legs?.map(lg=>staffOf(lg.staff).name).join(' → ')||t('any'):(bk.staff==='any'?(chosen?.staff?staffOf(chosen.staff).name:t('any')):staffOf(bk.staff).name);
+  h+=`<div class="sel-slot"><span>✓ ${esc(tf('selSlot',{d:bk.date===T?t('todayB'):fmtD(bk.date,{weekday:'short',month:'short',day:'numeric'}),tm:fmtT(bk.start),who:selPro}))}</span></div>
+  <h3>${t('step4')}</h3>
   <label class="field">${t('name')}<input id="f-name" autocomplete="name" value="${esc(bk.name)}"></label>
   <label class="field">${t('phone')}<input id="f-phone" type="tel" autocomplete="tel" placeholder="(813) 555-0100" value="${esc(bk.phone)}"></label>
   ${!PUB&&!chainGroups?`<div class="recur-box"><h4>↻ ${t('recurH')}</h4><div class="ichips" style="margin-bottom:4px">${[['none','recurNone'],['2w','recur2w'],['3w','recur3w'],['4w','recur4w']].map(([k,lb])=>`<button type="button" data-act="recur" data-v="${k}" aria-pressed="${bk.recur===k}">${t(lb)}</button>`).join('')}</div>${recExtra.length?`<div class="small" style="font-weight:600;margin-top:6px">${esc(tf('recurDates',{dates:[bk.date,...recExtra.map(x=>x.date)].map(d=>fmtD(d)).join(' · ')}))}</div><div class="small mute" style="margin-top:2px">${t('recurNote')}</div>`:''}</div>`:''}
@@ -1799,7 +1840,7 @@ function renderBook(){
   <div id="bkTotals">${renderBkTotals(prNow)}</div>
   <div class="trustbar">🔒 ${esc(tf('trustDyn',{pol:polShort()}))}</div>
   ${on('deposit')?`<p class="mute small">${t('depNote')}</p>`:''}
-  <button class="btn" style="width:100%" id="confirmBtn" data-act="confirm" ${bkReady()?'':'disabled'}>${t('confirm')}</button>`;
+  <button class="btn" style="width:100%" id="confirmBtn" data-act="confirm">${t('confirm')}</button>`;
  }
  el.innerHTML=h;
 }
@@ -1828,6 +1869,9 @@ function renderBkTotals(pr){
  return h;
 }
 function confirmBooking(){
+ if(!bk.name.trim()){$('#f-name')?.focus();toast(t('needName'));return}
+ if(bk.phone.replace(/\D/g,'').length<10){$('#f-phone')?.focus();toast(t('needPhone'));return}
+ if(intakeOn&&!bk.waiver){$('#f-waiver')?.focus();toast(t('waiverReq'));return}
  if(PUB){confirmPub();return}
  const pr=bkPricing();
  const c=findClient(bk.name,bk.phone,bk.rlang||L);
@@ -2244,7 +2288,14 @@ function dWeb(){
  ${on('gallery')?`<h2 style="margin-top:32px">${t('portH')}</h2><p class="small mute">${t('portP')}</p>
  <div class="row2" style="max-width:640px;align-items:end"><label class="field">${t('cap')}<input id="pf-cap"></label><label class="field">${t('by')}<select id="pf-staff">${team().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label></div>
  <label class="btn" style="cursor:pointer">${t('upload')}<input type="file" id="upl" accept="image/*" multiple hidden></label>
- <div class="gal">${PHOTOS.map(p=>`<figure>${tile(p)}<figcaption>${esc(nm(p.cap))}</figcaption><button class="del" data-act="delPhoto" data-v="${p.id}" aria-label="${t('remove')}">×</button></figure>`).join('')}</div>`:''}`;
+ ${PHOTOS.filter(p=>p.img).length?`<div class="gal">${PHOTOS.filter(p=>p.img).map(p=>`<figure>${tile(p)}<figcaption>${esc(nm(p.cap))}</figcaption><button class="del" data-act="delPhoto" data-v="${p.id}" aria-label="${t('remove')}">×</button></figure>`).join('')}</div>`:`<p class="small mute" style="margin-top:12px">${t('portEmpty')}</p>`}`:''}
+ <div class="box" style="margin-top:28px;max-width:680px">
+  <h2 style="margin-top:0">${t('revManH')}</h2><p class="small mute">${t('revManP')}</p>
+  <div class="row2"><label class="field">${t('revName')}<input id="rv-name" placeholder="Maria G."></label><label class="field">${t('revRating')}<select id="rv-rate"><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select></label></div>
+  <label class="field">${t('revText')}<textarea id="rv-text" rows="2"></textarea></label>
+  <button class="btn sm" data-act="addRev">+ ${t('revAdd')}</button>
+  ${REVIEWS.length?`<div style="margin-top:14px">${REVIEWS.map(r=>`<div class="line"><span><b>${esc(r.name)}</b> <span style="color:var(--gold)">${'★'.repeat(r.rating)}</span><br><span class="small mute">${esc(r.text)}</span></span><button class="del" data-act="delRev" data-v="${esc(r.id)}" aria-label="${t('remove')}">×</button></div>`).join('')}</div>`:`<p class="small mute" style="margin-top:12px">${t('revEmpty')}</p>`}
+ </div>`;
  if(window.QRCode){try{$('#qr').textContent='';new QRCode($('#qr'),{text:u,width:148,height:148,colorDark:'#2a1714',colorLight:'#ffffff'})}catch(e){}}
 }
 const staffComm=id=>Math.min(100,Math.max(0,commMap[id]??50));
@@ -2499,7 +2550,7 @@ function finishOnb(){
 /* ---------- shared ---------- */
 let undoFn=null,toastT;
 function toast(text,undo){const el=$('#toast');el.innerHTML=`<span>${esc(text)}</span>${undo?`<button data-act="undo">${t('undo')}</button>`:''}`;el.hidden=false;undoFn=undo||null;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;undoFn=null},6000)}
-function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView,themePreset,clientUser,cancelH,intakeOn,commMap}))}catch(e){}}
+function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView,themePreset,clientUser,cancelH,intakeOn,commMap,REVIEWS}))}catch(e){}}
 const isDemo=()=>!CL&&!PUB&&BRAND.sample!==false;
 let localBad=false,cacheBad=false;
 function saveData(){if(PUB)return true;if(CL){globalize();cloudChanged();return true}try{localStorage.setItem('cita-data-v1',JSON.stringify({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}));localBad=false}catch(e){localBad=true}saveWarn();return !localBad}
@@ -2779,6 +2830,8 @@ document.addEventListener('click',e=>{
  else if(act==='issueGift'){const to=$('#gi-to').value.trim(),amt=Math.max(5,+$('#gi-amt').value||0);if(!to){$('#gi-to').focus();return}const own=CLIENTS.find(c=>c.name.toLowerCase()===to.toLowerCase())?.id;GIFTS.push({id:nid('g','gft'),code:newGiftCode(),amt,bal:amt,to,from:BRAND.name,owner:own,status:'active'});saveData();dRew();toast(t('issued'))}
  else if(act==='color'){BRAND.color=v;applyBrand();saveData();dWeb()}
  else if(act==='delPhoto'){const i=PHOTOS.findIndex(p=>p.id===idv(v)),p=PHOTOS[i];PHOTOS.splice(i,1);saveData();dWeb();toast(t('deleted'),()=>{PHOTOS.splice(i,0,p);saveData();dWeb()})}
+ else if(act==='addRev'){const name=($('#rv-name')?.value||'').trim(),text=($('#rv-text')?.value||'').trim(),rating=Math.min(5,Math.max(1,+($('#rv-rate')?.value||5)));if(!name){$('#rv-name')?.focus();return}if(!text){$('#rv-text')?.focus();return}REVIEWS.unshift({id:'rv'+Date.now(),name,rating,text});save();renderSite();dWeb();toast(t('revAdded'))}
+ else if(act==='delRev'){const i=REVIEWS.findIndex(r=>r.id===v),r=REVIEWS[i];if(i<0)return;REVIEWS.splice(i,1);save();renderSite();dWeb();toast(t('deleted'),()=>{REVIEWS.splice(i,0,r);save();renderSite();dWeb()})}
  else if(act==='cli'){openCli=openCli===v?null:v;$('#cliList').innerHTML=cliRows(cliFilter())}
  else if(act==='resetDemo'){if(!isDemo()||!confirm(t('resetAsk')))return;applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,address:BRAND.address,phone:BRAND.phone,color:BRAND.color,feat:curFeat(),team:team().map(s=>s.name),sample:true});clientUser=null;winSent={};save();saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
  else if(act==='onb')openOnb(true);
@@ -2812,7 +2865,6 @@ document.addEventListener('input',e=>{
  const x=e.target;
  if(x.id==='f-name'||x.id==='f-phone'){
   bk[x.id==='f-name'?'name':'phone']=x.value;
-  const cb=$('#confirmBtn');if(cb)cb.disabled=!bkReady();
   if(x.id==='f-phone'){const pr=bkPricing();const bp=$('#bkPerks'),bt=$('#bkTotals');if(bp)bp.innerHTML=renderBkPerks(pr);if(bt)bt.innerHTML=renderBkTotals(pr)}
  }
  else if(x.id==='f-gift'){bk.giftIn=x.value;bk.giftErr=false}
@@ -2848,7 +2900,7 @@ document.addEventListener('change',e=>{
  else if(x.id==='f-rlang')bk.rlang=x.value;
  else if(x.id==='f-usepkg'){bk.usePkg=x.checked;const pr=bkPricing();const bt=$('#bkTotals');if(bt)bt.innerHTML=renderBkTotals(pr)}
  else if(x.id==='f-buypkg'){bk.buyPkg=x.checked;const pr=bkPricing();const bt=$('#bkTotals');if(bt)bt.innerHTML=renderBkTotals(pr)}
- else if(x.id==='f-waiver'){bk.waiver=x.checked;const cb=$('#confirmBtn');if(cb)cb.disabled=!bkReady()}
+ else if(x.id==='f-waiver'){bk.waiver=x.checked}
  else if(x.id==='set-intake'){intakeOn=x.checked;save();renderSite()}
  else if(x.dataset.comm){commMap[x.dataset.comm]=Math.min(100,Math.max(0,+x.value||0));save();dIns()}
  else if(x.dataset.feat){
@@ -2917,7 +2969,7 @@ matchMedia('(max-width:860px)').addEventListener?.('change',()=>renderCartBar())
 const start=d=>{
  if(PUB){try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L}catch(e){}if(QS.get('lang')==='es')L='es';startPublic();return}
  let firstRun=false;
- try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView;if(u.themePreset&&THEMES[u.themePreset])themePreset=u.themePreset;if(u.clientUser)clientUser=u.clientUser;if(typeof u.cancelH==='number')cancelH=u.cancelH;if(typeof u.intakeOn==='boolean')intakeOn=u.intakeOn;if(u.commMap&&typeof u.commMap==='object')commMap=u.commMap}catch(e){}
+ try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView;if(u.themePreset&&THEMES[u.themePreset])themePreset=u.themePreset;if(u.clientUser)clientUser=u.clientUser;if(typeof u.cancelH==='number')cancelH=u.cancelH;if(typeof u.intakeOn==='boolean')intakeOn=u.intakeOn;if(u.commMap&&typeof u.commMap==='object')commMap=u.commMap;if(Array.isArray(u.REVIEWS))REVIEWS=u.REVIEWS}catch(e){}
  if(d&&d.APPTS&&d.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}=d);if(d.CATS)CATS=d.CATS;if(d.HOURS)HOURS=copyHours(d.HOURS);STAFF=d.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
  else{
   try{
@@ -2926,7 +2978,7 @@ const start=d=>{
    if(sv&&sv.APPTS&&sv.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}=sv);if(sv.CATS)CATS=sv.CATS;if(sv.HOURS)HOURS=copyHours(sv.HOURS);STAFF=sv.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
   }catch(e){}
  }
- ensureCats();if(BRAND.sample===false)dropSampleContact();
+ ensureCats();PHOTOS=PHOTOS.filter(p=>p.img);if(BRAND.sample===false)dropSampleContact();
  if(clientUser&&!CLIENTS.some(c=>c.id===clientUser))clientUser=null;
  if(clientUser&&!bk.name&&!bk.phone)bk=freshBk();
  const auth=readJ('cita-cloud-auth');
