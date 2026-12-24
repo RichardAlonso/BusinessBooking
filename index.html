@@ -79,6 +79,9 @@ button{cursor:pointer;border:0;background:none}
 .line{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0}
 .line button{color:var(--mute);font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline}
 .tot{border-top:1.5px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700;font-size:18px}
+.swarn{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;padding:10px max(2vw,16px);background:#b42318;color:#fff;font-weight:600;font-size:15px}
+.swarn[hidden]{display:none}
+.swarn button{color:#fff;text-decoration:underline;font-weight:700;min-height:44px}
 .warn{background:color-mix(in srgb,var(--gold) 22%,var(--card));padding:10px 12px;border-radius:12px;font-size:15px}
 .field{display:grid;gap:4px;margin-bottom:10px;font-size:14px;font-weight:600}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -349,6 +352,7 @@ body.hasbar #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   </div>
   <button id="acctBtn" class="acctb" data-act="acct" data-st="off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.2-9.86A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8z"/></svg><span id="acctL">Sign in</span></button>
 </header>
+<div id="saveWarn" class="swarn" role="alert" hidden></div>
 
 <main id="site">
   <section class="hero band">
@@ -520,6 +524,7 @@ viewLbl:'Vista',langLbl:'Idioma',prevDay:'Día anterior',nextDay:'Día siguiente
 };
 Object.assign(I.en,{"acct": "Account", "signIn": "Sign in", "signUp": "Create account", "acctH": "Save your business online", "acctP": "Sign in to keep your business safe on a server, use it from any phone or computer, and give clients a real booking link.", "acctOnH": "Saved online", "acctOn": "Signed in as {email}. Every change is saved to the server.", "acctOff": "Only saved on this device.", "acctManage": "Account & booking link", "email": "Email", "password": "Password", "passHint": "At least 8 characters.", "server": "Server address", "serverP": "The address of your Cita API server.", "needServer": "Enter the server address (it starts with https://).", "needLogin": "Enter your email and password.", "wait": "One moment…", "upNote": "The business on this device is uploaded to your new account.", "signOut": "Sign out", "saved": "Saved", "saving": "Saving…", "offlineS": "Offline", "offline": "Offline. Changes are kept on this device and saved when you're back online.", "syncFail": "Couldn't save that change.", "netErr": "Couldn't reach the server. Check the connection and try again.", "uploaded": "Your business is now saved online", "loggedIn": "Signed in", "expired": "Please sign in again to keep saving changes.", "bizGone": "This business no longer exists online.", "openLink": "Open", "yourBiz": "Your businesses", "loading": "Loading…", "loadingT": "Finding open times…", "pubErr": "This booking page doesn't exist. Check the link.", "gPending": "Pay at {name} to activate this card."});Object.assign(I.es,{"acct": "Cuenta", "signIn": "Iniciar sesión", "signUp": "Crear cuenta", "acctH": "Guarda tu negocio en línea", "acctP": "Inicia sesión para guardar tu negocio en un servidor, usarlo desde cualquier teléfono o computadora y dar a tus clientes un enlace real para reservar.", "acctOnH": "Guardado en línea", "acctOn": "Sesión iniciada como {email}. Cada cambio se guarda en el servidor.", "acctOff": "Solo guardado en este dispositivo.", "acctManage": "Cuenta y enlace de reservas", "email": "Correo", "password": "Contraseña", "passHint": "Al menos 8 caracteres.", "server": "Dirección del servidor", "serverP": "La dirección de tu servidor de la API de Cita.", "needServer": "Escribe la dirección del servidor (empieza con https://).", "needLogin": "Escribe tu correo y contraseña.", "wait": "Un momento…", "upNote": "El negocio de este dispositivo se sube a tu cuenta nueva.", "signOut": "Cerrar sesión", "saved": "Guardado", "saving": "Guardando…", "offlineS": "Sin conexión", "offline": "Sin conexión. Los cambios se quedan en este dispositivo y se guardan al volver la conexión.", "syncFail": "No se pudo guardar ese cambio.", "netErr": "No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.", "uploaded": "Tu negocio ya está guardado en línea", "loggedIn": "Sesión iniciada", "expired": "Vuelve a iniciar sesión para seguir guardando cambios.", "bizGone": "Este negocio ya no existe en línea.", "openLink": "Abrir", "yourBiz": "Tus negocios", "loading": "Cargando…", "loadingT": "Buscando horarios…", "pubErr": "Esta página de reservas no existe. Revisa el enlace.", "gPending": "Paga en {name} para activar esta tarjeta."});
 Object.assign(I.en,{"offH": "Not taking bookings", "offP": "Their past appointments and revenue are kept.", "bringBack": "Bring back", "staffOff": "{name} no longer takes bookings. Past appointments are kept.", "svcOwed": "{n} client(s) still have prepaid sessions for this service. Use them up first.", "closedAppts": "You're closed this day, but these appointments are still booked. Cancel them or rebook them on an open day.", "notSaved": "Not saved", "rejP": "The server didn't accept your latest changes. They are still on this device.", "retry": "Try again", "dropEdits": "Discard my changes", "leaveUnsaved": "Some changes aren't saved online yet. Sign out and lose them?", "saveFirst": "Your latest changes aren't saved yet. Save or discard them before switching."});Object.assign(I.es,{"offH": "Sin recibir reservas", "offP": "Se conservan sus citas pasadas y sus ingresos.", "bringBack": "Reincorporar", "staffOff": "{name} ya no recibe reservas. Se conservan sus citas pasadas.", "svcOwed": "{n} cliente(s) aún tienen sesiones prepagadas de este servicio. Úsalas primero.", "closedAppts": "Este día está cerrado, pero estas citas siguen reservadas. Cancélalas o prográmalas en un día abierto.", "notSaved": "Sin guardar", "rejP": "El servidor no aceptó tus últimos cambios. Siguen en este dispositivo.", "retry": "Intentar de nuevo", "dropEdits": "Descartar mis cambios", "leaveUnsaved": "Hay cambios que aún no se guardan en línea. ¿Cerrar sesión y perderlos?", "saveFirst": "Tus últimos cambios aún no se guardan. Guárdalos o descártalos antes de cambiar."});
+Object.assign(I.en,{"resetAsk": "Replace everything on this device, including clients and bookings you added, with new sample data? This can't be undone.", "fullLocal": "Changes aren't being saved: this device's storage is full or blocked. Remove some photos, or sign in to save online.", "fullCloud": "Your latest changes aren't saved yet and this device has no room to keep them. Don't close this page until it says Saved.", "photoFull": "{n} photo(s) not added: this device is out of space. Sign in to save photos online."});Object.assign(I.es,{"resetAsk": "¿Reemplazar todo lo que hay en este dispositivo, incluidos los clientes y citas que agregaste, con datos de ejemplo nuevos? No se puede deshacer.", "fullLocal": "Los cambios no se están guardando: el almacenamiento de este dispositivo está lleno o bloqueado. Quita algunas fotos o inicia sesión para guardar en línea.", "fullCloud": "Tus últimos cambios aún no se guardan y este dispositivo no tiene espacio para conservarlos. No cierres esta página hasta que diga Guardado.", "photoFull": "{n} foto(s) sin agregar: este dispositivo no tiene espacio. Inicia sesión para guardar fotos en línea."});
 let L='en',mode='site',dtab='cal',calDate=T,selAppt=null,cat='all',cliQ='',openCli=null,calView=innerWidth<640?'list':'grid',calStaff='all',sideForm=null,gAmt=50,lastGift=null,lastFocus=null;
 const t=k=>{const v=I[L][k]??I.en[k]??k;return typeof v==='string'&&v.includes('{')?v.replace(/\{(pro|Pro|pros|Pros)\}/g,(_,x)=>word(x)):v};
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
@@ -867,8 +872,8 @@ function saveAuth(){try{localStorage.setItem('cita-cloud-auth',JSON.stringify({t
 function cacheCloud(){
  if(!CL)return;saveAuth();
  // data and what the server has, so changes made offline survive a reload
- try{localStorage.setItem('cita-cloud-v1',JSON.stringify({bid:CL.bid,last:packRows(CL.last),data:{HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND}}))}
- catch(e){try{localStorage.removeItem('cita-cloud-v1')}catch(e2){}}
+ try{localStorage.setItem('cita-cloud-v1',JSON.stringify({bid:CL.bid,last:packRows(CL.last),data:{HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND}}));cacheBad=false}
+ catch(e){cacheBad=true;try{localStorage.removeItem('cita-cloud-v1')}catch(e2){}}
 }
 function cloudChanged(){if(!CL)return;CL.dirty=true;cacheCloud();syncBadge();clearTimeout(CL.timer);CL.timer=setTimeout(push,500)}
 async function push(){
@@ -946,6 +951,7 @@ async function connect(token,user){
  await pull(true);toast(t('uploaded'));
 }
 function syncBadge(){
+ saveWarn();
  const b=$('#acctBtn');if(!b)return;
  const st=!CL?'off':!CL.token?'exp':CL.offline?'offline':CL.rej?'rej':(CL.busy||CL.dirty)?'saving':'saved';
  b.dataset.st=st;$('#acctL').textContent=t({off:'signIn',exp:'signIn',offline:'offlineS',rej:'notSaved',saving:'saving',saved:'saved'}[st]);
@@ -1651,7 +1657,26 @@ function finishOnb(){
 let undoFn=null,toastT;
 function toast(text,undo){const el=$('#toast');el.innerHTML=`<span>${esc(text)}</span>${undo?`<button data-act="undo">${t('undo')}</button>`:''}`;el.hidden=false;undoFn=undo||null;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;undoFn=null},6000)}
 function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView}))}catch(e){}}
-function saveData(){if(PUB)return;if(CL){globalize();cloudChanged();return}try{localStorage.setItem('cita-data-v1',JSON.stringify({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}))}catch(e){}}
+// sample data that lives only on this device; a signed-in business is never a demo
+const isDemo=()=>!CL&&!PUB&&BRAND.sample!==false;
+let localBad=false,cacheBad=false;
+function saveData(){if(PUB)return true;if(CL){globalize();cloudChanged();return true}try{localStorage.setItem('cita-data-v1',JSON.stringify({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}));localBad=false}catch(e){localBad=true}saveWarn();return !localBad}
+// tell the owner when what they do now would be gone after closing the page
+function saveWarn(){
+ const el=$('#saveWarn'),bad=!PUB&&(CL?cacheBad&&(CL.offline||CL.rej||!CL.token):localBad),h=bad?`<span>${t(CL?'fullCloud':'fullLocal')}</span>${CL?'':`<button data-act="acct">${t('signIn')}</button>`}`:'';
+ if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}el.hidden=!bad;
+}
+// photos are the only big thing: keep some room free so bookings can always be saved after them
+const ROOM=300000;
+function addPhotos(list){
+ let left=0;
+ for(const p of list){
+  PHOTOS.unshift(p);let ok=saveData();
+  if(ok&&!CL){try{localStorage.setItem('cita-room','x'.repeat(ROOM))}catch(e){ok=false}try{localStorage.removeItem('cita-room')}catch(e){}}
+  if(!ok){PHOTOS.splice(PHOTOS.indexOf(p),1);saveData();left++}
+ }
+ if(left)toast(tf('photoFull',{n:left}));
+}
 function onCoral(hex){
  const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex||'');
  if(!m)return'#fff';
@@ -1676,6 +1701,7 @@ function renderAll(){
  $('#site').hidden=mode!=='site';$('#dash').hidden=mode!=='dash';$('#bnav').hidden=mode!=='dash';$('#moreSheet').hidden=true;
  $('#moreClose')?.setAttribute('aria-label',t('close'));
  document.querySelectorAll('[data-i=sample]').forEach(e=>e.hidden=BRAND.sample===false);
+ $('[data-act=resetDemo]').hidden=!isDemo();
  renderSite();if(mode==='dash')renderDash();
  renderOnb();
  renderCartBar();
@@ -1775,7 +1801,7 @@ document.addEventListener('click',e=>{
  else if(act==='color'){BRAND.color=v;applyBrand();saveData();dWeb()}
  else if(act==='delPhoto'){const i=PHOTOS.findIndex(p=>p.id===idv(v)),p=PHOTOS[i];PHOTOS.splice(i,1);saveData();dWeb();toast(t('deleted'),()=>{PHOTOS.splice(i,0,p);saveData();dWeb()})}
  else if(act==='cli'){openCli=openCli===v?null:v;$('#cliList').innerHTML=cliRows(cliFilter())}
- else if(act==='resetDemo'){applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,color:BRAND.color,feat:curFeat(),team:team().map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
+ else if(act==='resetDemo'){if(!isDemo()||!confirm(t('resetAsk')))return;applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,color:BRAND.color,feat:curFeat(),team:team().map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
  else if(act==='onb')openOnb(true);
  else if(act==='otype'){pickType(v);renderOnb();$(`[data-act=otype][data-v=${v}]`)?.focus()}
  else if(act==='onext'){if(!onb.type)return;onb.step=Math.min(3,onb.step+1);renderOnb();$('#onbT')?.focus()}
@@ -1861,7 +1887,7 @@ document.addEventListener('change',e=>{
  else if(x.id==='af-staff'){const sel=$('#af-svc');if(sel)sel.innerHTML=apptFormSvcOpts(x.value);const er=$('#af-err');if(er)er.hidden=true}
  else if(x.id==='af-start'||x.id==='af-svc'){const er=$('#af-err');if(er)er.hidden=true}
  else if(x.id==='br-name'||x.id==='br-area'||x.id==='br-addr'||x.id==='br-phone'||x.id==='br-color')dWeb();
- else if(x.id==='upl'){const files=[...x.files].slice(0,8),cap=$('#pf-cap').value.trim(),st=$('#pf-staff').value;Promise.all(files.map(resizeImg)).then(srcs=>{srcs.filter(Boolean).forEach(src=>PHOTOS.unshift({id:nid('','pho'),img:src,staff:st,cap:{en:cap||I.en.newPhoto,es:cap||I.es.newPhoto}}));saveData();dWeb()})}
+ else if(x.id==='upl'){const files=[...x.files].slice(0,8),cap=$('#pf-cap').value.trim(),st=$('#pf-staff').value;Promise.all(files.map(resizeImg)).then(srcs=>{addPhotos(srcs.filter(Boolean).map(src=>({id:nid('','pho'),img:src,staff:st,cap:{en:cap||I.en.newPhoto,es:cap||I.es.newPhoto}})));dWeb()})}
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#acct').hidden){closeAcct();return}if(onb){if(!onb.first){closeOnb();applyBrand()}return}if(!$('#moreSheet').hidden){$('#moreSheet').hidden=true;$('[data-bn=more]').focus();return}if(mode==='dash'&&(selAppt||sideForm)&&isPhone()){selAppt=null;sideForm=null;dCal();return}closeModal()});
 
