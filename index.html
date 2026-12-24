@@ -193,6 +193,20 @@ button{cursor:pointer;border:0;background:none}
 .wa-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:600;text-decoration:none;background:light-dark(#e9f7ef,#173324);color:light-dark(#156d3b,#8ee6b1);border:1px solid light-dark(#bce3cc,#27563b);transition:transform .15s,background .15s}
 .wa-btn:hover{transform:translateY(-1px);background:light-dark(#d8f1e2,#1d422e)}
 .intake-box{background:color-mix(in srgb,var(--coral) 8%,var(--card));border-left:3px solid var(--coral);padding:9px 12px;border-radius:10px;font-size:13px;margin:8px 0}
+.intake-card,.recur-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin:10px 0}
+.intake-card h4,.recur-box h4{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ichips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.ichips button{min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:600;color:var(--ink)}
+.ichips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.waiver{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;cursor:pointer;margin-top:6px;color:var(--ink);font-weight:500}
+.waiver input{width:17px;height:17px;min-height:17px;flex:none;margin-top:2px;accent-color:var(--coral)}
+.repeat-banner{background:color-mix(in srgb,var(--coral) 9%,var(--card));border:1px solid color-mix(in srgb,var(--coral) 32%,transparent);border-radius:16px;padding:13px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pay-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0 18px}
+.pay-pill{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pay-pill span{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
+.pay-pill b{font-family:var(--serif);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.flash-slots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.flash-slots span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--blush);border:1px solid var(--line);font-variant-numeric:tabular-nums}
 
 .warn{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);padding:11px 13px;border-radius:12px;font-size:13.5px}
 .field{display:grid;gap:4px;margin-bottom:10px;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.03em}
@@ -749,7 +763,12 @@ Object.assign(I.en,{
  presetH:'Curated theme preset',winH:'Overdue regulars · Win-back',winP:'Clients with past visits and no upcoming appointment. Re-engage with 1 tap.',winBtn:'Send $15 win-back',winReady:'Win-back ready',winNone:'All regulars have an upcoming visit!',
  sendWa:'Open in WhatsApp',sendSms:'Send text',waMsgBiz:'Message via WhatsApp',bestTag:'★ Ideal',bestNote:'★ Ideal times keep your {pro}’s schedule gap-free',
  polSetH:'Cancellation & reschedule window',polSetP:'Clients can reschedule or cancel free in My Wallet before this cutoff. Inside the window, they message you directly.',polAny:'Anytime',polHrs:'{h}h notice',polFree:'Free {h}h changes',polFreeAny:'Free anytime changes',polDesc:'Complimentary rescheduling or cancellation up to {h} hours prior to your appointment.',polDescAny:'Complimentary rescheduling or cancellation anytime before your appointment.',trustDyn:'Encrypted deposit · Apple Pay & Cards · {pol}',wLocked:'Within {h}h window — message {name} to change',
- intakeLbl:'Pre-visit notes (optional)',intakeNote:'Pre-visit note'
+ intakeLbl:'Pre-visit notes (optional)',intakeNote:'Pre-visit note',
+ recurH:'Repeat this visit?',recurNone:'One-time',recur2w:'Every 2 wks (×3)',recur3w:'Every 3 wks (×3)',recur4w:'Monthly (×3)',recurDates:'Scheduled dates: {dates}',recurNote:'Today’s deposit applies to visit #1; future visits pay at each appointment.',recurDone:'Recurring series · {n} visits booked',
+ wRepeatH:'Repeat your last visit',wRepeatBtn:'1-tap rebook',
+ intakeCardH:'Pre-visit intake',intakeSetH:'Pre-visit intake & waiver form',intakeSetP:'Ask vertical-specific intake questions and collect a policy consent checkbox during checkout.',waiverSigned:'Waiver signed',waiverReq:'Please check the consent box to confirm.',
+ closeH:'Daily closeout & staff payouts',closeToday:'Today',close7d:'Last 7 days',closeCsv:'Export CSV',closeCsvOk:'Closeout CSV downloaded',payCard:'Card',payTap:'Tap to Pay',payCash:'Cash',payDep:'Deposits',payGift:'Gift cards',colAppts:'Visits',colRev:'Services',colComm:'Comm %',colCommAmt:'Commission',colTips:'Tips (100%)',colPayout:'Total payout',
+ flashH:'Flash-fill open slots (next 48h)',flashP:'Fill empty chairs using your own audience — $0 marketplace commission.',flashNone:'No open slots found in the next 48 hours.',flashNoDisc:'Standard price',flashCopy:'Copy post',flashCopied:'Promo post copied!'
 });
 Object.assign(I.es,{
  navSvc:'Servicios',navBun:'Paquetes',navPort:'Nuestro trabajo',navRew:'Premios y Regalos',navVisit:'Visítanos',openWalBtn:'Mi cuenta y billetera',walTitle:'Mi cuenta y billetera',navReserve:'Reservar ({n}) · {p}',
@@ -766,8 +785,24 @@ Object.assign(I.es,{
  presetH:'Tema curado',winH:'Clientes sin próxima cita · Recuperación',winP:'Clientes con visitas pasadas y sin cita futura. Reactívalos en 1 toque.',winBtn:'Enviar oferta de $15',winReady:'Mensaje listo',winNone:'¡Todos tus clientes frecuentes ya tienen cita!',
  sendWa:'Abrir en WhatsApp',sendSms:'Enviar SMS',waMsgBiz:'Escribir por WhatsApp',bestTag:'★ Ideal',bestNote:'★ Horarios ideales evitan huecos en la agenda de tu {pro}',
  polSetH:'Ventana de cambios y cancelación',polSetP:'Los clientes pueden cambiar o cancelar gratis en Mi Billetera antes de este límite. Dentro del plazo, te escriben directo.',polAny:'Siempre',polHrs:'{h}h antes',polFree:'Cambios gratis {h}h',polFreeAny:'Cambios gratis siempre',polDesc:'Reprogramación o cancelación sin costo hasta {h} horas antes de tu cita.',polDescAny:'Reprogramación o cancelación sin costo en cualquier momento antes de tu cita.',trustDyn:'Depósito cifrado · Apple Pay y tarjetas · {pol}',wLocked:'Dentro de {h}h — escribe a {name} para cambiar',
- intakeLbl:'Notas previas a la cita (opcional)',intakeNote:'Nota previa'
+ intakeLbl:'Notas previas a la cita (opcional)',intakeNote:'Nota previa',
+ recurH:'¿Repetir esta cita?',recurNone:'Una vez',recur2w:'Cada 2 sem. (×3)',recur3w:'Cada 3 sem. (×3)',recur4w:'Mensual (×3)',recurDates:'Fechas programadas: {dates}',recurNote:'El depósito de hoy aplica solo a la cita #1; las futuras se pagan en cada visita.',recurDone:'Serie recurrente · {n} citas agendadas',
+ wRepeatH:'Repite tu última visita',wRepeatBtn:'Repetir en 1 toque',
+ intakeCardH:'Formulario previo',intakeSetH:'Formulario previo y consentimiento',intakeSetP:'Haz preguntas según tu tipo de negocio y solicita confirmación de política al reservar.',waiverSigned:'Consentimiento firmado',waiverReq:'Marca la casilla de consentimiento para confirmar.',
+ closeH:'Cierre diario y pagos al equipo',closeToday:'Hoy',close7d:'Últimos 7 días',closeCsv:'Exportar CSV',closeCsvOk:'CSV de cierre descargado',payCard:'Tarjeta',payTap:'Tap to Pay',payCash:'Efectivo',payDep:'Depósitos',payGift:'Tarjetas regalo',colAppts:'Citas',colRev:'Servicios',colComm:'Com. %',colCommAmt:'Comisión',colTips:'Propinas (100%)',colPayout:'Pago total',
+ flashH:'Llenado rápido · Espacios libres (48h)',flashP:'Llena espacios vacíos con tu propia audiencia — $0 comisión de marketplace.',flashNone:'No hay espacios libres en las próximas 48 horas.',flashNoDisc:'Precio regular',flashCopy:'Copiar anuncio',flashCopied:'¡Anuncio copiado!'
 });
+const INTAKE_FORMS={
+ salon:{q:{en:'Any allergies, sensitivities, or recent treatments?',es:'¿Alergias, sensibilidad o tratamientos recientes?'},tags:{en:['None','Sensitive skin','Latex allergy','Color-treated'],es:['Ninguna','Piel sensible','Alergia al látex','Cabello teñido']},waiver:{en:'I confirm the info above is accurate and agree to the booking policy.',es:'Confirmo que esta información es correcta y acepto la política de reservas.'}},
+ barber:{q:{en:'Preferred style or guard #?',es:'¿Estilo o # de máquina preferido?'},tags:{en:['#0 Skin fade','#1 Taper','Scissor trim','Beard + lineup'],es:['Fade #0','Taper #1','Tijera','Barba y perfilado']},waiver:{en:'I confirm my service details and agree to the booking policy.',es:'Confirmo los detalles de mi servicio y acepto la política de reservas.'}},
+ spa:{q:{en:'Preferred pressure & sensitivities?',es:'¿Presión preferida y sensibilidades?'},tags:{en:['Light','Medium','Deep','Pregnancy / Sensitive'],es:['Suave','Media','Profunda','Embarazo / Sensible']},waiver:{en:'I confirm I have no contraindications and agree to the booking policy.',es:'Confirmo que no tengo contraindicaciones y acepto la política de reservas.'}},
+ fitness:{q:{en:'Primary goal & injury check?',es:'¿Objetivo principal y revisión de lesiones?'},tags:{en:['Strength','Fat loss','Mobility','Past injury'],es:['Fuerza','Pérdida de peso','Movilidad','Lesión previa']},waiver:{en:'I confirm I am medically cleared to train and agree to the booking policy.',es:'Confirmo que estoy apto/a para entrenar y acepto la política de reservas.'}},
+ immigration:{q:{en:'Case type & readiness?',es:'¿Tipo de caso y documentos?'},tags:{en:['Family petition','Citizenship N-400','Work permit','Consultation only'],es:['Petición familiar','Ciudadanía N-400','Permiso de trabajo','Solo consulta']},waiver:{en:'I understand this consultation is confidential and agree to the booking policy.',es:'Entiendo que esta consulta es confidencial y acepto la política de reservas.'}},
+ clinic:{q:{en:'Visit type & health flags?',es:'¿Tipo de visita y notas médicas?'},tags:{en:['New patient','Follow-up','Allergies / meds','No changes'],es:['Paciente nuevo','Seguimiento','Alergias / medicinas','Sin cambios']},waiver:{en:'I consent to treatment intake and agree to the booking policy.',es:'Autorizo la evaluación clínica y acepto la política de reservas.'}},
+ pet:{q:{en:'Coat condition & vaccinations?',es:'¿Estado del pelaje y vacunas?'},tags:{en:['Vaccines current','Matted coat','Anxious pet','Senior pet'],es:['Vacunas al día','Pelaje enredado','Mascota nerviosa','Mascota mayor']},waiver:{en:'I confirm vaccinations are current and authorize grooming care.',es:'Confirmo que las vacunas están al día y autorizo el cuidado.'}},
+ other:{q:{en:'Visit preferences?',es:'¿Preferencias para tu visita?'},tags:{en:['First-time client','Returning','Bringing documents','Quick check-in'],es:['Primera vez','Cliente frecuente','Traigo documentos','Entrada rápida']},waiver:{en:'I confirm my details are accurate and agree to the booking policy.',es:'Confirmo que mis datos son correctos y acepto la política de reservas.'}}
+};
+const intakeForm=()=>INTAKE_FORMS[curType()]||INTAKE_FORMS.other;
 const INTAKE_PH={
  salon:{en:'Hair/nail goals, allergies, or inspo notes…',es:'Estilo deseado, alergias o notas de referencia…'},
  barber:{en:'Fade height, guard #, beard or lineup notes…',es:'Tipo de fade, # de máquina o detalles de barba…'},
@@ -791,7 +826,7 @@ const THEMES={
  midnight:{en:'Midnight Spa',es:'Spa Nocturno',color:'#c9a875',sw:['#12100f','#211d1a','#c9a875','#f4eee6']}
 };
 let L='en',mode='site',dtab='cal',calDate=T,selAppt=null,cat='all',cliQ='',openCli=null,calView=innerWidth<640?'list':'grid',calStaff='all',sideForm=null,gAmt=50,lastGift=null,lastFocus=null;
-let themePreset='editorial',clientUser=null,walletTab='appts',sendGiftCode=null,lastTransfer=null,refShared=false,posTipPct=20,posMethod='card',winSent={},cancelH=24;
+let themePreset='editorial',clientUser=null,walletTab='appts',sendGiftCode=null,lastTransfer=null,refShared=false,posTipPct=20,posMethod='card',winSent={},cancelH=24,intakeOn=true,commMap={},closeRange='7d',flashOff=15;
 const t=k=>{const v=I[L][k]??I.en[k]??k;return typeof v==='string'&&v.includes('{')?v.replace(/\{(pro|Pro|pros|Pros)\}/g,(_,x)=>word(x)):v};
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
 const loc=()=>L==='es'?'es-US':'en-US';
@@ -1020,7 +1055,7 @@ initData();
 /* booking state */
 const curClient=()=>clientUser?CLIENTS.find(c=>c.id===clientUser):null;
 const newGiftCode=()=>slug().slice(0,5).toUpperCase()+'-'+(1000+Math.floor(Math.random()*9000));
-const freshBk=()=>{const c=curClient();return {cart:[],staff:'any',date:null,period:null,start:null,name:c?.name||'',phone:c?.phone||'',intake:'',remind:'whatsapp',rlang:c?.lang||null,done:null,wl:null,wn:'',wp:'',usePkg:false,buyPkg:false,giftIn:'',giftCode:null,giftErr:false}};
+const freshBk=()=>{const c=curClient();return {cart:[],staff:'any',date:null,period:null,start:null,name:c?.name||'',phone:c?.phone||'',intake:'',intakeTags:[],waiver:false,recur:'none',remind:'whatsapp',rlang:c?.lang||null,done:null,wl:null,wn:'',wp:'',usePkg:false,buyPkg:false,giftIn:'',giftCode:null,giftErr:false}};
 let bk=freshBk();
 /* ---------- online: account, sync with the server, public booking page ---------- */
 // Once the API is online, put its address here so nobody has to type it.
@@ -1539,6 +1574,24 @@ function slots(date,dur,ids){
  }
  return out;
 }
+function recurPlan(baseDate,startM,dur,ids,cadence){
+ const step={ '2w':14, '3w':21, '4w':28 }[cadence];if(!step)return[];
+ const out=[];
+ for(let n=1;n<=2;n++){
+  let picked=null;
+  for(let shift=0;shift<=5&&!picked;shift++){
+   const d=ymd(addDays(parse(baseDate),step*n+shift));
+   const h=HOURS[parse(d).getDay()];if(!h)continue;
+   const pref=ids.find(id=>freeAt(id,d,startM,dur));
+   if(pref){picked={date:d,start:startM,staff:pref};break}
+   const sl=slots(d,dur,ids);
+   if(sl.length){sl.sort((a,b)=>Math.abs(a.m-startM)-Math.abs(b.m-startM));picked={date:d,start:sl[0].m,staff:sl[0].staff}}
+  }
+  if(picked)out.push(picked);
+ }
+ return out;
+}
+function bkReady(){return !!(bk.name.trim()&&bk.phone.replace(/\D/g,'').length>=10&&(!intakeOn||bk.waiver))}
 const lgLoc=lg=>lg==='es'?'es-US':'en-US';
 function msg(a){
  if(a.msgText)return a.msgText;
@@ -1664,7 +1717,8 @@ function renderBook(){
   if(a.loyAmt)perks.push(`${tf('loyDisc',{p:LOY.p})} (-${$$(a.loyAmt)})`);
   if(a.giftUsed)perks.push(`${tf('giftApplied',{code:a.giftUsed.code})} (-${$$(a.giftUsed.amt)})`);
   const chainNote=a.chainSummary?`<br><span class="small mute">✦ ${esc(a.chainSummary)}</span>`:'';
-  el.innerHTML=`<div class="ok-badge" aria-hidden="true">✓</div><p class="ok">${t('booked')}</p><p><b>${fmtD(a.date,{weekday:'long',month:'long',day:'numeric'})}, ${fmtT(a.start)}</b><br>${esc(apptName(a))}<br>${t('with')} ${esc(a.chainStaff||s?.name||'')} · <span class="numv">${$$(a.price)}</span>${a.deposit?` · ${t('paidDep')} ${$$(a.deposit)}`:''}${chainNote}${perks.length?`<br><span class="small mute">${esc(perks.join(' · '))}</span>`:''}</p>
+  const recurNote=a.recurDates?.length?`<br><span class="badge" style="margin-top:6px">↻ ${esc(tf('recurDone',{n:a.recurDates.length}))}</span><br><span class="small mute">${esc(a.recurDates.map(d=>fmtD(d)).join(' · '))}</span>`:'';
+  el.innerHTML=`<div class="ok-badge" aria-hidden="true">✓</div><p class="ok">${t('booked')}</p><p><b>${fmtD(a.date,{weekday:'long',month:'long',day:'numeric'})}, ${fmtT(a.start)}</b><br>${esc(apptName(a))}<br>${t('with')} ${esc(a.chainStaff||s?.name||'')} · <span class="numv">${$$(a.price)}</span>${a.deposit?` · ${t('paidDep')} ${$$(a.deposit)}`:''}${chainNote}${recurNote}${perks.length?`<br><span class="small mute">${esc(perks.join(' · '))}</span>`:''}</p>
   <h3>${t('preview')} · ${a.remind==='whatsapp'?t('wa'):t('sms')}</h3><div class="bubble">${esc(msg(a))}</div>
   <div class="acts"><button class="btn" data-act="addCal">${t('addCal')}</button><button class="btn ghost" data-act="prebook">${t('prebookBtn')}</button><button class="btn ghost" data-act="again">${t('another')}</button></div>
   ${!PUB?`<div class="ret-card"><div><b>${t('retSaveH')}</b><span>${t('retSaveP')}</span></div><button class="btn sm ghost" data-act="claimWallet">${t('retSaveBtn')}</button></div>`:''}`;
@@ -1730,10 +1784,14 @@ function renderBook(){
  if(bk.start!=null){
   const rl=bk.rlang||L;
   const prNow=bkPricing();
+  const inf=intakeForm(),tags=inf.tags[L]||inf.tags.en;
+  const recIds=!chainGroups?(bk.staff==='any'?el2.map(s=>s.id):[bk.staff]):[];
+  const recExtra=!PUB&&!chainGroups&&bk.recur!=='none'?recurPlan(bk.date,bk.start,prNow.dur,recIds,bk.recur):[];
   h+=`<h3>${t('step4')}</h3>
   <label class="field">${t('name')}<input id="f-name" autocomplete="name" value="${esc(bk.name)}"></label>
   <label class="field">${t('phone')}<input id="f-phone" type="tel" autocomplete="tel" placeholder="(813) 555-0100" value="${esc(bk.phone)}"></label>
-  <label class="field">${t('intakeLbl')}<textarea id="f-intake" rows="2" placeholder="${esc(intakePh())}">${esc(bk.intake)}</textarea></label>
+  ${!PUB&&!chainGroups?`<div class="recur-box"><h4>↻ ${t('recurH')}</h4><div class="ichips" style="margin-bottom:4px">${[['none','recurNone'],['2w','recur2w'],['3w','recur3w'],['4w','recur4w']].map(([k,lb])=>`<button type="button" data-act="recur" data-v="${k}" aria-pressed="${bk.recur===k}">${t(lb)}</button>`).join('')}</div>${recExtra.length?`<div class="small" style="font-weight:600;margin-top:6px">${esc(tf('recurDates',{dates:[bk.date,...recExtra.map(x=>x.date)].map(d=>fmtD(d)).join(' · ')}))}</div><div class="small mute" style="margin-top:2px">${t('recurNote')}</div>`:''}</div>`:''}
+  ${intakeOn?`<div class="intake-card"><h4>${t('intakeCardH')}</h4><div class="small" style="font-weight:600">${esc(nm(inf.q))}</div><div class="ichips">${tags.map(tg=>`<button type="button" data-act="itag" data-v="${esc(tg)}" aria-pressed="${bk.intakeTags.includes(tg)}">${esc(tg)}</button>`).join('')}</div><label class="field" style="margin-bottom:4px">${t('intakeLbl')}<textarea id="f-intake" rows="2" placeholder="${esc(intakePh())}">${esc(bk.intake)}</textarea></label><label class="waiver"><input type="checkbox" id="f-waiver" ${bk.waiver?'checked':''}><span>${esc(nm(inf.waiver))}</span></label></div>`:`<label class="field">${t('intakeLbl')}<textarea id="f-intake" rows="2" placeholder="${esc(intakePh())}">${esc(bk.intake)}</textarea></label>`}
   <div id="bkPerks">${renderBkPerks(prNow)}</div>
   <div class="row2"><label class="field">${t('remind')}<select id="f-remind"><option value="whatsapp" ${bk.remind==='whatsapp'?'selected':''}>${t('wa')}</option><option value="sms" ${bk.remind==='sms'?'selected':''}>${t('sms')}</option></select></label>
   <label class="field">${t('rlang')}<select id="f-rlang"><option value="en" ${rl==='en'?'selected':''}>English</option><option value="es" ${rl==='es'?'selected':''}>Español</option></select></label></div>
@@ -1741,7 +1799,7 @@ function renderBook(){
   <div id="bkTotals">${renderBkTotals(prNow)}</div>
   <div class="trustbar">🔒 ${esc(tf('trustDyn',{pol:polShort()}))}</div>
   ${on('deposit')?`<p class="mute small">${t('depNote')}</p>`:''}
-  <button class="btn" style="width:100%" id="confirmBtn" data-act="confirm" ${bk.name.trim()&&bk.phone.replace(/\D/g,'').length>=10?'':'disabled'}>${t('confirm')}</button>`;
+  <button class="btn" style="width:100%" id="confirmBtn" data-act="confirm" ${bkReady()?'':'disabled'}>${t('confirm')}</button>`;
  }
  el.innerHTML=h;
 }
@@ -1773,7 +1831,11 @@ function confirmBooking(){
  if(PUB){confirmPub();return}
  const pr=bkPricing();
  const c=findClient(bk.name,bk.phone,bk.rlang||L);
- const note=bk.intake.trim();
+ const noteParts=[];
+ if(bk.intakeTags.length)noteParts.push(bk.intakeTags.join(', '));
+ if(bk.intake.trim())noteParts.push(bk.intake.trim());
+ if(intakeOn&&bk.waiver)noteParts.push(`✓ ${t('waiverSigned')} (${T})`);
+ const note=noteParts.join(' · ');
  if(note&&!(c.notes||'').includes(note))c.notes=c.notes?`${c.notes}\n${note}`:note;
  const bun=bk.cart.length===1&&bk.cart[0].k==='b'?BUN.find(b=>b.id===bk.cart[0].id):null;
  const itemIds=cartSvcIds();
@@ -1813,7 +1875,19 @@ function confirmBooking(){
  const freeIds=ids.filter(id=>freeAt(id,bk.date,bk.start,pr.dur)).sort((a,b)=>slotScore(b,bk.date,bk.start,pr.dur)-slotScore(a,bk.date,bk.start,pr.dur));
  const sid=freeIds[0];if(!sid){renderBook();return}
  const a={id:nid('','apt'),staff:sid,date:bk.date,start:bk.start,dur:pr.dur,items:itemIds,itemNames:snapItems(itemIds),label:bun?{en:bun.en,es:bun.es}:null,origPrice:pr.subtotal,price:pr.total,offPeakAmt:pr.offPeakAmt||0,loyAmt:pr.loyAmt||0,pkgUsed,pkgBought,giftUsed,note,client:c.id,status:'confirmed',src:'site',remind:bk.remind,deposit:pr.deposit};
- APPTS.push(a);bk.done=a;saveData();renderBook();renderCartBar();
+ APPTS.push(a);
+ const recurDates=[];
+ if(bk.recur!=='none'){
+  const extra=recurPlan(bk.date,bk.start,pr.dur,ids,bk.recur);
+  if(extra.length){
+   recurDates.push(a.date);
+   extra.forEach(x=>{
+    const r={id:nid('','apt'),staff:x.staff,date:x.date,start:x.start,dur:pr.dur,items:itemIds,itemNames:snapItems(itemIds),label:bun?{en:bun.en,es:bun.es}:null,origPrice:pr.subtotal,price:pr.subtotal,offPeakAmt:0,loyAmt:0,pkgUsed:null,pkgBought:null,giftUsed:null,note,client:c.id,status:'confirmed',src:'site',remind:bk.remind,deposit:0};
+    APPTS.push(r);recurDates.push(r.date);
+   });
+  }
+ }
+ bk.done=recurDates.length?{...a,recurDates}:a;saveData();renderBook();renderCartBar();
  if(isPhone())$('#book').scrollIntoView({block:'start'});
 }
 function findClient(name,phone,lang){
@@ -1881,6 +1955,10 @@ function renderWallet(){
  </div>`;
 
  if(walletTab==='appts'){
+  if(past.length){
+   const lastA=past[0],ls=staffOf(lastA.staff);
+   h+=`<div class="repeat-banner"><div><span class="eyebrow" style="margin-bottom:2px">↻ ${t('wRepeatH')}</span><b>${esc(apptName(lastA))}</b><div class="small mute">${t('with')} ${esc(ls.name)} · ${$$(lastA.price)}</div></div><button class="btn xs" data-act="wRebook" data-v="${esc(lastA.id)}">${t('wRepeatBtn')}</button></div>`;
+  }
   h+=`<h3 style="margin-top:4px">${t('wUpcoming')}</h3>`;
   h+=up.length?up.map(a=>{
    const s=staffOf(a.staff),freeChg=canSelfChange(a);
@@ -2169,6 +2247,52 @@ function dWeb(){
  <div class="gal">${PHOTOS.map(p=>`<figure>${tile(p)}<figcaption>${esc(nm(p.cap))}</figcaption><button class="del" data-act="delPhoto" data-v="${p.id}" aria-label="${t('remove')}">×</button></figure>`).join('')}</div>`:''}`;
  if(window.QRCode){try{$('#qr').textContent='';new QRCode($('#qr'),{text:u,width:148,height:148,colorDark:'#2a1714',colorLight:'#ffffff'})}catch(e){}}
 }
+const staffComm=id=>Math.min(100,Math.max(0,commMap[id]??50));
+function closeoutData(){
+ const days=closeRange==='today'?[T]:[...Array(7)].map((_,i)=>ymd(addDays(today,i-6)));
+ const rows=APPTS.filter(a=>a.kind!=='block'&&days.includes(a.date)&&(a.status==='done'||a.status==='confirmed'));
+ const pay={card:0,tap:0,cash:0,dep:0,gift:0};
+ rows.forEach(a=>{
+  const dep=a.deposit||0,bal=Math.max(0,a.price-dep)+(a.tip||0);
+  pay.dep+=dep;if(a.giftUsed)pay.gift+=a.giftUsed.amt;
+  if(a.status==='done'){const m=a.payMethod||'card';pay[m]=(pay[m]||0)+bal}
+  else pay.card+=bal;
+ });
+ const stRows=STAFF.map(s=>{
+  const mine=rows.filter(a=>a.staff===s.id);
+  const rev=mine.reduce((x,a)=>x+a.price,0),tips=mine.reduce((x,a)=>x+(a.tip||0),0);
+  const pct=staffComm(s.id),comm=Math.round(rev*(pct/100));
+  return {s,n:mine.length,rev,pct,comm,tips,payout:comm+tips};
+ }).filter(r=>r.n||team().includes(r.s));
+ return {days,rows,pay,stRows};
+}
+function exportCloseoutCsv(){
+ const {stRows}=closeoutData();
+ const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+ const lines=[['Provider','Visits','Service Revenue','Commission %','Commission $','Tips (100%)','Total Payout'].map(q).join(',')];
+ stRows.forEach(r=>lines.push([r.s.name,r.n,r.rev,r.pct,r.comm,r.tips,r.payout].map(q).join(',')));
+ const url=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const lk=document.createElement('a');lk.href=url;lk.download=`${slug()}-closeout-${closeRange}-${T}.csv`;document.body.appendChild(lk);lk.click();lk.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast(t('closeCsvOk'));
+}
+function flashOpenSlots(){
+ const out=[],minDur=Math.min(...SVC.map(s=>s.dur||45),45),ids=team().map(s=>s.id);
+ if(!ids.length)return out;
+ for(let i=0;i<3&&out.length<6;i++){
+  const d=ymd(addDays(today,i));if(!HOURS[parse(d).getDay()])continue;
+  const sl=slots(d,minDur,ids);
+  for(const x of sl){if(out.length>=6)break;out.push({date:d,m:x.m,staff:staffOf(x.staff).name})}
+ }
+ return out;
+}
+function flashPromoText(open){
+ const list=open.slice(0,4).map(x=>`${x.date===T?t('todayB'):fmtD(x.date,{weekday:'short',day:'numeric'})} ${fmtT(x.m)} (${x.staff})`).join(' · ');
+ const discEn=flashOff?` Enjoy ${flashOff}% off last-minute bookings!`:'';
+ const discEs=flashOff?` ¡${flashOff}% de descuento en reservas de último minuto!`:'';
+ return L==='es'
+  ?`✨ Espacios disponibles en ${BRAND.name}: ${list}.${discEs} Reserva aquí en segundos: ${bookUrl()}`
+  :`✨ Last-minute openings at ${BRAND.name}: ${list}.${discEn} Grab your spot in seconds: ${bookUrl()}`;
+}
 function dIns(){
  const days=[...Array(7)].map((_,i)=>ymd(addDays(today,i-6)));
  const A=APPTS.filter(a=>a.kind!=='block'&&days.includes(a.date)&&(a.status==='done'||a.status==='confirmed'));
@@ -2178,13 +2302,51 @@ function dIns(){
  const cnt={};A.forEach(a=>a.items.forEach(i=>cnt[i]=(cnt[i]||0)+1));
  const top=Object.entries(cnt).filter(([i])=>svc(i)).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([i,n])=>[nm(svc(i)),n]);
  const bySt=STAFF.map(s=>{const v=A.filter(a=>a.staff===s.id).reduce((x,a)=>x+a.price+(a.tip||0),0);return [s.name,v,s.c,$$(v),s]}).filter(r=>r[1]||team().includes(r[4]));
+
+ /* Daily Closeout & Staff Payroll */
+ const cl=closeoutData();
+ const closeCard=`<div class="box" style="margin-top:24px">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px">
+   <h3 style="margin:0">${t('closeH')}</h3>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="chip sm" data-act="closeRange" data-v="today" aria-pressed="${closeRange==='today'}">${t('closeToday')}</button>
+    <button class="chip sm" data-act="closeRange" data-v="7d" aria-pressed="${closeRange==='7d'}">${t('close7d')}</button>
+    <button class="btn xs ghost" data-act="exportCsv">↓ ${t('closeCsv')}</button>
+   </div>
+  </div>
+  <div class="pay-pills">
+   <div class="pay-pill"><span>${t('payCard')}</span><b>${$$(cl.pay.card)}</b></div>
+   <div class="pay-pill"><span>${t('payTap')}</span><b>${$$(cl.pay.tap)}</b></div>
+   <div class="pay-pill"><span>${t('payCash')}</span><b>${$$(cl.pay.cash)}</b></div>
+   <div class="pay-pill"><span>${t('payDep')}</span><b>${$$(cl.pay.dep)}</b></div>
+   <div class="pay-pill"><span>${t('payGift')}</span><b>${$$(cl.pay.gift)}</b></div>
+  </div>
+  <div class="scroll"><table class="t cards"><thead><tr><th>${t('bWho')}</th><th>${t('colAppts')}</th><th>${t('colRev')}</th><th>${t('colComm')}</th><th>${t('colCommAmt')}</th><th>${t('colTips')}</th><th>${t('colPayout')}</th></tr></thead><tbody>
+   ${cl.stRows.map(r=>`<tr><td class="full"><b><span class="dot" style="background:${esc(r.s.c)};margin-right:6px"></span>${esc(r.s.name)}</b></td><td data-l="${t('colAppts')}">${r.n}</td><td data-l="${t('colRev')}">${$$(r.rev)}</td><td class="num" data-l="${t('colComm')}"><input type="number" min="0" max="100" value="${r.pct}" data-comm="${esc(r.s.id)}" aria-label="${t('colComm')}: ${esc(r.s.name)}"></td><td data-l="${t('colCommAmt')}">${$$(r.comm)}</td><td data-l="${t('colTips')}">${$$(r.tips)}</td><td data-l="${t('colPayout')}"><b>${$$(r.payout)}</b></td></tr>`).join('')}
+  </tbody></table></div>
+ </div>`;
+
+ /* Flash-Fill Last-Minute Gap Promo Generator */
+ const open48=flashOpenSlots();
+ const fMsg=open48.length?flashPromoText(open48):'';
+ const flashCard=`<div class="box" style="margin-top:24px">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+   <div><h3 style="margin:0">⚡ ${t('flashH')}</h3><p class="small mute" style="margin:4px 0 0">${t('flashP')}</p></div>
+   <div class="chips" style="margin:0">${[0,10,15,20].map(p=>`<button class="chip sm" data-act="flashOff" data-v="${p}" aria-pressed="${flashOff===p}">${p?'-'+p+'%':t('flashNoDisc')}</button>`).join('')}</div>
+  </div>
+  ${open48.length?`<div class="flash-slots">${open48.map(x=>`<span>${x.date===T?t('todayB'):fmtD(x.date,{weekday:'short',day:'numeric'})} · ${fmtT(x.m)} · ${esc(x.staff)}</span>`).join('')}</div>
+   <div class="bubble small" id="flashMsg" style="max-width:none;margin:8px 0 10px">${esc(fMsg)}</div>
+   <div class="acts"><button class="btn xs ghost" data-act="copyFlash">${t('flashCopy')}</button><a class="wa-btn" href="${esc(waLink('',fMsg))}" target="_blank" rel="noopener">${WA_IC}${t('sendWa')}</a></div>`
+  :`<p class="small mute" style="margin-top:10px">${t('flashNone')}</p>`}
+ </div>`;
+
  const overdue=CLIENTS.map(c=>({c,s:cliStats(c)})).filter(x=>x.s.visits>0&&!x.s.nxt);
  const winCard=`<div class="box" style="margin-top:24px"><h3 style="margin-top:0">${t('winH')}</h3><p class="small mute">${t('winP')}</p>${overdue.length?overdue.map(({c,s})=>{
   const wm=c.lang==='es'?`¡Hola ${c.name.split(' ')[0]}! Te extrañamos en ${BRAND.name}. Te regalamos $15 en tu próxima cita reservando esta semana: ${bookUrl()}`:`Hi ${c.name.split(' ')[0]}! We miss you at ${BRAND.name}. Enjoy $15 off your next booking this week: ${bookUrl()}`;
   return `<div class="winrow"><div><b>${esc(c.name)}</b><div class="small mute">${s.visits} ${t('visits')} · ${t('last')}: ${s.last?fmtD(s.last):t('none')} · ${$$(s.spent)}</div>${winSent[c.id]?`<div class="bubble small" style="margin:6px 0 8px">${esc(wm)}</div><a class="wa-btn" href="${esc(waLink(c.phone,wm))}" target="_blank" rel="noopener">${WA_IC}${t('sendWa')}</a>`:''}</div>${winSent[c.id]?`<span class="badge">${t('winReady')}</span>`:`<button class="btn xs ghost" data-act="sendWin" data-v="${esc(c.id)}">${t('winBtn')}</button>`}</div>`;
  }).join(''):`<p class="small mute">${t('winNone')}</p>`}</div>`;
  $('#dbody').innerHTML=`<div class="kpis"><div class="kpi hot">${t('rev')}<b>${$$(rev)}</b></div><div class="kpi">${t('apptsK')}<b>${A.length}</b></div><div class="kpi">${t('onlineK')}<b>${A.length?Math.round(on/A.length*100):0}%</b></div><div class="kpi">${t('avg')}<b>${$$(A.length?rev/A.length:0)}</b></div></div>
- <div class="ins"><div class="box"><h3 style="margin-top:0">${t('revDay')}</h3>${bars(byDay)}</div><div class="box"><h3 style="margin-top:0">${t('topSvc')}</h3>${bars(top,'#556b5d')}</div><div class="box"><h3 style="margin-top:0">${t('byStaff')}</h3>${bars(bySt)}</div></div>${winCard}`;
+ <div class="ins"><div class="box"><h3 style="margin-top:0">${t('revDay')}</h3>${bars(byDay)}</div><div class="box"><h3 style="margin-top:0">${t('topSvc')}</h3>${bars(top,'#556b5d')}</div><div class="box"><h3 style="margin-top:0">${t('byStaff')}</h3>${bars(bySt)}</div></div>${closeCard}${flashCard}${winCard}`;
 }
 
 /* ---------- command palette (Cmd+K) ---------- */
@@ -2229,6 +2391,7 @@ function dSet(){
  </div>
  <div class="box" style="margin-top:20px;max-width:640px"><h2>${t('hrsH')}</h2><p class="small mute">${t('hrsP')}</p>${hoursEditor(HOURS,'set')}</div>
  <div class="box" style="margin-top:20px;max-width:640px"><h2>${t('polSetH')}</h2><p class="small mute">${t('polSetP')}</p><div class="chips" style="margin:6px 0 0">${[0,12,24,48].map(h=>`<button class="chip sm" data-act="polH" data-v="${h}" aria-pressed="${cancelH===h}">${h?tf('polHrs',{h}):t('polAny')}</button>`).join('')}</div></div>
+ <div class="box" style="margin-top:20px;max-width:640px"><label class="feat" style="border:0;padding:0;background:transparent"><input type="checkbox" id="set-intake"${intakeOn?' checked':''}><span><b>${t('intakeSetH')}</b><br><span class="small mute">${t('intakeSetP')}</span></span></label></div>
  <h2 style="margin-top:32px">${t('featH')}</h2><p class="mute">${t('featP')}</p>${featGrid(ty,curFeat(),'set')}`;
 }
 
@@ -2336,7 +2499,7 @@ function finishOnb(){
 /* ---------- shared ---------- */
 let undoFn=null,toastT;
 function toast(text,undo){const el=$('#toast');el.innerHTML=`<span>${esc(text)}</span>${undo?`<button data-act="undo">${t('undo')}</button>`:''}`;el.hidden=false;undoFn=undo||null;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;undoFn=null},6000)}
-function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView,themePreset,clientUser,cancelH}))}catch(e){}}
+function save(){try{localStorage.setItem('cita-ui',JSON.stringify({L,mode,calView,themePreset,clientUser,cancelH,intakeOn,commMap}))}catch(e){}}
 const isDemo=()=>!CL&&!PUB&&BRAND.sample!==false;
 let localBad=false,cacheBad=false;
 function saveData(){if(PUB)return true;if(CL){globalize();cloudChanged();return true}try{localStorage.setItem('cita-data-v1',JSON.stringify({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}));localBad=false}catch(e){localBad=true}saveWarn();return !localBad}
@@ -2570,6 +2733,12 @@ document.addEventListener('click',e=>{
  }
  else if(act==='sendWin'){winSent[v]=true;dIns()}
  else if(act==='polH'){cancelH=+v;save();renderSite();dSet()}
+ else if(act==='recur'){bk.recur=v;renderBook()}
+ else if(act==='itag'){const i=bk.intakeTags.indexOf(v);i<0?bk.intakeTags.push(v):bk.intakeTags.splice(i,1);renderBook()}
+ else if(act==='closeRange'){closeRange=v;dIns()}
+ else if(act==='exportCsv')exportCloseoutCsv();
+ else if(act==='flashOff'){flashOff=+v;dIns()}
+ else if(act==='copyFlash'){const txt=$('#flashMsg')?.textContent||'';navigator.clipboard?.writeText(txt).catch(()=>{});toast(t('flashCopied'))}
  else if(act==='day'){calDate=+v?ymd(addDays(parse(calDate),+v)):T;selAppt=null;sideForm=null;dCal()}
  else if(act==='cview'){calView=v;save();dCal()}
  else if(act==='cstaff'){calStaff=v;dCal()}
@@ -2643,7 +2812,7 @@ document.addEventListener('input',e=>{
  const x=e.target;
  if(x.id==='f-name'||x.id==='f-phone'){
   bk[x.id==='f-name'?'name':'phone']=x.value;
-  const cb=$('#confirmBtn');if(cb)cb.disabled=!(bk.name.trim()&&bk.phone.replace(/\D/g,'').length>=10);
+  const cb=$('#confirmBtn');if(cb)cb.disabled=!bkReady();
   if(x.id==='f-phone'){const pr=bkPricing();const bp=$('#bkPerks'),bt=$('#bkTotals');if(bp)bp.innerHTML=renderBkPerks(pr);if(bt)bt.innerHTML=renderBkTotals(pr)}
  }
  else if(x.id==='f-gift'){bk.giftIn=x.value;bk.giftErr=false}
@@ -2679,6 +2848,9 @@ document.addEventListener('change',e=>{
  else if(x.id==='f-rlang')bk.rlang=x.value;
  else if(x.id==='f-usepkg'){bk.usePkg=x.checked;const pr=bkPricing();const bt=$('#bkTotals');if(bt)bt.innerHTML=renderBkTotals(pr)}
  else if(x.id==='f-buypkg'){bk.buyPkg=x.checked;const pr=bkPricing();const bt=$('#bkTotals');if(bt)bt.innerHTML=renderBkTotals(pr)}
+ else if(x.id==='f-waiver'){bk.waiver=x.checked;const cb=$('#confirmBtn');if(cb)cb.disabled=!bkReady()}
+ else if(x.id==='set-intake'){intakeOn=x.checked;save();renderSite()}
+ else if(x.dataset.comm){commMap[x.dataset.comm]=Math.min(100,Math.max(0,+x.value||0));save();dIns()}
  else if(x.dataset.feat){
   const f=x.dataset.feat;
   if(x.dataset.pfx==='onb'){onb.feat[f]=x.checked;return}
@@ -2745,7 +2917,7 @@ matchMedia('(max-width:860px)').addEventListener?.('change',()=>renderCartBar())
 const start=d=>{
  if(PUB){try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L}catch(e){}if(QS.get('lang')==='es')L='es';startPublic();return}
  let firstRun=false;
- try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView;if(u.themePreset&&THEMES[u.themePreset])themePreset=u.themePreset;if(u.clientUser)clientUser=u.clientUser;if(typeof u.cancelH==='number')cancelH=u.cancelH}catch(e){}
+ try{const u=JSON.parse(localStorage.getItem('cita-ui')||'{}');if(u.L)L=u.L;if(u.mode)mode=u.mode;if(u.calView)calView=u.calView;if(u.themePreset&&THEMES[u.themePreset])themePreset=u.themePreset;if(u.clientUser)clientUser=u.clientUser;if(typeof u.cancelH==='number')cancelH=u.cancelH;if(typeof u.intakeOn==='boolean')intakeOn=u.intakeOn;if(u.commMap&&typeof u.commMap==='object')commMap=u.commMap}catch(e){}
  if(d&&d.APPTS&&d.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,L,mode,dtab,calDate,seq,bk}=d);if(d.CATS)CATS=d.CATS;if(d.HOURS)HOURS=copyHours(d.HOURS);STAFF=d.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
  else{
   try{
