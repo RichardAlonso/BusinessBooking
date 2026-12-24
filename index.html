@@ -204,7 +204,7 @@ pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px;font-s
 .mbox{background:var(--bg);border-radius:20px;width:100%;max-width:1100px;max-height:92vh;overflow:auto}
 .mhead{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
 .mbox .panel{position:static}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 8px 30px rgb(0 0 0/.25);max-width:calc(100vw - 32px)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:14px;align-items:center;z-index:60;box-shadow:0 8px 30px rgb(0 0 0/.25);max-width:calc(100vw - 32px)}
 #toast button{min-height:40px;padding:0 14px;border-radius:10px;background:var(--coral);color:var(--on-coral);font-weight:700}
 .perk{background:color-mix(in srgb,var(--teal) 14%,var(--card));border:1.5px solid color-mix(in srgb,var(--teal) 35%,transparent);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
 .perk label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
@@ -525,6 +525,7 @@ viewLbl:'Vista',langLbl:'Idioma',prevDay:'Día anterior',nextDay:'Día siguiente
 Object.assign(I.en,{"acct": "Account", "signIn": "Sign in", "signUp": "Create account", "acctH": "Save your business online", "acctP": "Sign in to keep your business safe on a server, use it from any phone or computer, and give clients a real booking link.", "acctOnH": "Saved online", "acctOn": "Signed in as {email}. Every change is saved to the server.", "acctOff": "Only saved on this device.", "acctManage": "Account & booking link", "email": "Email", "password": "Password", "passHint": "At least 8 characters.", "server": "Server address", "serverP": "The address of your Cita API server.", "needServer": "Enter the server address (it starts with https://).", "needLogin": "Enter your email and password.", "wait": "One moment…", "upNote": "The business on this device is uploaded to your new account.", "signOut": "Sign out", "saved": "Saved", "saving": "Saving…", "offlineS": "Offline", "offline": "Offline. Changes are kept on this device and saved when you're back online.", "syncFail": "Couldn't save that change.", "netErr": "Couldn't reach the server. Check the connection and try again.", "uploaded": "Your business is now saved online", "loggedIn": "Signed in", "expired": "Please sign in again to keep saving changes.", "bizGone": "This business no longer exists online.", "openLink": "Open", "yourBiz": "Your businesses", "loading": "Loading…", "loadingT": "Finding open times…", "pubErr": "This booking page doesn't exist. Check the link.", "gPending": "Pay at {name} to activate this card."});Object.assign(I.es,{"acct": "Cuenta", "signIn": "Iniciar sesión", "signUp": "Crear cuenta", "acctH": "Guarda tu negocio en línea", "acctP": "Inicia sesión para guardar tu negocio en un servidor, usarlo desde cualquier teléfono o computadora y dar a tus clientes un enlace real para reservar.", "acctOnH": "Guardado en línea", "acctOn": "Sesión iniciada como {email}. Cada cambio se guarda en el servidor.", "acctOff": "Solo guardado en este dispositivo.", "acctManage": "Cuenta y enlace de reservas", "email": "Correo", "password": "Contraseña", "passHint": "Al menos 8 caracteres.", "server": "Dirección del servidor", "serverP": "La dirección de tu servidor de la API de Cita.", "needServer": "Escribe la dirección del servidor (empieza con https://).", "needLogin": "Escribe tu correo y contraseña.", "wait": "Un momento…", "upNote": "El negocio de este dispositivo se sube a tu cuenta nueva.", "signOut": "Cerrar sesión", "saved": "Guardado", "saving": "Guardando…", "offlineS": "Sin conexión", "offline": "Sin conexión. Los cambios se quedan en este dispositivo y se guardan al volver la conexión.", "syncFail": "No se pudo guardar ese cambio.", "netErr": "No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.", "uploaded": "Tu negocio ya está guardado en línea", "loggedIn": "Sesión iniciada", "expired": "Vuelve a iniciar sesión para seguir guardando cambios.", "bizGone": "Este negocio ya no existe en línea.", "openLink": "Abrir", "yourBiz": "Tus negocios", "loading": "Cargando…", "loadingT": "Buscando horarios…", "pubErr": "Esta página de reservas no existe. Revisa el enlace.", "gPending": "Paga en {name} para activar esta tarjeta."});
 Object.assign(I.en,{"offH": "Not taking bookings", "offP": "Their past appointments and revenue are kept.", "bringBack": "Bring back", "staffOff": "{name} no longer takes bookings. Past appointments are kept.", "svcOwed": "{n} client(s) still have prepaid sessions for this service. Use them up first.", "closedAppts": "You're closed this day, but these appointments are still booked. Cancel them or rebook them on an open day.", "notSaved": "Not saved", "rejP": "The server didn't accept your latest changes. They are still on this device.", "retry": "Try again", "dropEdits": "Discard my changes", "leaveUnsaved": "Some changes aren't saved online yet. Sign out and lose them?", "saveFirst": "Your latest changes aren't saved yet. Save or discard them before switching."});Object.assign(I.es,{"offH": "Sin recibir reservas", "offP": "Se conservan sus citas pasadas y sus ingresos.", "bringBack": "Reincorporar", "staffOff": "{name} ya no recibe reservas. Se conservan sus citas pasadas.", "svcOwed": "{n} cliente(s) aún tienen sesiones prepagadas de este servicio. Úsalas primero.", "closedAppts": "Este día está cerrado, pero estas citas siguen reservadas. Cancélalas o prográmalas en un día abierto.", "notSaved": "Sin guardar", "rejP": "El servidor no aceptó tus últimos cambios. Siguen en este dispositivo.", "retry": "Intentar de nuevo", "dropEdits": "Descartar mis cambios", "leaveUnsaved": "Hay cambios que aún no se guardan en línea. ¿Cerrar sesión y perderlos?", "saveFirst": "Tus últimos cambios aún no se guardan. Guárdalos o descártalos antes de cambiar."});
 Object.assign(I.en,{"resetAsk": "Replace everything on this device, including clients and bookings you added, with new sample data? This can't be undone.", "fullLocal": "Changes aren't being saved: this device's storage is full or blocked. Remove some photos, or sign in to save online.", "fullCloud": "Your latest changes aren't saved yet and this device has no room to keep them. Don't close this page until it says Saved.", "photoFull": "{n} photo(s) not added: this device is out of space. Sign in to save photos online."});Object.assign(I.es,{"resetAsk": "¿Reemplazar todo lo que hay en este dispositivo, incluidos los clientes y citas que agregaste, con datos de ejemplo nuevos? No se puede deshacer.", "fullLocal": "Los cambios no se están guardando: el almacenamiento de este dispositivo está lleno o bloqueado. Quita algunas fotos o inicia sesión para guardar en línea.", "fullCloud": "Tus últimos cambios aún no se guardan y este dispositivo no tiene espacio para conservarlos. No cierres esta página hasta que diga Guardado.", "photoFull": "{n} foto(s) sin agregar: este dispositivo no tiene espacio. Inicia sesión para guardar fotos en línea."});
+Object.assign(I.en,{"onbSwitch": "This is sample data. Applying changes replaces everything on this device, including clients and bookings you added.", "onbKeep": "A new type replaces your categories, services, bundles and package offers. Clients, appointments, gift cards and photos stay, and so do services with unused prepaid sessions or people on the waitlist.", "switchAsk": "Replace everything on this device, including clients and bookings you added? This can't be undone."});Object.assign(I.es,{"onbSwitch": "Estos son datos de ejemplo. Al aplicar los cambios se reemplaza todo en este dispositivo, incluidos los clientes y citas que agregaste.", "onbKeep": "Un tipo nuevo reemplaza tus categorías, servicios, paquetes y ofertas de sesiones prepagadas. Los clientes, citas, tarjetas de regalo y fotos se quedan, igual que los servicios con sesiones prepagadas sin usar o con personas en lista de espera.", "switchAsk": "¿Reemplazar todo en este dispositivo, incluidos los clientes y citas que agregaste? No se puede deshacer."});
 let L='en',mode='site',dtab='cal',calDate=T,selAppt=null,cat='all',cliQ='',openCli=null,calView=innerWidth<640?'list':'grid',calStaff='all',sideForm=null,gAmt=50,lastGift=null,lastFocus=null;
 const t=k=>{const v=I[L][k]??I.en[k]??k;return typeof v==='string'&&v.includes('{')?v.replace(/\{(pro|Pro|pros|Pros)\}/g,(_,x)=>word(x)):v};
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
@@ -1598,13 +1599,14 @@ function dSet(){
 let onb=null;
 function pickType(id){
  const P=PRESETS[id];onb.type=id;
- onb.team=onb.switching?team().map(s=>s.name):P.staff.map(s=>s.name);
- onb.feat=Object.fromEntries(FEATS.map(f=>[f,P.feat.includes(f)]));
+ const cur=onb.switching?team():[];
+ onb.team=onb.switching?cur.map(s=>s.name):P.staff.map(s=>s.name);onb.ids=cur.map(s=>s.id);
+ onb.feat=Object.fromEntries(FEATS.map(f=>[f,onb.keep?on(f)||(id!==curType()&&P.feat.includes(f)):P.feat.includes(f)]));
  if(!onb.colorSet)onb.color=P.color;
  onb.hours=copyHours(onb.switching?HOURS:P.hours);
 }
 function openOnb(switching){
- onb={step:0,switching,first:!switching,type:null,name:switching?BRAND.name:'',area:switching?BRAND.area:'',color:switching?BRAND.color:null,colorSet:switching,team:[],feat:{},sample:switching?BRAND.sample!==false:true};
+ onb={step:0,switching,keep:switching&&!isDemo(),first:!switching,type:null,name:switching?BRAND.name:'',area:switching?BRAND.area:'',color:switching?BRAND.color:null,colorSet:switching,team:[],feat:{},sample:switching?BRAND.sample!==false:true};
  if(switching)pickType(curType());
  lastFocus=document.activeElement;
  ['.bar','#site','#dash'].forEach(s=>$(s).inert=true);
@@ -1620,7 +1622,7 @@ function renderOnb(){
  const P=PRESETS[onb.type]||PRESETS.salon,n=onb.step;
  let b='';
  if(n===0){
-  b=`${onb.first?`<p class="eyebrow">${t('onbHi')}</p>`:''}<h2 id="onbT" tabindex="-1">${t('onbTypeH')}</h2><p class="mute">${t('onbTypeP')}</p>${onb.switching?`<p class="warn small">${t('onbSwitch')}</p>`:''}
+  b=`${onb.first?`<p class="eyebrow">${t('onbHi')}</p>`:''}<h2 id="onbT" tabindex="-1">${t('onbTypeH')}</h2><p class="mute">${t('onbTypeP')}</p>${onb.switching?`<p class="warn small">${t(onb.keep?'onbKeep':'onbSwitch')}</p>`:''}
   <div class="types">${Object.entries(PRESETS).map(([id,p])=>`<button class="type" data-act="otype" data-v="${id}" aria-pressed="${onb.type===id}">${icon(id)}<b>${esc(nm(p))}</b><span class="small mute">${esc(p.cats.map(c=>nm(c)).join(' · '))}</span></button>`).join('')}</div>`;
  }else if(n===1){
   b=`<h2 id="onbT" tabindex="-1">${t('onbBizH')}</h2><p class="mute">${t('onbBizP')}</p>
@@ -1633,8 +1635,8 @@ function renderOnb(){
   ${onb.team.map((nmv,i)=>`<div class="trow"><span class="dot" style="background:${P.staff[i]?.c||TEAMC[i%TEAMC.length]}"></span><input id="onb-m-${i}" data-oteam="${i}" value="${esc(nmv)}" placeholder="${t('memberName')}" aria-label="${t('memberName')} ${i+1}">${onb.team.length>1?`<button class="del" data-act="odelm" data-v="${i}" aria-label="${t('remove')}">×</button>`:''}</div>`).join('')}
   <button class="btn ghost" data-act="oaddm">+ ${t('addMember')}</button>`;
  }else{
-  b=`<h2 id="onbT" tabindex="-1">${t('onbFeatH')}</h2><p class="mute">${t('onbFeatP')}</p>${featGrid(onb.type,onb.feat,'onb')}
-  <label class="feat" style="margin-top:18px"><input type="checkbox" id="onb-sample"${onb.sample?' checked':''}><span><b>${t('onbSample')}</b><br><span class="small mute">${t('onbSampleP')}</span></span></label>`;
+  b=`<h2 id="onbT" tabindex="-1">${t('onbFeatH')}</h2><p class="mute">${t('onbFeatP')}</p>${featGrid(onb.type,onb.feat,'onb')}${onb.keep?'':`
+  <label class="feat" style="margin-top:18px"><input type="checkbox" id="onb-sample"${onb.sample?' checked':''}><span><b>${t('onbSample')}</b><br><span class="small mute">${t('onbSampleP')}</span></span></label>`}`;
  }
  const foot=`<div>${n>0?`<button class="btn ghost" data-act="oback">${t('onbBack')}</button>`:onb.first?`<button class="linkb" data-act="oskip">${t('onbSkip')}</button>`:''}</div>
   ${n<3?`<button class="btn" data-act="onext"${onb.type?'':' disabled'}>${t('onbNext')}</button>`:`<button class="btn" data-act="ofinish">${onb.switching?t('onbApply'):t('onbDone')}</button>`}`;
@@ -1644,7 +1646,51 @@ function renderOnb(){
  ${onb.first?'':`<button class="del" data-act="oclose" aria-label="${t('close')}">×</button>`}</div>
  <div class="obody">${b}</div><div class="ofoot">${foot}</div></div>`;
 }
+const hasUpcoming=id=>APPTS.some(a=>a.staff===id&&a.kind!=='block'&&a.status==='confirmed'&&a.date>=T);
+// Change the type of a real business: only the menu (categories, services, bundles, package offers) is replaced.
+// Clients, appointments, gift cards, photos and people stay, and so does any service somebody is still owed.
+function switchType(o){
+ const P=PRESETS[o.type],same=o.type===curType();
+ BRAND={...BRAND,type:o.type,name:o.name.trim()||BRAND.name,area:o.area.trim(),color:o.color,feat:{...o.feat}};
+ HOURS=copyHours(o.hours);
+ let fresh=CATS.map(c=>c.id);
+ if(!same){
+  const owed=new Set(CLIENTS.flatMap(c=>(c.pk||[]).filter(k=>k.left>0).map(k=>k.p)));
+  // cancelling an upcoming appointment gives its prepaid session back
+  APPTS.forEach(a=>{if(a.pkgUsed&&a.status==='confirmed'&&a.date>=T){const k=CLIENTS.find(c=>c.id===a.client)?.pk?.[a.pkgUsed.idx];if(k)owed.add(k.p)}});
+  PKGS=PKGS.filter(p=>owed.has(p.id));
+  const need=new Set([...PKGS.map(p=>p.svc),...WAIT.filter(w=>w.state!=='booked'&&w.date>=T).flatMap(w=>w.items||[])]);
+  const oldSvc=SVC.filter(s=>need.has(s.id)),oldCat=CATS.filter(c=>oldSvc.some(s=>s.cat===c.id));
+  // new ids, so past appointments never point at a different service that shares a preset id
+  const cm={},sm={};P.cats.forEach(c=>cm[c.id]=rid('cat'));P.svc.forEach(x=>sm[x.id]=rid('svc'));
+  fresh=Object.values(cm);
+  CATS=[...P.cats.map(c=>({...c,id:cm[c.id]})),...oldCat];
+  SVC=[...P.svc.map(x=>({...x,id:sm[x.id],cat:cm[x.cat]})),...oldSvc];
+  BUN=P.bun.map(b=>({...b,id:rid('bun'),items:b.items.map(i=>sm[i])}));
+  PKGS=[...P.pkgs.map(k=>({...k,id:rid('pkg'),svc:sm[k.svc]})),...PKGS];
+ }
+ const live=team().map(s=>s.id),keep=[];
+ o.team.forEach((n,i)=>{
+  const s=STAFF.find(x=>x.id===o.ids[i]),nmv=n.trim();
+  if(s){if(nmv)s.name=nmv;if(!same)s.does=[...fresh,...s.does.filter(c=>CATS.some(x=>x.id===c))];keep.push(s.id)}
+  else if(nmv){const id=nid('m','stf');STAFF.push({id,name:nmv,c:TEAMC[STAFF.length%TEAMC.length],does:CATS.map(c=>c.id)});keep.push(id)}
+ });
+ if(!keep.length){const id=nid('m','stf');STAFF.push({id,name:t('newMember'),c:TEAMC[STAFF.length%TEAMC.length],does:CATS.map(c=>c.id)})}
+ // people taken off the team: same rule as removing them in Settings
+ live.filter(id=>!keep.includes(id)).forEach(id=>{
+  if(APPTS.some(a=>a.staff===id&&a.kind!=='block')){STAFF.find(s=>s.id===id).does=[];APPTS=APPTS.filter(a=>!(a.staff===id&&a.kind==='block'&&a.date>=T))}
+  else{STAFF=STAFF.filter(s=>s.id!==id);APPTS=APPTS.filter(a=>a.staff!==id)}
+ });
+ STAFF.forEach(s=>s.does=s.does.filter(c=>CATS.some(x=>x.id===c)));
+}
 function finishOnb(){
+ if(onb.keep){
+  const old=structuredClone({BRAND,HOURS,CATS,STAFF,SVC,BUN,PKGS,APPTS});
+  const again=()=>{bk=freshBk();selAppt=null;sideForm=null;cat='all';calStaff='all';saveData();renderAll()};
+  switchType(onb);dtab='set';closeOnb();again();scrollTo(0,0);
+  toast(t('typeChanged'),()=>{({BRAND,HOURS,CATS,STAFF,SVC,BUN,PKGS,APPTS}=old);again()});return;
+ }
+ if(onb.switching&&!confirm(t('switchAsk')))return;
  const o=onb,team=o.team.map(s=>s.trim()).filter(Boolean);
  applyPreset(o.type,{hours:o.hours,name:o.name.trim(),area:o.area.trim(),color:o.color,feat:o.feat,team,sample:o.sample});
  bk=freshBk();selAppt=null;sideForm=null;calDate=T;cat='all';
@@ -1808,7 +1854,7 @@ document.addEventListener('click',e=>{
  else if(act==='oback'){onb.step=Math.max(0,onb.step-1);renderOnb();$('#onbT')?.focus()}
  else if(act==='ocolor'){onb.color=v;onb.colorSet=true;applyBrandColor(v);renderOnb();$(`[data-act=ocolor][data-v="${v}"]`)?.focus()}
  else if(act==='oaddm'){onb.team.push('');renderOnb();$(`#onb-m-${onb.team.length-1}`)?.focus()}
- else if(act==='odelm'){onb.team.splice(+v,1);renderOnb();$('#onbT')?.focus()}
+ else if(act==='odelm'){const s0=onb.keep&&STAFF.find(x=>x.id===onb.ids[+v]);if(s0&&hasUpcoming(s0.id)){toast(tf('hasAppts',{name:s0.name}));return}onb.team.splice(+v,1);onb.ids.splice(+v,1);renderOnb();$('#onbT')?.focus()}
  else if(act==='ofinish')finishOnb();
  else if(act==='oskip'){applyPreset('salon');saveData();closeOnb();renderAll()}
  else if(act==='oclose'){closeOnb();applyBrand()}
@@ -1816,7 +1862,7 @@ document.addEventListener('click',e=>{
  else if(act==='delStaff'){
   const s0=STAFF.find(x=>x.id===v);if(!s0)return;
   if(team().length<2){toast(t('needOne'));return}
-  if(APPTS.some(a=>a.staff===v&&a.kind!=='block'&&a.status==='confirmed'&&a.date>=T)){toast(tf('hasAppts',{name:s0.name}));return}
+  if(hasUpcoming(v)){toast(tf('hasAppts',{name:s0.name}));return}
   if(APPTS.some(a=>a.staff===v&&a.kind!=='block')){
    const does=s0.does,blocks=APPTS.filter(a=>a.staff===v&&a.kind==='block'&&a.date>=T);
    s0.does=[];APPTS=APPTS.filter(a=>!blocks.includes(a));if(bk.staff===v)bk.staff='any';if(calStaff===v)calStaff='all';
