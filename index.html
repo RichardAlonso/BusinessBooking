@@ -433,10 +433,10 @@ body.hasbar #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 
   <section class="visit band">
     <div class="wrap">
-      <div>
+      <div id="visitBox">
         <h2 data-i="hoursH">Visit us</h2>
-        <p id="hAddr">1234 S MacDill Ave<br>Tampa, FL 33629</p>
-        <p id="hPhone">(813) 555-0142</p>
+        <p id="hAddr"></p>
+        <p id="hPhone"></p>
       </div>
       <div>
         <h3 data-i="hours">Hours</h3>
@@ -526,6 +526,7 @@ Object.assign(I.en,{"acct": "Account", "signIn": "Sign in", "signUp": "Create ac
 Object.assign(I.en,{"offH": "Not taking bookings", "offP": "Their past appointments and revenue are kept.", "bringBack": "Bring back", "staffOff": "{name} no longer takes bookings. Past appointments are kept.", "svcOwed": "{n} client(s) still have prepaid sessions for this service. Use them up first.", "closedAppts": "You're closed this day, but these appointments are still booked. Cancel them or rebook them on an open day.", "notSaved": "Not saved", "rejP": "The server didn't accept your latest changes. They are still on this device.", "retry": "Try again", "dropEdits": "Discard my changes", "leaveUnsaved": "Some changes aren't saved online yet. Sign out and lose them?", "saveFirst": "Your latest changes aren't saved yet. Save or discard them before switching."});Object.assign(I.es,{"offH": "Sin recibir reservas", "offP": "Se conservan sus citas pasadas y sus ingresos.", "bringBack": "Reincorporar", "staffOff": "{name} ya no recibe reservas. Se conservan sus citas pasadas.", "svcOwed": "{n} cliente(s) aún tienen sesiones prepagadas de este servicio. Úsalas primero.", "closedAppts": "Este día está cerrado, pero estas citas siguen reservadas. Cancélalas o prográmalas en un día abierto.", "notSaved": "Sin guardar", "rejP": "El servidor no aceptó tus últimos cambios. Siguen en este dispositivo.", "retry": "Intentar de nuevo", "dropEdits": "Descartar mis cambios", "leaveUnsaved": "Hay cambios que aún no se guardan en línea. ¿Cerrar sesión y perderlos?", "saveFirst": "Tus últimos cambios aún no se guardan. Guárdalos o descártalos antes de cambiar."});
 Object.assign(I.en,{"resetAsk": "Replace everything on this device, including clients and bookings you added, with new sample data? This can't be undone.", "fullLocal": "Changes aren't being saved: this device's storage is full or blocked. Remove some photos, or sign in to save online.", "fullCloud": "Your latest changes aren't saved yet and this device has no room to keep them. Don't close this page until it says Saved.", "photoFull": "{n} photo(s) not added: this device is out of space. Sign in to save photos online."});Object.assign(I.es,{"resetAsk": "¿Reemplazar todo lo que hay en este dispositivo, incluidos los clientes y citas que agregaste, con datos de ejemplo nuevos? No se puede deshacer.", "fullLocal": "Los cambios no se están guardando: el almacenamiento de este dispositivo está lleno o bloqueado. Quita algunas fotos o inicia sesión para guardar en línea.", "fullCloud": "Tus últimos cambios aún no se guardan y este dispositivo no tiene espacio para conservarlos. No cierres esta página hasta que diga Guardado.", "photoFull": "{n} foto(s) sin agregar: este dispositivo no tiene espacio. Inicia sesión para guardar fotos en línea."});
 Object.assign(I.en,{"onbSwitch": "This is sample data. Applying changes replaces everything on this device, including clients and bookings you added.", "onbKeep": "A new type replaces your categories, services, bundles and package offers. Clients, appointments, gift cards and photos stay, and so do services with unused prepaid sessions or people on the waitlist.", "switchAsk": "Replace everything on this device, including clients and bookings you added? This can't be undone."});Object.assign(I.es,{"onbSwitch": "Estos son datos de ejemplo. Al aplicar los cambios se reemplaza todo en este dispositivo, incluidos los clientes y citas que agregaste.", "onbKeep": "Un tipo nuevo reemplaza tus categorías, servicios, paquetes y ofertas de sesiones prepagadas. Los clientes, citas, tarjetas de regalo y fotos se quedan, igual que los servicios con sesiones prepagadas sin usar o con personas en lista de espera.", "switchAsk": "¿Reemplazar todo en este dispositivo, incluidos los clientes y citas que agregaste? No se puede deshacer."});
+Object.assign(I.en,{"contactP": "Clients see these on your booking page. You can leave them blank and add them later.", "noContact": "Your booking page has no address or phone yet. Add them so clients can find you."});Object.assign(I.es,{"contactP": "Los clientes los ven en tu página de reservas. Puedes dejarlos en blanco y agregarlos después.", "noContact": "Tu página de reservas aún no tiene dirección ni teléfono. Agrégalos para que los clientes te encuentren."});
 let L='en',mode='site',dtab='cal',calDate=T,selAppt=null,cat='all',cliQ='',openCli=null,calView=innerWidth<640?'list':'grid',calStaff='all',sideForm=null,gAmt=50,lastGift=null,lastFocus=null;
 const t=k=>{const v=I[L][k]??I.en[k]??k;return typeof v==='string'&&v.includes('{')?v.replace(/\{(pro|Pro|pros|Pros)\}/g,(_,x)=>word(x)):v};
 const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]);
@@ -707,9 +708,13 @@ function heroObj(type){
 
 const BASE_CLIENTS=[['María González','(813) 555-0190','es'],['Jessica Tran','(813) 555-0117','en'],['Yolanda Rivera','(727) 555-0163','es'],['Brittany Cole','(813) 555-0148','en'],['Daniela Pérez','(813) 555-0182','es'],['Ashley Moore','(727) 555-0129','en'],['Camila Ortiz','(813) 555-0175','es']];
 /* build all business data from a type. o: {name,area,color,feat,team:[names],sample} */
+const SAMPLE_ADDR='1234 S MacDill Ave, Tampa, FL 33629',SAMPLE_PHONE='(813) 555-0142';
+// the made-up contact details are only for sample data; real businesses saved by older versions may still carry them
+const realAddr=v=>v&&v!==SAMPLE_ADDR?v:'',realPhone=v=>v&&v!==SAMPLE_PHONE?v:'';
+const dropSampleContact=()=>{BRAND.address=realAddr(BRAND.address);BRAND.phone=realPhone(BRAND.phone)};
 function applyPreset(type,o={}){
  const P=PRESETS[type]?PRESETS[type]:PRESETS.salon;if(!PRESETS[type])type='salon';
- BRAND={type,name:o.name||P.sample,area:o.area??'South Tampa',color:o.color||P.color,address:'1234 S MacDill Ave, Tampa, FL 33629',phone:'(813) 555-0142',
+ BRAND={type,name:o.name||P.sample,area:o.area??'South Tampa',color:o.color||P.color,address:o.address||(o.sample===false?'':SAMPLE_ADDR),phone:o.phone||(o.sample===false?'':SAMPLE_PHONE),
   feat:o.feat?{...o.feat}:Object.fromEntries(FEATS.map(f=>[f,P.feat.includes(f)])),sample:o.sample!==false};
  HOURS=copyHours(o.hours||P.hours);
  CATS=P.cats.map(c=>({...c}));
@@ -782,7 +787,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v||0)));
 function toRows(){
  const cpId=(a)=>CLIENTS.find(c=>c.id===a.client)?.pk?.[a.pkgUsed.idx]?.id||null;
  return {
-  business:{type:curType(),name:(BRAND.name||'').trim()||'My business',area:BRAND.area||'',address:BRAND.address||'',phone:BRAND.phone||'',color:BRAND.color,
+  business:{type:curType(),name:(BRAND.name||'').trim()||'My business',area:BRAND.area||'',address:realAddr(BRAND.address),phone:realPhone(BRAND.phone),color:BRAND.color,
    features:Object.fromEntries(FEATS.map(f=>[f,on(f)])),hours:copyHours(HOURS),loyalty:{visits:clamp(LOY.n,3,20),pct:clamp(LOY.p,5,100)}},
   categories:CATS.map((c,i)=>({id:c.id,en:c.en||'',es:c.es||'',sort:i})),
   staff:STAFF.map((s,i)=>({id:s.id,name:s.name||'',color:s.c,sort:i,categoryIds:[...new Set(s.does||[])]})),
@@ -817,7 +822,7 @@ function clean(v,k=''){
 function fromState(s){
  s=clean(s);
  const b=s.business;
- BRAND={type:b.type,name:b.name,area:b.area,address:b.address,phone:b.phone,color:b.color,feat:{...noFeats(),...b.features},sample:false};
+ BRAND={type:b.type,name:b.name,area:b.area,address:realAddr(b.address),phone:realPhone(b.phone),color:b.color,feat:{...noFeats(),...b.features},sample:false};
  HOURS=copyHours(b.hours);LOY={n:b.loyalty.visits,p:b.loyalty.pct};
  CATS=s.categories.map(c=>({id:c.id,en:c.en,es:c.es}));
  STAFF=s.staff.map(x=>({id:x.id,name:x.name,c:x.color,does:[...x.categoryIds]}));
@@ -1076,7 +1081,7 @@ async function pubGift(to,from){
 function fromPublic(p){
  p=clean(p);
  const b=p.business;
- BRAND={type:b.type,name:b.name,area:b.area,address:b.address,phone:b.phone,color:b.color,feat:{...noFeats(),...b.features},sample:false};
+ BRAND={type:b.type,name:b.name,area:b.area,address:realAddr(b.address),phone:realPhone(b.phone),color:b.color,feat:{...noFeats(),...b.features},sample:false};
  HOURS=copyHours(b.hours);LOY=b.loyalty?{n:b.loyalty.visits,p:b.loyalty.pct}:{n:10,p:50};PS.dep=b.depositPct||0;
  CATS=p.categories.map(c=>({id:c.id,en:c.en,es:c.es}));
  STAFF=p.staff.map(x=>({id:x.id,name:x.name,c:x.color,does:[...x.categoryIds]}));
@@ -1096,7 +1101,7 @@ async function startCloud(auth){
  CL={...auth,last:null,busy:false,dirty:false,retry:0,list:auth.list||[]};
  const c=readJ('cita-cloud-v1');
  if(c?.data&&c.bid===CL.bid&&c.last){
-  ({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND}=c.data);HOURS=copyHours(HOURS);CL.last=unpackRows(c.last);
+  ({HOURS,CATS,STAFF,APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND}=c.data);HOURS=copyHours(HOURS);dropSampleContact();CL.last=unpackRows(c.last);
   renderAll();syncBadge();
   if(!CL.token){CL.expired=true;return}
   CL.dirty=!!diffRows(CL.last,snapRows());await push();await pull(false);
@@ -1227,6 +1232,7 @@ function renderSite(){
  $('#hLoc').textContent=[BRAND.area,...CATS.filter(c=>SVC.some(s=>s.cat===c.id)).map(c=>nm(c))].filter(Boolean).join(' · ');
  $('#hAddr').innerHTML=esc(BRAND.address||'').replace(/,\s*/,'<br>');
  $('#hPhone').textContent=BRAND.phone||'';
+ $('#visitBox').hidden=!BRAND.address&&!BRAND.phone;
  const shown=CATS.filter(c=>SVC.some(s=>s.cat===c.id));if(cat!=='all'&&!shown.some(c=>c.id===cat))cat='all';
  $('#catChips').innerHTML=[{id:'all'},...shown].map(c=>`<button class="chip" data-act="cat" data-v="${esc(c.id)}" aria-pressed="${cat===c.id}">${c.id==='all'?t('all'):esc(nm(c))}</button>`).join('');
  const inCart=(k,id)=>bk.cart.some(c=>c.k===k&&c.id===id);
@@ -1550,7 +1556,7 @@ function dWeb(){
   <div><h2>${t('brandH')}</h2><p class="small mute">${t('brandP')}</p>
    <label class="field">${t('bName')}<input id="br-name" value="${esc(BRAND.name)}"></label>
    <label class="field">${t('bArea')}<input id="br-area" value="${esc(BRAND.area)}"></label>
-   <div class="row2"><label class="field">${t('bAddr')}<input id="br-addr" value="${esc(BRAND.address||'')}"></label><label class="field">${t('bPhone')}<input id="br-phone" value="${esc(BRAND.phone||'')}"></label></div>
+   ${BRAND.address||BRAND.phone?'':`<p class="warn small">${t('noContact')}</p>`}<div class="row2"><label class="field">${t('bAddr')}<input id="br-addr" value="${esc(BRAND.address||'')}"></label><label class="field">${t('bPhone')}<input id="br-phone" value="${esc(BRAND.phone||'')}"></label></div>
    <div class="field">${t('bColor')}<div class="swatches">${SWATCH.map(c=>`<button class="sw" style="background:${c}" data-act="color" data-v="${c}" aria-pressed="${BRAND.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" id="br-color" value="${esc(BRAND.color)}" aria-label="${t('bColor')}"></div></div>
    <h3>${t('noWeb')}</h3><ul class="places"><li>${t('p1')}</li><li>${t('p2')}</li><li>${t('p3')}</li><li>${t('p4')}</li></ul>
    <h3>${t('qrH')}</h3><div id="qr">${esc(u.replace('https://',''))}</div>
@@ -1606,7 +1612,7 @@ function pickType(id){
  onb.hours=copyHours(onb.switching?HOURS:P.hours);
 }
 function openOnb(switching){
- onb={step:0,switching,keep:switching&&!isDemo(),first:!switching,type:null,name:switching?BRAND.name:'',area:switching?BRAND.area:'',color:switching?BRAND.color:null,colorSet:switching,team:[],feat:{},sample:switching?BRAND.sample!==false:true};
+ onb={step:0,switching,keep:switching&&!isDemo(),first:!switching,type:null,name:switching?BRAND.name:'',area:switching?BRAND.area:'',address:switching?realAddr(BRAND.address):'',phone:switching?realPhone(BRAND.phone):'',color:switching?BRAND.color:null,colorSet:switching,team:[],feat:{},sample:switching?BRAND.sample!==false:true};
  if(switching)pickType(curType());
  lastFocus=document.activeElement;
  ['.bar','#site','#dash'].forEach(s=>$(s).inert=true);
@@ -1628,6 +1634,8 @@ function renderOnb(){
   b=`<h2 id="onbT" tabindex="-1">${t('onbBizH')}</h2><p class="mute">${t('onbBizP')}</p>
   <label class="field">${t('bName')}<input id="onb-name" autocomplete="organization" placeholder="${esc(P.sample)}" value="${esc(onb.name)}"></label>
   <label class="field">${t('bArea')}<input id="onb-area" placeholder="South Tampa" value="${esc(onb.area)}"></label>
+  <div class="row2"><label class="field">${t('bAddr')}<input id="onb-addr" autocomplete="street-address" value="${esc(onb.address)}"></label><label class="field">${t('bPhone')}<input id="onb-phone" type="tel" autocomplete="tel" value="${esc(onb.phone)}"></label></div>
+  <p class="small mute">${t('contactP')}</p>
   <div class="field">${t('bColor')}<div class="swatches">${[...new Set([P.color,...SWATCH])].map(c=>`<button class="sw" style="background:${c}" data-act="ocolor" data-v="${c}" aria-pressed="${onb.color===c}" aria-label="${c}"></button>`).join('')}<input type="color" id="onb-color" value="${onb.color}" aria-label="${t('bColor')}"></div></div>
   <h3>${t('hrsH')}</h3><p class="small mute">${t('hrsP')}</p>${hoursEditor(onb.hours,'onb')}`;
  }else if(n===2){
@@ -1651,7 +1659,7 @@ const hasUpcoming=id=>APPTS.some(a=>a.staff===id&&a.kind!=='block'&&a.status==='
 // Clients, appointments, gift cards, photos and people stay, and so does any service somebody is still owed.
 function switchType(o){
  const P=PRESETS[o.type],same=o.type===curType();
- BRAND={...BRAND,type:o.type,name:o.name.trim()||BRAND.name,area:o.area.trim(),color:o.color,feat:{...o.feat}};
+ BRAND={...BRAND,type:o.type,name:o.name.trim()||BRAND.name,area:o.area.trim(),address:o.address.trim(),phone:o.phone.trim(),color:o.color,feat:{...o.feat}};
  HOURS=copyHours(o.hours);
  let fresh=CATS.map(c=>c.id);
  if(!same){
@@ -1692,7 +1700,7 @@ function finishOnb(){
  }
  if(onb.switching&&!confirm(t('switchAsk')))return;
  const o=onb,team=o.team.map(s=>s.trim()).filter(Boolean);
- applyPreset(o.type,{hours:o.hours,name:o.name.trim(),area:o.area.trim(),color:o.color,feat:o.feat,team,sample:o.sample});
+ applyPreset(o.type,{hours:o.hours,name:o.name.trim(),area:o.area.trim(),address:o.address.trim(),phone:o.phone.trim(),color:o.color,feat:o.feat,team,sample:o.sample});
  bk=freshBk();selAppt=null;sideForm=null;calDate=T;cat='all';
  if(o.first){mode='site';save()}else dtab='set';
  closeOnb();saveData();renderAll();scrollTo(0,0);
@@ -1847,7 +1855,7 @@ document.addEventListener('click',e=>{
  else if(act==='color'){BRAND.color=v;applyBrand();saveData();dWeb()}
  else if(act==='delPhoto'){const i=PHOTOS.findIndex(p=>p.id===idv(v)),p=PHOTOS[i];PHOTOS.splice(i,1);saveData();dWeb();toast(t('deleted'),()=>{PHOTOS.splice(i,0,p);saveData();dWeb()})}
  else if(act==='cli'){openCli=openCli===v?null:v;$('#cliList').innerHTML=cliRows(cliFilter())}
- else if(act==='resetDemo'){if(!isDemo()||!confirm(t('resetAsk')))return;applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,color:BRAND.color,feat:curFeat(),team:team().map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
+ else if(act==='resetDemo'){if(!isDemo()||!confirm(t('resetAsk')))return;applyPreset(curType(),{hours:HOURS,name:BRAND.name,area:BRAND.area,address:BRAND.address,phone:BRAND.phone,color:BRAND.color,feat:curFeat(),team:team().map(s=>s.name),sample:true});saveData();bk=freshBk();selAppt=null;sideForm=null;calDate=T;renderAll();toast(t('resetDone'))}
  else if(act==='onb')openOnb(true);
  else if(act==='otype'){pickType(v);renderOnb();$(`[data-act=otype][data-v=${v}]`)?.focus()}
  else if(act==='onext'){if(!onb.type)return;onb.step=Math.min(3,onb.step+1);renderOnb();$('#onbT')?.focus()}
@@ -1888,6 +1896,8 @@ document.addEventListener('input',e=>{
  else if(x.dataset.svc){const s=svc(x.dataset.svc);if(!s)return;const f=x.dataset.f;if(f==='price')s.price=Math.max(0,+x.value||0);else if(f==='dur'){if(x.value!=='')s.dur=Math.max(5,+x.value||5)}else s[f]=x.value;saveData()}
  else if(x.id==='onb-name')onb.name=x.value;
  else if(x.id==='onb-area')onb.area=x.value;
+ else if(x.id==='onb-addr')onb.address=x.value;
+ else if(x.id==='onb-phone')onb.phone=x.value;
  else if(x.id==='onb-color'){onb.color=x.value;onb.colorSet=true;applyBrandColor(x.value)}
  else if(x.dataset.oteam)onb.team[+x.dataset.oteam]=x.value;
  else if(x.dataset.stn){const st=STAFF.find(y=>y.id===x.dataset.stn);if(st&&x.value.trim()){st.name=x.value.trim();saveData()}}
@@ -1975,7 +1985,7 @@ const start=d=>{
    if(sv&&sv.APPTS&&sv.PKGS){({APPTS,SVC,BUN,PKGS,LOY,CLIENTS,GIFTS,PHOTOS,WAIT,BRAND,seq}=sv);if(sv.CATS)CATS=sv.CATS;if(sv.HOURS)HOURS=copyHours(sv.HOURS);STAFF=sv.STAFF||[{id:'ana',name:'Ana',c:'#ff5a3c',does:['nails']},{id:'carla',name:'Carla',c:'#138a92',does:['hair']},{id:'luz',name:'Luz',c:'#e3a008',does:['lash','nails']}]}
   }catch(e){}
  }
- ensureCats();
+ ensureCats();if(BRAND.sample===false)dropSampleContact();
  const auth=readJ('cita-cloud-auth');
  if(auth?.bid){startCloud(auth);return}
  renderAll();
