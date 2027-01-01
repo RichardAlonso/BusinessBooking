@@ -25,8 +25,12 @@ const COPY = {
     consoleTag: 'Founder Console', openApp: 'Open App', signOut: 'Sign out',
     gateEye: 'Founder Access', gateTitle: 'ListoBook Admin Console',
     gateDesc: 'Monitor every signed-up business, inspect live booking pages, run automated health diagnostics, and troubleshoot issues in Support Mode.',
-    email: 'Founder email', password: 'Password', apiServer: 'API Server',
+    email: 'Founder email or username', password: 'Password', apiServer: 'API Server',
     signInBtn: 'Sign in as Founder', signingIn: 'Signing in…',
+    newPass: 'Choose your password (8+ characters)', confirmPass: 'Confirm password',
+    setupCode: 'Setup code', setPassBtn: 'Set password & sign in', settingPass: 'Saving password…',
+    backToLogin: '← Back',
+    setupBanner: 'First-time login for {email} — choose your permanent founder password.',
     orTry: 'or try locally right now',
     sandboxTitle: 'Demo Sandbox (5 multi-vertical businesses)',
     sandboxDesc: 'Test health diagnostics, 1-click quick fixes, tenant edits, JSON backups, and Founder Support Mode without waiting for backend admin endpoints.',
@@ -52,7 +56,9 @@ const COPY = {
     emptyAudit: 'No founder support actions recorded in this session yet.',
     st_active: 'Active', st_paused: 'Paused', st_suspended: 'Suspended',
     h_healthy: 'Healthy', h_warning: 'Warning', h_critical: 'Critical',
-    errNeedCreds: 'Enter your founder email and password.',
+    errNeedCreds: 'Enter your founder email or username (e.g. rchrdalonso@gmail.com or admin0).',
+    errPassShort: 'Password must be at least 8 characters.',
+    errPassMatch: 'Passwords do not match.',
     errNeedServer: 'Enter a valid https:// API server URL.',
     errForbidden: 'Access denied (403). Your account does not have founder admin privileges.',
     errNotDeployed: 'Admin endpoints (/api/admin/businesses) are not deployed on this server yet. See docs/admin-api.md or launch the Demo Sandbox below.',
@@ -64,8 +70,12 @@ const COPY = {
     consoleTag: 'Consola Fundador', openApp: 'Abrir App', signOut: 'Salir',
     gateEye: 'Acceso Fundador', gateTitle: 'Consola Admin de ListoBook',
     gateDesc: 'Supervisa cada negocio registrado, inspecciona sus páginas en vivo, ejecuta diagnósticos automáticos y resuelve problemas en Modo Soporte.',
-    email: 'Correo fundador', password: 'Contraseña', apiServer: 'Servidor API',
+    email: 'Correo o usuario fundador', password: 'Contraseña', apiServer: 'Servidor API',
     signInBtn: 'Entrar como Fundador', signingIn: 'Entrando…',
+    newPass: 'Elige tu contraseña (8+ caracteres)', confirmPass: 'Confirmar contraseña',
+    setupCode: 'Código de configuración', setPassBtn: 'Guardar contraseña y entrar', settingPass: 'Guardando contraseña…',
+    backToLogin: '← Volver',
+    setupBanner: 'Primer inicio de sesión para {email} — elige tu contraseña permanente de fundador.',
     orTry: 'o pruébalo localmente ahora mismo',
     sandboxTitle: 'Sandbox Demo (5 negocios multi-rubro)',
     sandboxDesc: 'Prueba diagnósticos, arreglos en 1 clic, ediciones de negocio, respaldos JSON y Modo Soporte sin esperar el backend admin.',
@@ -91,7 +101,9 @@ const COPY = {
     emptyAudit: 'Aún no hay acciones de soporte registradas en esta sesión.',
     st_active: 'Activo', st_paused: 'Pausado', st_suspended: 'Suspendido',
     h_healthy: 'Saludable', h_warning: 'Alerta', h_critical: 'Crítico',
-    errNeedCreds: 'Ingresa tu correo y contraseña de fundador.',
+    errNeedCreds: 'Ingresa tu correo o usuario fundador (ej. rchrdalonso@gmail.com o admin0).',
+    errPassShort: 'La contraseña debe tener al menos 8 caracteres.',
+    errPassMatch: 'Las contraseñas no coinciden.',
     errNeedServer: 'Ingresa una URL válida de servidor API (https://...).',
     errForbidden: 'Acceso denegado (403). Tu cuenta no tiene permisos de fundador admin.',
     errNotDeployed: 'Los endpoints admin (/api/admin/businesses) aún no están desplegados en este servidor. Revisa docs/admin-api.md o usa el Sandbox Demo.',
@@ -913,6 +925,46 @@ function launchDemo() {
   renderAll();
 }
 
+let pendingSetup = null; // { identifier, email, apiUrl, requiresSetupCode }
+
+function showSetupForm(info) {
+  pendingSetup = info;
+  $('#adminLoginForm').hidden = true;
+  $('#adminSetupForm').hidden = false;
+  $('#ad-setup-banner').textContent = trf('setupBanner', { email: info.email });
+  $('#ad-code-wrap').hidden = !info.requiresSetupCode;
+  $('#ad-new-pass').value = '';
+  $('#ad-new-pass2').value = '';
+  $('#ad-setup-code').value = '';
+  $('#ad-setup-err').hidden = true;
+  $('#ad-new-pass').focus();
+}
+
+function hideSetupForm() {
+  pendingSetup = null;
+  $('#adminSetupForm').hidden = true;
+  $('#adminLoginForm').hidden = false;
+  $('#ad-setup-err').hidden = true;
+}
+
+async function completeLiveLogin(token, email, apiUrl, showErr) {
+  session = { mode: 'live', token, email, apiUrl };
+  const dir = await fetchLiveDirectory();
+  if (!dir.ok) {
+    session = null;
+    if (dir.status === 403 || dir.status === 401) showErr(tr('errForbidden'));
+    else if (dir.status === 404) showErr(tr('errNotDeployed'));
+    else showErr(dir.message || tr('errNet'));
+    return false;
+  }
+  hideSetupForm();
+  saveSession();
+  loadAudit();
+  if (tenants.length) selectedId = tenants[0].id;
+  renderAll();
+  return true;
+}
+
 async function handleLogin(e) {
   e.preventDefault();
   const errEl = $('#ad-err');
@@ -924,7 +976,7 @@ async function handleLogin(e) {
   const showErr = msg => { errEl.textContent = msg; errEl.hidden = false; };
   errEl.hidden = true;
 
-  if (!email || !password) { showErr(tr('errNeedCreds')); return; }
+  if (!email) { showErr(tr('errNeedCreds')); return; }
   if (!/^https?:\/\/\S+$/.test(apiUrl)) { showErr(tr('errNeedServer')); return; }
 
   btn.disabled = true;
@@ -937,31 +989,65 @@ async function handleLogin(e) {
       cache: 'no-cache'
     });
     const loginBody = await loginRes.json().catch(() => null);
+    if (loginRes.status === 428 && loginBody?.error === 'password_setup_required') {
+      showSetupForm({
+        identifier: email,
+        email: loginBody.email || email,
+        apiUrl,
+        requiresSetupCode: !!loginBody.requiresSetupCode
+      });
+      return;
+    }
     if (!loginRes.ok || !loginBody?.token) {
       showErr(loginBody?.message || tr('errNet'));
       return;
     }
 
-    session = { mode: 'live', token: loginBody.token, email: loginBody.user?.email || email, apiUrl };
-    const dir = await fetchLiveDirectory();
-    if (!dir.ok) {
-      session = null;
-      if (dir.status === 403 || dir.status === 401) showErr(tr('errForbidden'));
-      else if (dir.status === 404) showErr(tr('errNotDeployed'));
-      else showErr(dir.message || tr('errNet'));
-      return;
-    }
-
-    saveSession();
-    loadAudit();
-    if (tenants.length) selectedId = tenants[0].id;
-    renderAll();
+    await completeLiveLogin(loginBody.token, loginBody.user?.email || email, apiUrl, showErr);
   } catch {
     session = null;
     showErr(tr('errNet'));
   } finally {
     btn.disabled = false;
     btn.textContent = tr('signInBtn');
+  }
+}
+
+async function handleSetupPassword(e) {
+  e.preventDefault();
+  if (!pendingSetup) return;
+  const errEl = $('#ad-setup-err');
+  const btn = $('#ad-setup-submit');
+  const p1 = $('#ad-new-pass')?.value || '';
+  const p2 = $('#ad-new-pass2')?.value || '';
+  const setupCode = $('#ad-setup-code')?.value || '';
+  const showErr = msg => { errEl.textContent = msg; errEl.hidden = false; };
+  errEl.hidden = true;
+
+  if (p1.length < 8) { showErr(tr('errPassShort')); return; }
+  if (p1 !== p2) { showErr(tr('errPassMatch')); return; }
+
+  btn.disabled = true;
+  btn.textContent = tr('settingPass');
+  try {
+    const res = await fetch(`${pendingSetup.apiUrl}/api/auth/setup-password`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: pendingSetup.identifier, password: p1, setupCode }),
+      cache: 'no-cache'
+    });
+    const body = await res.json().catch(() => null);
+    if (!res.ok || !body?.token) {
+      showErr(body?.issues?.[0]?.message || body?.message || tr('errNet'));
+      return;
+    }
+    await completeLiveLogin(body.token, body.user?.email || pendingSetup.email, pendingSetup.apiUrl, showErr);
+  } catch {
+    session = null;
+    showErr(tr('errNet'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = tr('setPassBtn');
   }
 }
 
@@ -975,7 +1061,8 @@ document.addEventListener('click', async e => {
   if (act === 'lang') { lang = v === 'es' ? 'es' : 'en'; saveUI(); renderAll(); }
   else if (act === 'theme') { theme = theme === 'dark' ? 'light' : 'dark'; saveUI(); applyTheme(); }
   else if (act === 'launchDemo') { launchDemo(); }
-  else if (act === 'signOut') { session = null; saveSession(); tenants = []; selectedId = null; renderAll(); }
+  else if (act === 'cancelSetup') { hideSetupForm(); }
+  else if (act === 'signOut') { session = null; saveSession(); tenants = []; selectedId = null; hideSetupForm(); renderAll(); }
   else if (act === 'pill') { filterPill = v; renderFilters(); renderDirectory(); renderInspector(); }
   else if (act === 'select') { selectedId = v; renderDirectory(); renderInspector(); }
   else if (act === 'quickFix') { await handleQuickFix(v); }
@@ -1026,6 +1113,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('submit', e => {
   if (e.target.id === 'adminLoginForm') handleLogin(e);
+  else if (e.target.id === 'adminSetupForm') handleSetupPassword(e);
   else if (e.target.id === 'tenantEditForm') { e.preventDefault(); handleSaveEdit(); }
 });
 
