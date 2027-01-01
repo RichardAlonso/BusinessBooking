@@ -48,11 +48,11 @@
     <form id="adminLoginForm" novalidate>
       <label class="afield">
         <span data-ai="email">Founder email or username</span>
-        <input id="ad-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="rchrdalonso@gmail.com or admin0" required>
+        <input id="ad-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required>
       </label>
       <label class="afield">
         <span data-ai="password">Password</span>
-        <input id="ad-pass" type="password" autocomplete="current-password" placeholder="Leave blank on first login">
+        <input id="ad-pass" type="password" autocomplete="current-password" placeholder="••••••••">
       </label>
       <details class="aserver">
         <summary data-ai="apiServer">API Server</summary>
@@ -63,6 +63,7 @@
       <div id="ad-err" class="aerr" role="alert" hidden></div>
       <div class="gacts">
         <button id="ad-submit" type="submit" class="abtn" data-ai="signInBtn">Sign in as Founder</button>
+        <button type="button" class="abtn outline" data-aact="openSetup" data-ai="useCode">Set or reset password</button>
       </div>
     </form>
 
@@ -76,9 +77,10 @@
         <span data-ai="confirmPass">Confirm password</span>
         <input id="ad-new-pass2" type="password" autocomplete="new-password" minlength="8" placeholder="••••••••" required>
       </label>
-      <label class="afield" id="ad-code-wrap" hidden>
+      <label class="afield" id="ad-code-wrap">
         <span data-ai="setupCode">Setup code</span>
-        <input id="ad-setup-code" type="password" autocomplete="off" placeholder="One-time setup code">
+        <input id="ad-setup-code" type="password" autocomplete="off" placeholder="ADMIN_SETUP_CODE" required>
+        <span class="asmall gmute" data-ai="setupCodeHelp">Find it in Render: your API service → Environment → ADMIN_SETUP_CODE.</span>
       </label>
       <div id="ad-setup-err" class="aerr" role="alert" hidden></div>
       <div class="gacts" style="display:flex;gap:8px;flex-direction:column">
