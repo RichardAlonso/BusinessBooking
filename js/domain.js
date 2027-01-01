@@ -42,7 +42,8 @@ export function serverPricing(est, q, { clientName = null, promoCode = null, wan
   const usd = c => (+c || 0) / 100;
   const total = usd(q.totalCents);
   // A package costs more than the single visit, so a total that did not rise means it was not added.
-  const bought = !!(wantBuyPkg && est.buyPkgOpt && total > est.subtotal);
+  // (A server that prices packages says so directly.)
+  const bought = !!(wantBuyPkg && est.buyPkgOpt && (q.packageBought !== undefined ? q.packageBought : total > est.subtotal));
   const promoAmt = usd(q.promoCents);
   return {
     ...est,
