@@ -106,7 +106,7 @@ function canSelfChange(a) {
 }
 
 const slug = () => (BRAND?.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '') || 'mybusiness';
-const bookUrl = () => (CL?.slug ? pubUrl(CL.slug) : `https://cita.app/${slug()}`);
+const bookUrl = () => (CL?.slug ? pubUrl(CL.slug) : `https://listobook.com/${SUP?.slug || slug()}`);
 function directUrl(params) {
   const base = bookUrl();
   const q = new URLSearchParams(params).toString();
@@ -266,11 +266,16 @@ const rid = p => {
 };
 const QS = new URLSearchParams(location.search);
 const PUB = QS.get('b');
+const SUPPORT_BID = QS.get('support_bid');
+const SUPPORT_DEMO = QS.get('support_demo');
+const SUPPORT_PREVIEW = QS.get('support_preview');
 const EMBED = QS.get('embed') === '1';
 if (EMBED) document.body.classList.add('embed');
 const linkApi = safeApiUrl(QS.get('api') || '', location.origin);
 try { localStorage.removeItem('cita-api'); } catch {}
+let SUP = null;
 const apiBase = () => {
+  if (SUP?.kind === 'live' && SUP.apiUrl) return SUP.apiUrl;
   if (PUB) return linkApi || DEFAULT_API;
   try { return localStorage.getItem('cita-server') || DEFAULT_API; } catch { return DEFAULT_API; }
 };
@@ -428,10 +433,11 @@ const unpackRows = o => o && Object.fromEntries(Object.entries(o).map(([k, v]) =
 
 /* sync loop */
 function saveAuth() {
+  if (CL?.support) return;
   try { localStorage.setItem('cita-cloud-auth', JSON.stringify({ token: CL.token, user: CL.user, bid: CL.bid, slug: CL.slug, list: CL.list })); } catch {}
 }
 function cacheCloud() {
-  if (!CL) return;
+  if (!CL || CL.support) return;
   saveAuth();
   try {
     localStorage.setItem('cita-cloud-v1', JSON.stringify({
@@ -452,7 +458,8 @@ async function push() {
   CL.busy = CL.dirty = true; syncBadge();
   let r;
   const later = () => { CL.busy = false; CL.offline = true; syncBadge(); clearTimeout(CL.timer); CL.timer = setTimeout(push, Math.min(60000, 2000 * 2 ** (CL.retry++))); };
-  try { r = await api('POST', `/businesses/${CL.bid}/sync`, body); } catch { return later(); }
+  const syncPath = CL.support ? `/admin/businesses/${CL.bid}/sync` : `/businesses/${CL.bid}/sync`;
+  try { r = await api('POST', syncPath, body); } catch { return later(); }
   if (r.status >= 500 || r.status === 429 || r.status === 408) return later();
   CL.busy = false; CL.offline = false; CL.retry = 0;
   if (r.status === 401) return expired();
@@ -473,10 +480,11 @@ async function pull(force) {
   if (!CL?.token || !CL.bid) return;
   if (!force && (CL.busy || CL.dirty)) return;
   let r;
-  try { r = await api('GET', `/businesses/${CL.bid}/state`); } catch { CL.offline = true; syncBadge(); return; }
+  const statePath = CL.support ? `/admin/businesses/${CL.bid}/state` : `/businesses/${CL.bid}/state`;
+  try { r = await api('GET', statePath); } catch { CL.offline = true; syncBadge(); return; }
   CL.offline = false; syncBadge();
   if (r.status === 401) return expired();
-  if (r.status !== 200) { if (r.status === 404) { toast(t('bizGone')); signOut(); } return; }
+  if (r.status !== 200) { if (r.status === 404) { toast(t('bizGone')); if (!CL.support) signOut(); } return; }
   if (!force && (CL.busy || CL.dirty)) return;
   const raw = JSON.stringify(r.body);
   if (!force && (raw === CL.raw || uiBusy())) return;
@@ -1968,7 +1976,7 @@ function dWeb() {
   const safeColor = /^#[0-9a-f]{3,8}$/i.test(BRAND.color || '') ? BRAND.color : '#9b6b4a';
   const safeU = esc(u), safeTitle = esc(tf('bookWith', { name: BRAND.name }));
   const embedSrc = CL?.slug ? `${u}${u.includes('?') ? '&' : '?'}embed=1` : `${u}/book?embed=1`;
-  const widgetScriptUrl = location.protocol.startsWith('http') ? new URL('./widget.js', location.href).href : 'https://cita.app/widget.js';
+  const widgetScriptUrl = location.protocol.startsWith('http') ? new URL('./widget.js', location.href).href : 'https://listobook.com/widget.js';
   const codes = {
     btn: `<a href="${safeU}" target="_blank" rel="noopener"\n   style="background:${safeColor};color:${fg};padding:14px 28px;\n   border-radius:999px;font-weight:700;text-decoration:none">\n  ${esc(t('bookNow'))}\n</a>`,
     embed: `<iframe src="${esc(embedSrc)}" width="100%" height="780"\n  style="border:0" title="${safeTitle}"></iframe>`,
@@ -2315,19 +2323,48 @@ function toast(text, undo) {
   toastT = setTimeout(() => { el.hidden = true; undoFn = null; }, 6000);
 }
 function save() {
+  if (SUP) return;
   try {
     localStorage.setItem('cita-ui', JSON.stringify({ L, mode, calView: calViewSet ? calView : null, themePreset, themeMode, clientUser, cancelH, intakeOn, commMap, REVIEWS, FAQS, brandCopy }));
   } catch {}
 }
-const isDemo = () => !CL && !PUB && BRAND.sample !== false;
+const isDemo = () => !CL && !PUB && !SUP && BRAND.sample !== false;
 let localBad = false, cacheBad = false;
 
 function serializeLocalPhotos() {
   // Store lightweight metadata in localStorage when image is backed by IndexedDB
   return PHOTOS.map(p => (p.hasDbImg ? { id: p.id, hasDbImg: true, staff: p.staff, cap: p.cap } : p));
 }
+function saveSupportDemoState() {
+  if (SUP?.kind !== 'demo') return;
+  try {
+    const raw = JSON.parse(sessionStorage.getItem('listobook-admin-demo-tenants') || '[]');
+    if (!Array.isArray(raw)) return;
+    const idx = raw.findIndex(x => x.id === SUP.bid);
+    if (idx < 0) return;
+    const rows = toRows();
+    rows.business.slug = raw[idx].slug;
+    raw[idx].state = rows;
+    raw[idx].lastSyncAt = new Date().toISOString();
+    sessionStorage.setItem('listobook-admin-demo-tenants', JSON.stringify(raw));
+    const logs = JSON.parse(sessionStorage.getItem('listobook-admin-audit') || '[]');
+    if (Array.isArray(logs)) {
+      logs.unshift({
+        id: 'aud_' + Date.now(),
+        adminEmail: SUP.email || 'founder@listobook.com',
+        businessName: rows.business.name || raw[idx].slug,
+        action: 'support_edit',
+        detail: 'Modified business settings/data in Founder Support Mode.',
+        createdAt: new Date().toISOString()
+      });
+      if (logs.length > 60) logs.length = 60;
+      sessionStorage.setItem('listobook-admin-audit', JSON.stringify(logs));
+    }
+  } catch {}
+}
 function saveData() {
   if (PUB) return true;
+  if (SUP?.kind === 'demo') { saveSupportDemoState(); return true; }
   if (CL) { globalize(); cloudChanged(); return true; }
   try {
     localStorage.setItem('cita-data-v1', JSON.stringify({
@@ -2421,6 +2458,28 @@ function closeModal() {
   renderCartBar(); if (mode === 'dash') renderDash();
 }
 
+function renderSupportBanner() {
+  const el = $('#supportBanner');
+  if (!el) return;
+  if (!SUP) { el.hidden = true; return; }
+  const tag = SUP.kind === 'demo' ? t('supDemoTag') : t('supTag');
+  const label = SUP.preview
+    ? tf('supPreviewing', { name: BRAND?.name || SUP.slug || SUP.bid })
+    : tf('supManaging', { name: BRAND?.name || SUP.slug || SUP.bid });
+  const slugTxt = SUP.slug ? ` (${SUP.slug})` : '';
+  el.innerHTML = `
+    <div class="sb-l">
+      <span class="sb-tag">${esc(tag)}</span>
+      <strong>${esc(label)}${esc(slugTxt)}</strong>
+    </div>
+    <div class="sb-acts">
+      <a class="sb-pri" href="./admin.html?bid=${encodeURIComponent(SUP.bid)}">${esc(t('supBackAdmin'))}</a>
+      <button type="button" data-act="exitSupport">${esc(t('supExit'))}</button>
+    </div>
+  `;
+  el.hidden = false;
+}
+
 function renderAll() {
   document.documentElement.lang = L; applyBrand(); updateInstallBtn();
   document.querySelectorAll('[data-i]').forEach(e => { e.textContent = t(e.dataset.i); });
@@ -2433,6 +2492,7 @@ function renderAll() {
   $('#moreClose')?.setAttribute('aria-label', t('close'));
   document.querySelectorAll('[data-i=sample]').forEach(e => { e.hidden = BRAND.sample === false; });
   document.querySelectorAll('[data-act=resetDemo]').forEach(e => { e.hidden = !isDemo(); });
+  renderSupportBanner();
   renderSite(); if (mode === 'dash') renderDash();
   renderOnb(); renderCartBar(); syncOverlays(); syncBadge(); renderAcct();
   if (!$('#drawerBg').hidden) renderWallet();
@@ -2442,7 +2502,7 @@ function downloadIcs(a) {
   const s = STAFF.find(x => x.id === a.staff);
   const dt = m => { const d = parse(a.date); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`; };
   const clr = v => String(v || '').replace(/[\r\n]+/g, ' ').replace(/([,;\\])/g, '\\$1');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cita//Salon Booking//EN', 'BEGIN:VEVENT', `UID:cita-${a.id}@cita.app`, `DTSTART:${dt(a.start)}`, `DTEND:${dt(a.start + a.dur)}`, `SUMMARY:${clr(BRAND.name + ' — ' + apptName(a))}`, `LOCATION:${clr(BRAND.address || BRAND.area)}`, `DESCRIPTION:${clr(t('with') + ' ' + (s?.name || ''))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ListoBook//Business Booking//EN', 'BEGIN:VEVENT', `UID:listobook-${a.id}@listobook.com`, `DTSTART:${dt(a.start)}`, `DTEND:${dt(a.start + a.dur)}`, `SUMMARY:${clr(BRAND.name + ' — ' + apptName(a))}`, `LOCATION:${clr(BRAND.address || BRAND.area)}`, `DESCRIPTION:${clr(t('with') + ' ' + (s?.name || ''))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
   const lk = document.createElement('a'); lk.href = url; lk.download = `${slug()}-${a.date}.ics`;
   document.body.appendChild(lk); lk.click(); lk.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -2493,6 +2553,7 @@ document.addEventListener('click', e => {
   const v = b.dataset.v, act = b.dataset.act;
 
   if (act === 'mode') { closeModal(); closeWallet(); closeCmd(); mode = v; save(); renderAll(); scrollTo(0, 0); }
+  else if (act === 'exitSupport') { location.href = './index.html'; }
   else if (act === 'lang') { L = v; save(); renderAll(); }
   else if (act === 'cycleTheme') { themeMode = themeMode === 'auto' ? 'light' : themeMode === 'light' ? 'dark' : 'auto'; save(); applyThemeMode(); }
   else if (act === 'installApp') {
@@ -3094,11 +3155,61 @@ matchMedia('(max-width:860px)').addEventListener?.('change', () => {
 });
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change', () => { if (themeMode === 'auto') applyThemeMode(); });
 
+async function startSupportLive(bid) {
+  let s = null;
+  try { s = JSON.parse(sessionStorage.getItem('listobook-admin-session') || 'null'); } catch {}
+  if (!s?.token) {
+    renderAll();
+    toast(t('supNoSession'));
+    return;
+  }
+  SUP = { kind: 'live', bid, slug: null, preview: false, email: s.email || 'founder', apiUrl: s.apiUrl || DEFAULT_API };
+  CL = { token: s.token, user: { email: s.email || 'founder' }, bid, slug: null, last: null, busy: false, dirty: false, retry: 0, list: [], support: true };
+  mode = 'dash';
+  veil(true);
+  await pull(true);
+  veil(false);
+  SUP.slug = CL.slug;
+  document.title = `Support · ${BRAND?.name || bid} — ListoBook`;
+  renderAll();
+}
+
+function startSupportDemo(bid, isPreview) {
+  let list = null;
+  let s = null;
+  try { list = JSON.parse(sessionStorage.getItem('listobook-admin-demo-tenants') || 'null'); } catch {}
+  try { s = JSON.parse(sessionStorage.getItem('listobook-admin-session') || 'null'); } catch {}
+  const tenant = Array.isArray(list) ? list.find(x => x.id === bid) : null;
+  if (!tenant?.state) {
+    location.href = './admin.html?demo=1';
+    return;
+  }
+  SUP = { kind: 'demo', bid: tenant.id, slug: tenant.slug, preview: isPreview, email: s?.email || 'founder@listobook.com', apiUrl: DEFAULT_API };
+  fromState(tenant.state);
+  mode = isPreview ? 'site' : 'dash';
+  document.title = `${isPreview ? 'Preview' : 'Support'} · ${BRAND?.name || tenant.slug} — ListoBook`;
+  renderAll();
+}
+
 function start() {
   if (PUB) {
     try { const u = JSON.parse(localStorage.getItem('cita-ui') || '{}'); if (u.L) L = u.L; if (u.themeMode) themeMode = u.themeMode; } catch {}
     if (QS.get('lang') === 'es') L = 'es';
     startPublic();
+    return;
+  }
+  if (SUPPORT_DEMO || SUPPORT_PREVIEW) {
+    try { const u = JSON.parse(localStorage.getItem('listobook-admin-ui') || '{}'); if (u.lang === 'es' || u.lang === 'en') L = u.lang; } catch {}
+    if (QS.get('lang') === 'es') L = 'es';
+    if (QS.get('lang') === 'en') L = 'en';
+    startSupportDemo(SUPPORT_DEMO || SUPPORT_PREVIEW, !!SUPPORT_PREVIEW);
+    return;
+  }
+  if (SUPPORT_BID) {
+    try { const u = JSON.parse(localStorage.getItem('listobook-admin-ui') || '{}'); if (u.lang === 'es' || u.lang === 'en') L = u.lang; } catch {}
+    if (QS.get('lang') === 'es') L = 'es';
+    if (QS.get('lang') === 'en') L = 'en';
+    startSupportLive(SUPPORT_BID);
     return;
   }
   let firstRun = false;

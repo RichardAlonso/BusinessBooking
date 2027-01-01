@@ -1,4 +1,4 @@
-// Pure, DOM-free domain engine for BusinessBooking ("Cita").
+// Pure, DOM-free domain engine for BusinessBooking ("ListoBook").
 // All functions here are deterministic and directly unit-testable in Node (`node --test`).
 
 export const BUF = 10;

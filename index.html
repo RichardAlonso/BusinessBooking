@@ -6,14 +6,14 @@
 <meta name="theme-color" id="themeMeta" content="#1e1916">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cita">
+<meta name="apple-mobile-web-app-title" content="ListoBook">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<title>Cita — Business Booking Platform</title>
-<meta name="description" content="Bilingual English and Spanish appointment booking platform with conversion funnels, promo codes, referrals, per-staff shift schedules, CRM, POS closeouts, and embeddable booking widget.">
+<title>ListoBook — Business Booking Platform</title>
+<meta name="description" content="ListoBook — Bilingual English and Spanish appointment booking platform with conversion funnels, promo codes, referrals, per-staff shift schedules, CRM, POS closeouts, and embeddable booking widget.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><span class="dmark" aria-hidden="true">C</span>Cita <small data-i="proto">Prototype</small></div>
+  <div class="brand"><img class="bicon" src="./icon.svg" width="22" height="22" alt="" aria-hidden="true">ListoBook <small data-i="proto">Prototype</small></div>
   <div class="seg" role="group" id="g-view" aria-label="View">
     <button id="m-site" data-act="mode" data-v="site"><span class="lg" data-i="mSite">Client website</span><span class="sh" data-i="mSiteS">Website</span></button>
     <button id="m-dash" data-act="mode" data-v="dash"><span class="lg" data-i="mDash">Business dashboard</span><span class="sh" data-i="mDashS">Dashboard</span></button>
@@ -36,6 +36,7 @@
     <button id="acctBtn" class="acctb" data-act="acct" data-st="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.2-9.86A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8z"/></svg><span id="acctL">Cloud sync</span></button>
   </div>
 </header>
+<div id="supportBanner" class="support-bar" role="status" hidden></div>
 <div id="saveWarn" class="swarn" role="alert" hidden></div>
 
 <main id="site">
@@ -202,7 +203,7 @@
       </nav>
       <div class="dside-foot">
         <span class="mute" data-i="link">Your booking link</span>
-        <div class="slink"><b id="slugT">cita.app/bellastudio</b><button class="cp" data-act="copy" data-v="link" data-i="copy">Copy</button></div>
+        <div class="slink"><b id="slugT">listobook.com/bellastudio</b><button class="cp" data-act="copy" data-v="link" data-i="copy">Copy</button></div>
         <button class="resetb" data-act="resetDemo" data-i="resetDemo">Reset demo data</button>
       </div>
     </aside>

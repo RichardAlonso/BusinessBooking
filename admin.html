@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1e1916">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<title>ListoBook — Founder Admin Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/admin.css">
+</head>
+<body>
+<header class="abar">
+  <div class="abrand">
+    <img src="./icon.svg" width="26" height="26" alt="" aria-hidden="true">
+    <span class="aname">ListoBook</span>
+    <span class="atag" data-ai="consoleTag">Founder Console</span>
+  </div>
+  <div class="abar-r">
+    <span id="modePill" class="mpill" hidden></span>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="al-en" data-aact="lang" data-v="en" aria-pressed="true">EN</button>
+      <button id="al-es" data-aact="lang" data-v="es" aria-pressed="false">ES</button>
+    </div>
+    <button id="aThemeBtn" class="abtn-ghost" data-aact="theme" aria-label="Toggle theme">◐</button>
+    <a class="abtn-ghost" href="./index.html" data-ai="openApp">Open App</a>
+    <button id="aSignOut" class="abtn-ghost" data-aact="signOut" hidden data-ai="signOut">Sign out</button>
+  </div>
+</header>
+
+<!-- Login / Sandbox Gate -->
+<main id="gate" class="gate">
+  <section class="gcard">
+    <div class="ghead">
+      <img src="./icon.svg" width="48" height="48" alt="ListoBook">
+      <div>
+        <span class="eyebrow" data-ai="gateEye">Founder Access</span>
+        <h1 data-ai="gateTitle">ListoBook Admin Console</h1>
+      </div>
+    </div>
+    <p class="gmute" data-ai="gateDesc">Monitor every signed-up business, inspect live booking pages, run automated health diagnostics, and troubleshoot issues in Support Mode.</p>
+
+    <form id="adminLoginForm" novalidate>
+      <label class="afield">
+        <span data-ai="email">Founder email</span>
+        <input id="ad-email" type="email" autocomplete="email" inputmode="email" placeholder="founder@listobook.com" required>
+      </label>
+      <label class="afield">
+        <span data-ai="password">Password</span>
+        <input id="ad-pass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </label>
+      <details class="aserver">
+        <summary data-ai="apiServer">API Server</summary>
+        <label class="afield">
+          <input id="ad-api" type="url" inputmode="url" autocomplete="off" placeholder="https://cita-api.onrender.com">
+        </label>
+      </details>
+      <div id="ad-err" class="aerr" role="alert" hidden></div>
+      <div class="gacts">
+        <button id="ad-submit" type="submit" class="abtn" data-ai="signInBtn">Sign in as Founder</button>
+      </div>
+    </form>
+
+    <div class="gdiv"><span data-ai="orTry">or try locally right now</span></div>
+
+    <div class="gsandbox">
+      <div>
+        <strong data-ai="sandboxTitle">Demo Sandbox (5 multi-vertical businesses)</strong>
+        <p class="asmall gmute" data-ai="sandboxDesc">Test health diagnostics, 1-click quick fixes, tenant edits, JSON backups, and Founder Support Mode without waiting for backend admin endpoints.</p>
+      </div>
+      <button type="button" class="abtn gold" data-aact="launchDemo" data-ai="launchDemo">Launch Demo Sandbox</button>
+    </div>
+
+    <p class="asmall gmute gfoot" data-ai="apiHint">Backend setup guide: <code>docs/admin-api.md</code></p>
+  </section>
+</main>
+
+<!-- Main Admin Workspace -->
+<main id="console" class="console" hidden>
+  <div id="demoNotice" class="dnotice" hidden>
+    <span data-ai="demoBanner">Sandbox Mode — changes stay in this browser session (including Support Mode edits).</span>
+    <div class="dnotice-acts">
+      <button class="abtn-xs" data-aact="resetDemo" data-ai="resetDemo">Reset sandbox</button>
+    </div>
+  </div>
+
+  <!-- Platform KPI Strip -->
+  <section class="kpis" id="kpiStrip" aria-label="Platform metrics"></section>
+
+  <!-- Filters & Search -->
+  <section class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="qInput" type="search" autocomplete="off" placeholder="Search business, slug, owner email, city…">
+    </div>
+    <div class="pills" id="filterPills" role="group" aria-label="Filter businesses"></div>
+    <div class="tool-r">
+      <select id="vertFilter" aria-label="Vertical"></select>
+      <button class="abtn-ghost-dark" id="refreshBtn" data-aact="refresh" data-ai="refresh">↻ Refresh</button>
+    </div>
+  </section>
+
+  <!-- Split Workspace: Directory + Troubleshooting Inspector -->
+  <section class="workspace">
+    <div class="dir-col">
+      <div class="col-hd">
+        <h2 data-ai="dirTitle">Signed-up businesses</h2>
+        <span id="dirCount" class="acount">0</span>
+      </div>
+      <div id="tenantList" class="tlist"></div>
+    </div>
+
+    <aside class="insp-col" id="inspector" aria-label="Business inspector & troubleshooting"></aside>
+  </section>
+
+  <!-- Recent Founder Audit Log -->
+  <section class="audit-sec">
+    <div class="col-hd">
+      <h2 data-ai="auditTitle">Support &amp; Troubleshooting Audit Log</h2>
+      <button class="abtn-xs" data-aact="clearAudit" id="clearAuditBtn" data-ai="clearLog">Clear session log</button>
+    </div>
+    <div id="auditList" class="audit-list"></div>
+  </section>
+</main>
+
+<div id="aToast" class="atoast" role="status" hidden></div>
+
+<script type="module" src="./js/admin.js"></script>
+</body>
+</html>

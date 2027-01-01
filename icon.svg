@@ -1,6 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1e1916"/>
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#c6a065" stroke-opacity="0.28" stroke-width="6"/>
-  <circle cx="384" cy="136" r="24" fill="#c6a065"/>
-  <text x="246" y="346" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="310" font-style="italic" font-weight="600" fill="#faf7f2">C</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ListoBook">
+  <defs>
+    <linearGradient id="lbBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#251f1b"/>
+      <stop offset="100%" stop-color="#191512"/>
+    </linearGradient>
+    <linearGradient id="lbFold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b47e56"/>
+      <stop offset="100%" stop-color="#8c5c3b"/>
+    </linearGradient>
+    <linearGradient id="lbGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d4b073"/>
+      <stop offset="100%" stop-color="#b58d51"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Espresso charcoal rounded tile -->
+  <rect width="512" height="512" rx="112" fill="url(#lbBg)"/>
+  <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="#c6a065" stroke-opacity="0.18" stroke-width="2"/>
+
+  <!-- Serif L: upper crown above the page fold -->
+  <path fill="#faf7f2" d="M148 118 H266 V127 C248 128 238 134 226 146 L183 189 V152 C183 135 174 128 148 127 Z"/>
+
+  <!-- Brushed bronze folded page corner -->
+  <path fill="url(#lbFold)" d="M254 127 C236 131 229 144 229 162 V170 C229 177 224 180 216 180 H202 C192 180 186 185 183 194 C183 185 187 177 195 169 L227 137 C235 130 244 127 254 127 Z"/>
+
+  <!-- Serif L: lower stem & upturned editorial foot -->
+  <path fill="#faf7f2" d="M183 213 C183 196 193 189 209 189 H229 V354 C229 374 239 380 264 380 H290 C323 380 343 362 356 318 H368 L355 394 H148 V385 C174 383 183 374 183 348 Z"/>
+
+  <!-- Muted gold Listo checkmark badge -->
+  <circle cx="348" cy="144" r="27" fill="url(#lbGold)"/>
+  <path d="M335.5 144.5 L344 153 L361 136" fill="none" stroke="#1e1916" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

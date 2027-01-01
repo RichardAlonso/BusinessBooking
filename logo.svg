@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56" role="img" aria-label="ListoBook">
+  <defs>
+    <linearGradient id="lbBgW" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#251f1b"/>
+      <stop offset="100%" stop-color="#191512"/>
+    </linearGradient>
+    <linearGradient id="lbFoldW" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b47e56"/>
+      <stop offset="100%" stop-color="#8c5c3b"/>
+    </linearGradient>
+    <linearGradient id="lbGoldW" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d4b073"/>
+      <stop offset="100%" stop-color="#b58d51"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2,2) scale(0.1015625)">
+    <rect width="512" height="512" rx="112" fill="url(#lbBgW)"/>
+    <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="#c6a065" stroke-opacity="0.22" stroke-width="4"/>
+    <path fill="#faf7f2" d="M148 118 H266 V127 C248 128 238 134 226 146 L183 189 V152 C183 135 174 128 148 127 Z"/>
+    <path fill="url(#lbFoldW)" d="M254 127 C236 131 229 144 229 162 V170 C229 177 224 180 216 180 H202 C192 180 186 185 183 194 C183 185 187 177 195 169 L227 137 C235 130 244 127 254 127 Z"/>
+    <path fill="#faf7f2" d="M183 213 C183 196 193 189 209 189 H229 V354 C229 374 239 380 264 380 H290 C323 380 343 362 356 318 H368 L355 394 H148 V385 C174 383 183 374 183 348 Z"/>
+    <circle cx="348" cy="144" r="28" fill="url(#lbGoldW)"/>
+    <path d="M335 144.5 L344 153.5 L361.5 136" fill="none" stroke="#1e1916" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="68" y="37" font-family="Georgia, 'Instrument Serif', 'Times New Roman', serif" font-size="31" font-weight="400" letter-spacing="-0.4" fill="currentColor">Listo<tspan fill="#9b6b4a">Book</tspan></text>
+</svg>
