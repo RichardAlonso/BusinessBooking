@@ -239,7 +239,16 @@ export const I = {
     faqEmpty: 'No FAQs yet. Add a question above or load starter FAQs for your business type.',
     faqNeedQ: 'Enter a question first.', faqNeedA: 'Enter an answer first.',
     supTag: 'Founder Support Mode', supDemoTag: 'Support Sandbox', supManaging: 'Managing {name}', supPreviewing: 'Previewing {name}',
-    supBackAdmin: '← Admin Console', supExit: 'Exit Support Mode', supNoSession: 'Admin session expired or missing. Open from the Founder Admin Console.'
+    supBackAdmin: '← Admin Console', supExit: 'Exit Support Mode', supNoSession: 'Admin session expired or missing. Open from the Founder Admin Console.',
+    planH: 'Plan & Billing', planP: 'Compare tiers and see what unlocks as your business grows.',
+    planCur: 'Current plan', planTrial: '{d}d left in trial', planTrialExp: 'Trial ended — using Starter',
+    planStaffUse: 'Team: {n} / {max}', planBookUse: 'This month: {n} / {max} bookings', planUnlimited: 'Unlimited',
+    planFree: 'Free', planMo: '/mo', planUpgrade: 'Request {plan}', planCurrentBtn: 'Current plan',
+    planPreviewBtn: 'Preview {plan}', planReqSent: 'Upgrade request to {plan} sent! We will activate it shortly.',
+    planPreviewOk: 'Previewing {plan} tier locally', planLocked: '{feat} unlocks on {plan}. Upgrade in Settings → Plan & Billing.',
+    planStaffCap: 'Your {plan} plan supports up to {max} team member(s). Upgrade to {req} to add more.',
+    bs_trialing: 'Trial', bs_active: 'Active', bs_comped: 'Comped VIP', bs_past_due: 'Past due', bs_canceled: 'Canceled',
+    poweredBy: 'Powered by ListoBook'
   },
   es: {
     tSet: 'Ajustes', mSiteS: 'Sitio', mDashS: 'Panel', moreT: 'Más',
@@ -481,6 +490,15 @@ export const I = {
     faqEmpty: 'Aún no hay preguntas. Agrega una arriba o carga preguntas sugeridas para tu tipo de negocio.',
     faqNeedQ: 'Escribe una pregunta primero.', faqNeedA: 'Escribe una respuesta primero.',
     supTag: 'Modo Soporte Fundador', supDemoTag: 'Sandbox de Soporte', supManaging: 'Administrando {name}', supPreviewing: 'Vista previa de {name}',
-    supBackAdmin: '← Consola Admin', supExit: 'Salir de Soporte', supNoSession: 'La sesión de administrador expiró o falta. Abre desde la Consola Admin.'
+    supBackAdmin: '← Consola Admin', supExit: 'Salir de Soporte', supNoSession: 'La sesión de administrador expiró o falta. Abre desde la Consola Admin.',
+    planH: 'Plan y Facturación', planP: 'Compara los planes y descubre qué funciones se desbloquean al crecer.',
+    planCur: 'Plan actual', planTrial: '{d}d restantes de prueba', planTrialExp: 'Prueba finalizada — usando Starter',
+    planStaffUse: 'Equipo: {n} / {max}', planBookUse: 'Este mes: {n} / {max} citas', planUnlimited: 'Ilimitado',
+    planFree: 'Gratis', planMo: '/mes', planUpgrade: 'Solicitar {plan}', planCurrentBtn: 'Plan actual',
+    planPreviewBtn: 'Probar {plan}', planReqSent: '¡Solicitud para {plan} enviada! La activaremos muy pronto.',
+    planPreviewOk: 'Probando plan {plan} localmente', planLocked: '{feat} se desbloquea en {plan}. Mejora en Ajustes → Plan y Facturación.',
+    planStaffCap: 'Tu plan {plan} permite hasta {max} miembro(s) de equipo. Mejora a {req} para agregar más.',
+    bs_trialing: 'Prueba', bs_active: 'Activo', bs_comped: 'VIP Cortesía', bs_past_due: 'Pago pendiente', bs_canceled: 'Cancelado',
+    poweredBy: 'Impulsado por ListoBook'
   }
 };
