@@ -6,7 +6,7 @@ import {
   buildChainGroups, chainAt, chainSlots, recurPlan,
   isOffPeak, bundleUpgradeOpt, smartAddons, findPromo,
   calcBookingPricing, layoutColAppts, computeCloseout,
-  clean, diffRows, diffRowsCount
+  clean, diffRows, diffRowsCount, normDisc, serverPricing
 } from '../js/domain.js';
 
 const HOURS = {
@@ -39,7 +39,7 @@ describe('Formatting, security & contrast helpers', () => {
     assert.equal($$(0), '$0');
     assert.equal($$(45), '$45');
     assert.equal($$(1250), '$1,250');
-    assert.equal($$(123456.7), '$123,457');
+    assert.equal($$(123456.7), '$123,456.70');
   });
 
   it('escapes HTML special characters', () => {
@@ -215,7 +215,7 @@ describe('Conversion funnels, promos, referrals & pricing engine', () => {
     const pr = calcBookingPricing({
       lines: [{ price: 100, dur: 60 }], cartIds: ['cut'],
       matchedClient: null, pkgs: [], packagesOn: false,
-      offPeakHit: true, loyaltyOn: true, loyalty: { n: 10, p: 50 }, clientVisits: 0,
+      offPeakPct: 15, loyaltyOn: true, loyalty: { n: 10, p: 50 }, clientVisits: 0,
       promos, promoCode: 'FLASH15', refReferrer: { id: 'c2', name: 'Jessica Tran' },
       useRefCredit: false, giftsOn: true, gifts: [{ code: 'BELLA-1', bal: 10, status: 'active' }],
       giftCode: 'BELLA-1', depositOn: true, depositPct: 20, svcById
@@ -234,13 +234,42 @@ describe('Conversion funnels, promos, referrals & pricing engine', () => {
     const pr = calcBookingPricing({
       lines: [{ price: 60, dur: 60 }], cartIds: ['cut'],
       matchedClient: jessica, pkgs: [], packagesOn: false,
-      offPeakHit: false, loyaltyOn: false, clientVisits: 0,
+      loyaltyOn: false, clientVisits: 0,
       promos: [], refReferrer: jessica, useRefCredit: true,
       giftsOn: false, gifts: [], depositOn: false, svcById
     });
     assert.equal(pr.refDiscAmt, 0);
     assert.equal(pr.refCreditAmt, 20);
     assert.equal(pr.total, 40);
+  });
+});
+
+describe('Honest prices', () => {
+  const est = { subtotal: 40, buyPkgOpt: { p: { price: 180 }, sv: { price: 40 } } };
+
+  it('shows cents only when there are any', () => {
+    assert.equal($$(45.5), '$45.50');
+    assert.equal($$(40), '$40');
+    assert.equal($$(0.1 + 0.2), '$0.30');
+  });
+
+  it('gives no automatic discount unless the owner chose one', () => {
+    assert.equal(normDisc(undefined), null);
+    assert.deepEqual(normDisc({ offPeakPct: 900, referral: 'yes' }), { offPeakPct: 50, referral: false });
+    assert.equal(calcBookingPricing({ lines: [{ price: 40, dur: 45 }], svcById }).total, 40);
+  });
+
+  it('never shows a discount the server did not confirm', () => {
+    const pr = serverPricing(est, { totalCents: 4000 }, { promoCode: 'FLASH15', wantBuyPkg: true });
+    assert.equal(pr.total, 40);
+    assert.equal(pr.promoAmt + pr.offPeakAmt + pr.refDiscAmt + pr.buyPkgDelta, 0);
+    assert.ok(pr.promoRejected && pr.buyPkgRejected);
+  });
+
+  it('shows the discounts and total the server did confirm', () => {
+    const pr = serverPricing(est, { totalCents: 2890, promoCents: 510, offPeakCents: 600 }, { promoCode: 'FLASH15' });
+    assert.deepEqual([pr.total, pr.promoAmt, pr.offPeakAmt, pr.promoRejected], [28.9, 5.1, 6, false]);
+    assert.equal(serverPricing(est, { totalCents: 18000 }, { wantBuyPkg: true }).buyPkgDelta, 140);
   });
 });
 

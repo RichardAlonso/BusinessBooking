@@ -5,7 +5,7 @@ import {
 } from './presets.js';
 import {
   BUF, REFERRAL_AMT, esc, pad, ymd, parseDate as parse, addDays, clamp, ct, cap1,
-  $$, copyHours, onCoral, safeApiUrl, socialUrl, mapsUrl, safeLogoSrc, csvCell, refSlugOf, isStaffOff, staffHours,
+  $$, toCents, normDisc, serverPricing, copyHours, onCoral, safeApiUrl, socialUrl, mapsUrl, safeLogoSrc, csvCell, refSlugOf, isStaffOff, staffHours,
   canDo as domainCanDo, freeAt as domainFreeAt, slotScore as domainSlotScore,
   computeSlots, buildChainGroups as domainBuildChainGroups, chainAt as domainChainAt,
   chainSlots as domainChainSlots, recurPlan as domainRecurPlan, isOffPeak,
@@ -71,6 +71,9 @@ let HOURS, CATS, STAFF, BRAND, SVC, BUN, PKGS, LOY, CLIENTS, GIFTS, PHOTOS, seq,
 const curType = () => (PRESETS[BRAND?.type] ? BRAND.type : 'salon');
 const curFeat = () => BRAND?.feat || Object.fromEntries(FEATS.map(f => [f, true]));
 const on = f => !!curFeat()[f];
+const disc = () => BRAND?.disc || { offPeakPct: 0, referral: false };
+const offPeakPctAt = (date, start) => (isOffPeak(date, start) ? disc().offPeakPct : 0);
+const refCode = () => (disc().referral && !refBannerDismissed && activeRefSlug) || undefined;
 const word = x => {
   const w = PRESETS[curType()].words;
   const v = (w[L] || w.en)[x.toLowerCase() === 'pro' ? 0 : 1];
@@ -303,6 +306,7 @@ function toRows() {
       reviews: REVIEWS.map(r => ({ id: r.id, apptId: r.apptId || null, name: r.name || '', rating: clamp(r.rating || 5, 1, 5), text: r.text || '', svc: r.svc || '' })),
       features: Object.fromEntries(FEATS.map(f => [f, on(f)])),
       hours: copyHours(HOURS),
+      ...(BRAND.disc ? { discounts: normDisc(BRAND.disc) } : {}),
       loyalty: { visits: clamp(LOY.n, 3, 20), pct: clamp(LOY.p, 5, 100) }
     },
     categories: CATS.map((c, i) => ({ id: c.id, en: c.en || '', es: c.es || '', sort: i })),
@@ -342,7 +346,7 @@ const noFeats = () => Object.fromEntries(FEATS.map(f => [f, false]));
 function fromState(s) {
   s = clean(s);
   const b = s.business;
-  BRAND = { type: b.type, name: b.name, area: b.area, address: realAddr(b.address), phone: realPhone(b.phone), color: b.color, feat: { ...noFeats(), ...b.features }, sample: false };
+  BRAND = { type: b.type, name: b.name, area: b.area, address: realAddr(b.address), phone: realPhone(b.phone), color: b.color, feat: { ...noFeats(), ...b.features }, disc: normDisc(b.discounts), sample: false };
   if (b.themePreset && THEMES[b.themePreset]) themePreset = b.themePreset;
   if (typeof b.cancelH === 'number') cancelH = clamp(b.cancelH, 0, 168);
   if (typeof b.intakeOn === 'boolean') intakeOn = b.intakeOn;
@@ -665,68 +669,55 @@ function pubFirstDay(days) {
   if (r === undefined) { pubGet(key, `/availability/days?days=28&from=${T}&${key}`, PS.days); return undefined; }
   return r?.days?.find(x => x.slots > 0)?.date || days[0];
 }
-function pubPricing() {
-  const lines = cartLines(), ids = cartSvcIds();
-  const localEst = calcBookingPricing({
-    lines, cartIds: ids, matchedClient: null, pkgs: PKGS, packagesOn: on('packages'),
-    usePkg: false, buyPkg: bk.buyPkg, offPeakHit: isOffPeak(bk.date, bk.start),
-    loyaltyOn: on('loyalty'), loyalty: LOY, clientVisits: 0,
-    promos: PROMOS, promoCode: bk.promoCode, refReferrer: matchedReferrer(),
-    useRefCredit: false, giftsOn: on('gifts'), gifts: [], giftCode: null,
-    depositOn: on('deposit'), depositPct: PS.dep || 20, svcById: svc
-  });
-  if (!lines.length) return localEst;
+const pubQuoteBody = buyPkgId => {
   const d = bk.phone.replace(/\D/g, '');
-  const body = {
+  return {
     items: pubItems(), phone: d.length >= 10 ? bk.phone : undefined,
     giftCode: bk.giftCode || undefined, promoCode: bk.promoCode || undefined,
-    refBy: activeRefSlug || undefined, usePackage: !!bk.usePkg,
-    buyPackageId: bk.buyPkg && localEst.buyPkgOpt ? localEst.buyPkgOpt.p.id : undefined,
-    offPeak: isOffPeak(bk.date, bk.start) || undefined
+    refBy: refCode(), usePackage: !!bk.usePkg,
+    buyPackageId: buyPkgId,
+    offPeak: offPeakPctAt(bk.date, bk.start) > 0 || undefined
   };
-  const key = JSON.stringify(body), q = PS.quotes[key];
+};
+const askQuote = body => api('POST', `/public/${encodeURIComponent(PUB)}/quote`, body, false)
+  .then(r => (r.status === 200 && r.body?.quote) || null, () => null);
+function pubPricing() {
+  const lines = cartLines();
+  // List prices only, until the server answers.
+  const est = calcBookingPricing({
+    lines, cartIds: cartSvcIds(), pkgs: PKGS, packagesOn: on('packages'),
+    depositOn: on('deposit'), depositPct: PS.dep, svcById: svc
+  });
+  PS.refOk = false;
+  if (!lines.length) return est;
+  const buyId = bk.buyPkg && est.buyPkgOpt ? est.buyPkgOpt.p.id : undefined;
+  const body = pubQuoteBody(buyId), key = JSON.stringify(body), q = PS.quotes[key];
   if (q === undefined) {
     if (!PS.pending.has(key)) {
       PS.pending.add(key);
-      api('POST', `/public/${encodeURIComponent(PUB)}/quote`, body, false)
-        .then(r => { PS.quotes[key] = r.status === 200 ? r.body.quote : null; }, () => { PS.quotes[key] = null; })
-        .finally(() => {
-          PS.pending.delete(key);
-          const a = document.activeElement, bp = $('#bkPerks'), bt = $('#bkTotals');
-          if (a && a.closest?.('#book') && a.tagName === 'INPUT' && (bp || bt)) {
-            const pr = bkPricing();
-            if (bp) bp.innerHTML = renderBkPerks(pr);
-            if (bt) bt.innerHTML = renderBkTotals(pr);
-          } else renderBook();
-        });
+      askQuote(body).then(x => { PS.quotes[key] = x; }).finally(() => {
+        PS.pending.delete(key);
+        const a = document.activeElement, bp = $('#bkPerks'), bt = $('#bkTotals');
+        if (a && a.closest?.('#book') && a.tagName === 'INPUT' && (bp || bt)) {
+          const pr = bkPricing();
+          if (bp) bp.innerHTML = renderBkPerks(pr);
+          if (bt) bt.innerHTML = renderBkTotals(pr);
+        } else renderBook();
+      });
     }
-    return localEst;
+    return { ...est, priceState: 'checking' };
   }
-  if (!q) return localEst;
+  if (!q) return { ...est, priceState: 'unsure' };
+  const pr = serverPricing(est, q, {
+    clientName: bk.name.trim(), promoCode: bk.promoCode, wantBuyPkg: !!buyId,
+    depositOn: on('deposit'), depositPct: PS.dep
+  });
   if (bk.giftCode && q.giftError) { bk.codeErr = 'bad'; bk.giftCode = null; }
+  if (pr.promoRejected) { bk.codeErr = 'bad'; bk.promoCode = null; }
+  if (pr.buyPkgRejected) { bk.buyPkg = false; toast(t('pkgNoOnline')); }
   if (!q.package) bk.usePkg = false;
-  const serverBase = {
-    ...localEst,
-    matched: q.returning ? { name: bk.name.trim(), pk: [] } : null,
-    pkgOpt: q.package ? { idx: 0, k: { left: q.package.sessionsLeft }, p: q.package.name, sv: null } : null,
-    pkgAmt: (q.packageCents || 0) / 100,
-    loyHit: (q.loyaltyCents || 0) > 0,
-    loyAmt: (q.loyaltyCents || 0) / 100,
-    giftObj: q.gift ? { code: q.gift.code } : null,
-    giftAmt: (q.gift?.amountCents || 0) / 100
-  };
-  const extraDisc = (q.offPeakCents != null ? q.offPeakCents / 100 : localEst.offPeakAmt)
-    + (q.promoCents != null ? q.promoCents / 100 : localEst.promoAmt)
-    + (q.refDiscCents != null ? q.refDiscCents / 100 : (q.returning ? 0 : localEst.refDiscAmt));
-  const total = q.promoCents != null || q.offPeakCents != null
-    ? (q.totalCents || 0) / 100
-    : Math.max(0, (q.totalCents || 0) / 100 + localEst.buyPkgDelta - extraDisc);
-  return {
-    ...serverBase,
-    refDiscAmt: q.returning ? 0 : localEst.refDiscAmt,
-    total,
-    deposit: on('deposit') ? Math.round(total * ((PS.dep || 20) / 100)) : 0
-  };
+  PS.refOk = pr.refDiscAmt > 0;
+  return pr;
 }
 async function confirmPub() {
   const btn = $('#confirmBtn');
@@ -736,7 +727,12 @@ async function confirmPub() {
   if (bk.intake.trim()) noteParts.push(bk.intake.trim());
   if (intakeOn && bk.waiver) noteParts.push(`✓ ${t('waiverSigned')} (${T})`);
   const note = noteParts.join(' · ') || undefined;
+  // Ask again right before booking, so nobody confirms a price that has since gone up.
+  const shown = bkPricing(), body = pubQuoteBody(bk.buyPkg && shown.buyPkgOpt ? shown.buyPkgOpt.p.id : undefined);
+  const fresh = await askQuote(body);
+  if (fresh) PS.quotes = { [JSON.stringify(body)]: fresh }; // older quotes may hold the old price
   const pr = bkPricing();
+  if (fresh && toCents(pr.total) > toCents(shown.total)) { toast(tf('priceChanged', { p: $$(pr.total) })); renderBook(); return; }
   const chainGroups = !eligible().length ? buildChainGroups() : null;
   const chainLegs = chainGroups ? chainAt(chainGroups, bk.date, bk.start) : null;
   let r;
@@ -746,7 +742,7 @@ async function confirmPub() {
       staffId: bk.staff === 'any' ? null : bk.staff,
       name: bk.name.trim(), phone: bk.phone.trim(), lang: bk.rlang || L, remind: bk.remind,
       giftCode: bk.giftCode || undefined, promoCode: pr.promoObj?.code || undefined,
-      refBy: activeRefSlug || undefined, recur: bk.recur !== 'none' ? bk.recur : undefined,
+      refBy: refCode(), recur: bk.recur !== 'none' ? bk.recur : undefined,
       usePackage: !!bk.usePkg, buyPackageId: bk.buyPkg && pr.buyPkgOpt ? pr.buyPkgOpt.p.id : undefined,
       chainLegs: chainLegs || undefined,
       intake: bk.intake.trim() || undefined, intakeTags: bk.intakeTags.length ? [...bk.intakeTags] : undefined,
@@ -755,14 +751,15 @@ async function confirmPub() {
   } catch { r = null; }
   PS.slots = {}; PS.days = {}; PS.quotes = {};
   if (r?.status === 201) {
-    const x = r.body.booking, q = r.body.quote;
+    const x = r.body.booking, q = r.body.quote || {};
     bk.done = {
       id: x.id, staff: x.staff.id, date: x.date, start: x.start, dur: x.durationMin,
       items: x.serviceIds, itemNames: x.itemNames, label: x.label,
       price: x.priceCents / 100, deposit: x.depositCents / 100,
-      loyAmt: x.loyaltyCents / 100, offPeakAmt: pr.offPeakAmt || 0,
-      promoUsed: pr.promoObj && pr.promoAmt ? { code: pr.promoObj.code, amt: pr.promoAmt } : null,
-      refDiscAmt: pr.refDiscAmt || 0,
+      loyAmt: x.loyaltyCents / 100, offPeakAmt: (q.offPeakCents || 0) / 100,
+      promoUsed: pr.promoObj && q.promoCents ? { code: pr.promoObj.code, amt: q.promoCents / 100 } : null,
+      refDiscAmt: (q.refDiscCents || 0) / 100,
+      shownPrice: toCents(x.priceCents / 100) > toCents(pr.total) ? pr.total : null,
       pkgUsed: x.packageUsed ? { amt: q.packageCents / 100 } : null,
       giftUsed: x.giftCode ? { code: x.giftCode, amt: (q.gift?.amountCents || 0) / 100 } : null,
       remind: x.remind, msgText: r.body.reminder
@@ -788,7 +785,7 @@ async function pubGift(to, from) {
 function fromPublic(p) {
   p = clean(p);
   const b = p.business;
-  BRAND = { type: b.type, name: b.name, area: b.area, address: realAddr(b.address), phone: realPhone(b.phone), color: b.color, feat: { ...noFeats(), ...b.features }, sample: false };
+  BRAND = { type: b.type, name: b.name, area: b.area, address: realAddr(b.address), phone: realPhone(b.phone), color: b.color, feat: { ...noFeats(), ...b.features }, disc: normDisc(b.discounts), sample: false };
   if (b.themePreset && THEMES[b.themePreset]) themePreset = b.themePreset;
   if (typeof b.cancelH === 'number') cancelH = clamp(b.cancelH, 0, 168);
   if (typeof b.intakeOn === 'boolean') intakeOn = b.intakeOn;
@@ -868,13 +865,11 @@ const matchClientByPhone = ph => {
 const periodOf = m => (m < 720 ? 'morn' : m < 1020 ? 'aft' : 'eve');
 
 function matchedReferrer() {
-  if (!activeRefSlug || refBannerDismissed) return null;
-  const sl = activeRefSlug.toLowerCase();
-  const exact = CLIENTS.find(c => refSlugOf(c) === sl);
-  if (exact) return exact;
-  const partial = CLIENTS.find(c => refSlugOf(c).startsWith(sl) || sl.startsWith(refSlugOf(c)));
-  if (partial) return partial;
-  return { id: null, name: cap1(activeRefSlug) };
+  const code = refCode();
+  if (!code) return null;
+  // Visitors can't see the client list, so on a public page only the server can confirm a referral.
+  if (PUB) return PS.refOk ? { id: null, name: cap1(code) } : null;
+  return CLIENTS.find(c => refSlugOf(c) === code.toLowerCase()) || null;
 }
 
 function bundleUpgradeOpt() {
@@ -929,7 +924,7 @@ function bkPricing() {
   const visits = matched ? cliStats(matched).visits : 0;
   const pr = calcBookingPricing({
     lines, cartIds: ids, matchedClient: matched, pkgs: PKGS, packagesOn: on('packages'),
-    usePkg: bk.usePkg, buyPkg: bk.buyPkg, offPeakHit: isOffPeak(bk.date, bk.start),
+    usePkg: bk.usePkg, buyPkg: bk.buyPkg, offPeakPct: offPeakPctAt(bk.date, bk.start),
     loyaltyOn: on('loyalty'), loyalty: LOY, clientVisits: visits,
     promos: PROMOS, promoCode: bk.promoCode, refReferrer: matchedReferrer(),
     useRefCredit: bk.useRefCredit, giftsOn: on('gifts'), gifts: GIFTS, giftCode: bk.giftCode,
@@ -1163,10 +1158,10 @@ function renderBook() {
     if (a.giftUsed) perks.push(`${tf('giftApplied', { code: a.giftUsed.code })} (-${$$(a.giftUsed.amt)})`);
     const chainNote = a.chainSummary ? `<br><span class="small mute">✦ ${esc(a.chainSummary)}</span>` : '';
     const recurNote = a.recurDates?.length ? `<br><span class="badge" style="margin-top:6px">↻ ${esc(tf('recurDone', { n: a.recurDates.length }))}</span><br><span class="small mute">${esc(a.recurDates.map(d => fmtD(d)).join(' · '))}</span>` : '';
-    el.innerHTML = `<div class="ok-badge" aria-hidden="true">✓</div><p class="ok">${t('booked')}</p><p><b>${fmtD(a.date, { weekday: 'long', month: 'long', day: 'numeric' })}, ${fmtT(a.start)}</b><br>${esc(apptName(a))}<br>${t('with')} ${esc(a.chainStaff || s?.name || '')} · <span class="numv">${$$(a.price)}</span>${a.deposit ? ` · ${t('paidDep')} ${$$(a.deposit)}` : ''}${chainNote}${recurNote}${perks.length ? `<br><span class="small mute">${esc(perks.join(' · '))}</span>` : ''}</p>
+    el.innerHTML = `<div class="ok-badge" aria-hidden="true">✓</div><p class="ok">${t('booked')}</p><p><b>${fmtD(a.date, { weekday: 'long', month: 'long', day: 'numeric' })}, ${fmtT(a.start)}</b><br>${esc(apptName(a))}<br>${t('with')} ${esc(a.chainStaff || s?.name || '')} · <span class="numv">${$$(a.price)}</span>${a.deposit ? ` · ${t('paidDep')} ${$$(a.deposit)}` : ''}${a.shownPrice != null ? `<br><b class="warn small" style="display:inline-block;margin-top:8px">${esc(tf('priceHigher', { was: $$(a.shownPrice), p: $$(a.price) }))}</b>` : ''}${chainNote}${recurNote}${perks.length ? `<br><span class="small mute">${esc(perks.join(' · '))}</span>` : ''}</p>
     <h3>${t('preview')} · ${a.remind === 'whatsapp' ? t('wa') : t('sms')}</h3><div class="bubble">${esc(msg(a))}</div>
     <div class="acts"><button class="btn" data-act="addCal">${t('addCal')}</button><button class="btn ghost" data-act="prebook">${t('prebookBtn')}</button><button class="btn ghost" data-act="again">${t('another')}</button></div>
-    ${!PUB ? `<div class="ret-card"><div><b>${t('retSaveH')}</b><span>${t('retSaveP')}</span></div><button class="btn sm ghost" data-act="claimWallet">${t('retSaveBtn')}</button></div>` : ''}`;
+    ${!PUB ? `<div class="ret-card"><div><b>${t(disc().referral ? 'retSaveH' : 'retSaveH0')}</b><span>${t(disc().referral ? 'retSaveP' : 'retSaveP0')}</span></div><button class="btn sm ghost" data-act="claimWallet">${t('retSaveBtn')}</button></div>` : ''}`;
     return;
   }
   const pr = bkPricing();
@@ -1230,7 +1225,7 @@ function renderBook() {
     const grp = { morn: sl.filter(x => periodOf(x.m) === 'morn'), aft: sl.filter(x => periodOf(x.m) === 'aft'), eve: sl.filter(x => periodOf(x.m) === 'eve') };
     if (!bk.period || !grp[bk.period]?.length) bk.period = ['morn', 'aft', 'eve'].find(p => grp[p].length) || 'morn';
     h += `<div class="ptabs">${['morn', 'aft', 'eve'].map(p => `<button data-act="period" data-v="${p}" aria-pressed="${bk.period === p}" ${grp[p].length ? '' : 'disabled'}>${t(p)} (${grp[p].length})</button>`).join('')}</div>`;
-    h += `<div class="sgrid">${grp[bk.period].map(x => { const op = isOffPeak(bk.date, x.m); return `<button class="chip sm" data-act="time" data-v="${x.m}" aria-pressed="${bk.start === x.m}"><span>${fmtT(x.m)}</span>${op ? `<span class="optag">${t('offPeakTag')}${x.best ? ' ★' : ''}</span>` : x.best ? `<span class="besttag">${t('bestTag')}</span>` : ''}</button>`; }).join('')}</div>`;
+    h += `<div class="sgrid">${grp[bk.period].map(x => { const op = offPeakPctAt(bk.date, x.m); return `<button class="chip sm" data-act="time" data-v="${x.m}" aria-pressed="${bk.start === x.m}"><span>${fmtT(x.m)}</span>${op ? `<span class="optag">-${op}%${x.best ? ' ★' : ''}</span>` : x.best ? `<span class="besttag">${t('bestTag')}</span>` : ''}</button>`; }).join('')}</div>`;
     if (grp[bk.period].some(x => x.best)) h += `<p class="small mute" style="margin:6px 0 4px">${t('bestNote')}</p>`;
   } else {
     const nextD = !PUB ? days.find(d => d !== bk.date && (chainGroups ? chainSlots(chainGroups, d).length : slots(d, pr.dur, bk.staff === 'any' ? el2.map(s => s.id) : [bk.staff]).length)) : null;
@@ -1302,10 +1297,11 @@ function renderBkTotals(pr) {
   if (pr.refDiscAmt) h += `<div class="line small"><span>${esc(tf('refDiscLine', { name: ref?.name?.split(' ')[0] || '' }))}</span><span>-${$$(pr.refDiscAmt)}</span></div>`;
   if (pr.refCreditAmt) h += `<div class="line small"><span>${t('refCreditLine')}</span><span>-${$$(pr.refCreditAmt)}</span></div>`;
   if (pr.giftAmt && pr.giftObj) h += `<div class="line small"><span>${esc(tf('giftApplied', { code: pr.giftObj.code }))}</span><span>-${$$(pr.giftAmt)}</span></div>`;
-  if (pr.pkgAmt || pr.buyPkgDelta || pr.offPeakAmt || pr.loyAmt || pr.promoAmt || pr.refDiscAmt || pr.refCreditAmt || pr.giftAmt) {
+  if (pr.pkgAmt || pr.buyPkgDelta || pr.offPeakAmt || pr.loyAmt || pr.promoAmt || pr.refDiscAmt || pr.refCreditAmt || pr.giftAmt || toCents(pr.total) !== toCents(pr.subtotal)) {
     h += `<div class="line tot"><span>${t('total')}</span><span>${$$(pr.total)}</span></div>`;
   }
-  if (on('deposit')) h += `<div class="line"><span>${t('deposit')}</span><b>${$$(pr.deposit)}</b></div>`;
+  if (pr.priceState) h += `<p class="small mute" role="status">${t(pr.priceState === 'checking' ? 'priceCheck' : 'priceUnsure')}</p>`;
+  if (on('deposit') && pr.deposit) h += `<div class="line"><span>${t('deposit')}</span><b>${$$(pr.deposit)}</b></div>`;
   return h;
 }
 
@@ -1345,12 +1341,12 @@ function confirmBooking() {
   const refName = pr.refDiscAmt > 0 && ref ? ref.name.split(' ')[0] : '';
   let refCreditUsed = 0;
   if (pr.refCreditAmt > 0 && pr.matched && pr.matched.id === c.id) {
-    c.refCredit = Math.max(0, (c.refCredit || 0) - pr.refCreditAmt);
+    c.refCredit = Math.max(0, toCents((c.refCredit || 0) - pr.refCreditAmt));
     refCreditUsed = pr.refCreditAmt;
   }
   let giftUsed = null;
   if (pr.giftObj && pr.giftAmt > 0) {
-    pr.giftObj.bal -= pr.giftAmt;
+    pr.giftObj.bal = toCents(pr.giftObj.bal - pr.giftAmt);
     giftUsed = { code: pr.giftObj.code, amt: pr.giftAmt };
   }
 
@@ -1361,7 +1357,7 @@ function confirmBooking() {
     let remPrice = pr.total;
     const created = legs.map((lg, i) => {
       const share = i === legs.length - 1 ? remPrice : Math.min(remPrice, Math.round(pr.total * (lg.price / Math.max(1, pr.subtotal))));
-      remPrice -= share;
+      remPrice = toCents(remPrice - share);
       const a = {
         id: nid('', 'apt'), staff: lg.staff, date: bk.date, start: lg.start, dur: lg.dur,
         items: lg.ids, itemNames: snapItems(lg.ids), label: null, origPrice: lg.price, price: share,
@@ -1495,9 +1491,11 @@ function renderWallet() {
     }
   } else if (walletTab === 'perks') {
     if (on('loyalty')) h += `<div class="loy-card"><span class="eyebrow" style="color:var(--gold)">${esc(BRAND.name)}</span><div style="font-family:var(--serif);font-size:28px;line-height:1.1;margin-bottom:8px">${tf('loyT', { n: LOY.n, p: LOY.p })}</div>${dots(st.visits)}<div class="small" style="opacity:.82;margin-top:8px">${st.visits % LOY.n} / ${LOY.n} ${t('visits')}${st.visits % LOY.n === LOY.n - 1 ? ' · ★ ' + t('nextRew') : ''}</div></div>`;
-    const refUrl = directUrl({ ref: refSlugOf(c) });
-    const refMsg = L === 'es' ? `¡Te regalo $20 en tu primera visita en ${BRAND.name}! Reserva con mi enlace: ${refUrl}` : `Here's $20 off your first booking at ${BRAND.name}! Book with my link: ${refUrl}`;
-    h += `<div class="wcard"><span class="eyebrow">${t('refH')}</span>${c.refCredit > 0 ? `<div style="margin-bottom:8px"><span class="badge ok">✦ ${esc(tf('refEarned', { amt: $$(c.refCredit) }))}</span></div>` : ''}<p class="small mute">${t('refP')}</p><div class="small" style="word-break:break-all;font-weight:600;margin-bottom:8px">${esc(refUrl)}</div><div class="acts" style="margin-top:6px"><button class="btn xs" data-act="shareRef">${t('refShare')}</button><a class="wa-btn" href="${esc(waLink('', refMsg))}" target="_blank" rel="noopener">${WA_IC}${t('sendWa')}</a></div>${refShared ? `<div class="bubble" style="margin-top:10px;margin-bottom:0">${esc(refMsg)}</div>` : ''}</div>`;
+    if (disc().referral) {
+      const refUrl = directUrl({ ref: refSlugOf(c) });
+      const refMsg = L === 'es' ? `¡Te regalo $20 en tu primera visita en ${BRAND.name}! Reserva con mi enlace: ${refUrl}` : `Here's $20 off your first booking at ${BRAND.name}! Book with my link: ${refUrl}`;
+      h += `<div class="wcard"><span class="eyebrow">${t('refH')}</span>${c.refCredit > 0 ? `<div style="margin-bottom:8px"><span class="badge ok">✦ ${esc(tf('refEarned', { amt: $$(c.refCredit) }))}</span></div>` : ''}<p class="small mute">${t('refP')}</p><div class="small" style="word-break:break-all;font-weight:600;margin-bottom:8px">${esc(refUrl)}</div><div class="acts" style="margin-top:6px"><button class="btn xs" data-act="shareRef">${t('refShare')}</button><a class="wa-btn" href="${esc(waLink('', refMsg))}" target="_blank" rel="noopener">${WA_IC}${t('sendWa')}</a></div>${refShared ? `<div class="bubble" style="margin-top:10px;margin-bottom:0">${esc(refMsg)}</div>` : ''}</div>`;
+    } else if (c.refCredit > 0) h += `<div class="wcard"><span class="badge ok">✦ ${esc(tf('refEarned', { amt: $$(c.refCredit) }))}</span></div>`;
     const activePk = (c.pk || []).filter(k => k.left > 0);
     if (on('packages')) {
       h += `<h3>${t('active')}</h3>`;
@@ -1513,7 +1511,7 @@ function renderWallet() {
         ${g.bal > 0 ? `<div class="acts"><button class="btn xs" data-act="useGiftWallet" data-v="${esc(g.code)}">${t('wUseGift')}</button><button class="btn xs ghost" data-act="openSendGift" data-v="${esc(g.code)}">${t('wSendFriend')}</button></div>` : ''}
         ${sendGiftCode === g.code ? `<div class="sendbox"><h3 style="margin-top:0">${t('wSendTitle')}</h3>
           <label class="field">${t('wRecName')}<input id="sg-name" autocomplete="off"></label>
-          <div class="row2"><label class="field">${t('wRecPhone')}<input id="sg-phone" type="tel" placeholder="(813) 555-0199"></label><label class="field">${t('wSendAmt')}<input id="sg-amt" type="number" min="5" max="${g.bal}" value="${g.bal}"></label></div>
+          <div class="row2"><label class="field">${t('wRecPhone')}<input id="sg-phone" type="tel" placeholder="(813) 555-0199"></label><label class="field">${t('wSendAmt')}<input id="sg-amt" type="number" min="5" step="any" max="${g.bal}" value="${g.bal}"></label></div>
           <label class="field">${t('wNote')}<input id="sg-note" placeholder="${esc(t('giftNotePh'))}"></label>
           <p class="warn small" id="sg-err" hidden>${t('wSentBad')}</p>
           <div class="acts"><button class="btn sm" data-act="sendGift" data-v="${esc(g.code)}">${t('wSendBtn')}</button><button class="btn sm ghost" data-act="openSendGift" data-v="">${t('close')}</button></div>
@@ -1790,7 +1788,9 @@ function saveResched() {
   a.note = ($('#rs-note')?.value || '').trim();
   if (!sameItems) {
     a.items = pickedIds; a.itemNames = snapItems(pickedIds); a.label = null;
-    a.origPrice = newPrice; a.price = newPrice;
+    // Keep what the client already had off (prepaid visit, gift card, promo...).
+    const off = (a.origPrice || a.price) - a.price;
+    a.origPrice = newPrice; a.price = toCents(Math.max(0, newPrice - off));
   }
   calDate = nd; sideForm = null; selAppt = a.id;
   saveData(); dCal();
@@ -1864,7 +1864,7 @@ function dSvc() {
   const cats = `<h2>${t('catH')}</h2><p class="small mute">${t('catNote')}</p><div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('whoDoes')}</th><th></th></tr></thead><tbody>${CATS.map(c => `<tr><td class="full" data-l="${t('colEn')}"><input id="c-${c.id}-en" data-cat="${c.id}" data-f="en" value="${esc(c.en)}" aria-label="${t('colEn')}"></td><td class="full" data-l="${t('colEs')}"><input id="c-${c.id}-es" data-cat="${c.id}" data-f="es" value="${esc(c.es)}" aria-label="${t('colEs')}"></td><td class="full" data-l="${t('whoDoes')}"><div class="who">${STAFF.map(st => `<label><input type="checkbox" id="cs-${c.id}-${st.id}" data-catstaff="${c.id}" data-st="${st.id}"${st.does.includes(c.id) ? ' checked' : ''}>${esc(st.name)}</label>`).join('')}</div></td><td class="x"><button class="del" data-act="delCat" data-v="${c.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div><button class="btn ghost" style="margin-top:10px" data-act="addCat">+ ${t('addCat')}</button>`;
   const groups = CATS.map(c => {
     const list = SVC.filter(s => s.cat === c.id), nobody = !STAFF.some(st => st.does.includes(c.id));
-    return `<h2 style="margin-top:28px" id="ch-${c.id}">${esc(nm(c))}</h2>${nobody && list.length ? `<p class="small" style="color:#b42318">${t('noOne')}</p>` : ''}${list.length ? `<div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('colPrice')}</th><th>${t('colMin')}</th><th>${t('colCat')}</th><th></th></tr></thead><tbody>${list.map(s => `<tr><td class="full" data-l="${t('colEn')}"><input id="s-${s.id}-en" data-svc="${s.id}" data-f="en" value="${esc(s.en)}" aria-label="${t('colEn')}"></td><td class="full" data-l="${t('colEs')}"><input id="s-${s.id}-es" data-svc="${s.id}" data-f="es" value="${esc(s.es)}" aria-label="${t('colEs')}"></td><td class="num" data-l="${t('colPrice')}"><input id="s-${s.id}-price" data-svc="${s.id}" data-f="price" type="number" min="0" inputmode="numeric" value="${s.price}" aria-label="${t('colPrice')}"></td><td class="num" data-l="${t('colMin')}"><input id="s-${s.id}-dur" data-svc="${s.id}" data-f="dur" type="number" min="5" step="5" inputmode="numeric" value="${s.dur}" aria-label="${t('colMin')}"></td><td class="full" data-l="${t('colCat')}"><select id="s-${s.id}-cat" data-svc="${s.id}" data-f="cat" aria-label="${t('colCat')}">${catOpts(s.cat)}</select></td><td class="x" style="white-space:nowrap"><button class="cp" data-act="copyDirect" data-k="svc" data-v="${esc(s.id)}" title="${esc(t('copyDirect'))}">🔗</button><button class="del" data-act="delSvc" data-v="${s.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="small mute">${t('catEmpty')}</p>`}<button class="btn ghost" style="margin-top:10px" data-act="addSvc" data-v="${c.id}">+ ${t('addSvc')}</button>`;
+    return `<h2 style="margin-top:28px" id="ch-${c.id}">${esc(nm(c))}</h2>${nobody && list.length ? `<p class="small" style="color:#b42318">${t('noOne')}</p>` : ''}${list.length ? `<div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('colEs')}</th><th>${t('colPrice')}</th><th>${t('colMin')}</th><th>${t('colCat')}</th><th></th></tr></thead><tbody>${list.map(s => `<tr><td class="full" data-l="${t('colEn')}"><input id="s-${s.id}-en" data-svc="${s.id}" data-f="en" value="${esc(s.en)}" aria-label="${t('colEn')}"></td><td class="full" data-l="${t('colEs')}"><input id="s-${s.id}-es" data-svc="${s.id}" data-f="es" value="${esc(s.es)}" aria-label="${t('colEs')}"></td><td class="num" data-l="${t('colPrice')}"><input id="s-${s.id}-price" data-svc="${s.id}" data-f="price" type="number" min="0" step="any" inputmode="decimal" value="${s.price}" aria-label="${t('colPrice')}"></td><td class="num" data-l="${t('colMin')}"><input id="s-${s.id}-dur" data-svc="${s.id}" data-f="dur" type="number" min="5" step="5" inputmode="numeric" value="${s.dur}" aria-label="${t('colMin')}"></td><td class="full" data-l="${t('colCat')}"><select id="s-${s.id}-cat" data-svc="${s.id}" data-f="cat" aria-label="${t('colCat')}">${catOpts(s.cat)}</select></td><td class="x" style="white-space:nowrap"><button class="cp" data-act="copyDirect" data-k="svc" data-v="${esc(s.id)}" title="${esc(t('copyDirect'))}">🔗</button><button class="del" data-act="delSvc" data-v="${s.id}" aria-label="${t('remove')}">×</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="small mute">${t('catEmpty')}</p>`}<button class="btn ghost" style="margin-top:10px" data-act="addSvc" data-v="${c.id}">+ ${t('addSvc')}</button>`;
   }).join('');
   $('#dbody').innerHTML = `<p>${t('svcNote')}</p>` + cats + groups;
 }
@@ -1893,8 +1893,14 @@ function dRew() {
     <div class="row2"><label class="field">${t('promoCodeLbl')}<input id="pr-code" placeholder="FLASH15" autocomplete="off"></label><label class="field">${t('promoTypeLbl')}<select id="pr-type"><option value="pct">${t('promoPct')}</option><option value="flat">${t('promoFlat')}</option></select></label></div>
     <div class="row2"><label class="field">${t('promoValLbl')}<input id="pr-val" type="number" min="1" value="15"></label><label class="field">${t('promoMinLbl')}<input id="pr-min" type="number" min="0" value="0"></label></div>
     <button class="btn" data-act="mkPromo">+ ${t('promoAdd')}</button></div>`;
+  const ds = disc();
+  const autoBox = `<div class="box"><h2>${t('autoH')}</h2><p class="small mute">${t('autoP')}</p>
+    <label class="feat"><input type="checkbox" id="ds-off"${ds.offPeakPct ? ' checked' : ''}><span><b>${t('autoOff')}</b><br><span class="small mute">${t('autoOffP')}</span></span></label>
+    ${ds.offPeakPct ? `<label class="field" style="margin-top:8px">${t('off')}<input id="ds-pct" type="number" min="1" max="50" value="${ds.offPeakPct}"></label>` : ''}
+    <label class="feat" style="margin-top:8px"><input type="checkbox" id="ds-ref"${ds.referral ? ' checked' : ''}><span><b>${t('autoRef')}</b><br><span class="small mute">${t('autoRefP')}</span></span></label></div>`;
   $('#dbody').innerHTML = `<div class="wgrid">
     ${promoBox}
+    ${autoBox}
     ${on('loyalty') ? `<div class="box"><h2>${t('loyH')}</h2><div class="row2"><label class="field">${t('every')} (${t('visitsW')})<input id="loy-n" type="number" min="3" max="20" value="${LOY.n}"></label><label class="field">${t('pctOff')}<input id="loy-p" type="number" min="5" max="100" value="${LOY.p}"></label></div><p class="small mute">${t('loyNote')}</p><div id="loyList">${loyList()}</div></div>` : ''}
     ${on('packages') ? `<div class="box"><h2>${t('pkgH')}</h2><div class="scroll"><table class="t cards"><thead><tr><th>${t('colEn')}</th><th>${t('pkgSessions')}</th><th>${t('colPrice')}</th><th>${t('pkgSave')}</th></tr></thead><tbody>${PKGS.map(k => `<tr><td class="full"><b>${esc(nm(k))}</b></td><td class="num" data-l="${t('pkgSessions')}"><input id="pk-${k.id}-n" data-pkg="${k.id}" data-f="n" type="number" min="2" value="${k.n}" aria-label="${t('pkgSessions')}"></td><td class="num" data-l="${t('colPrice')}"><input id="pk-${k.id}-price" data-pkg="${k.id}" data-f="price" type="number" min="0" value="${k.price}" aria-label="${t('colPrice')}"></td><td id="pks-${k.id}" class="full" data-l="${t('pkgSave')}">${$$(svc(k.svc) ? svc(k.svc).price * k.n - k.price : 0)}</td></tr>`).join('')}</tbody></table></div>
     <h3>${t('newPkg')}</h3><div class="row2"><select id="np-svc" aria-label="${t('svcLbl')}">${SVC.map(s => `<option value="${s.id}">${esc(nm(s))} · ${$$(s.price)}</option>`).join('')}</select><input id="np-n" type="number" min="2" value="5" aria-label="${t('pkgSessions')}"></div><button class="btn ghost" style="margin-top:8px" data-act="mkPkg">+ ${t('newPkg')}</button>
@@ -2640,11 +2646,11 @@ document.addEventListener('click', e => {
   else if (act === 'sendGift') {
     const g = GIFTS.find(x => x.code === v), sender = curClient(); if (!g || !sender) return;
     const rName = ($('#sg-name')?.value || '').trim(), rPhone = ($('#sg-phone')?.value || '').trim();
-    const amt = Math.round(+$('#sg-amt')?.value || 0), note = ($('#sg-note')?.value || '').trim();
+    const amt = toCents($('#sg-amt')?.value), note = ($('#sg-note')?.value || '').trim();
     if (!rName || rPhone.replace(/\D/g, '').length < 10 || amt < 5 || amt > g.bal) { const er = $('#sg-err'); if (er) er.hidden = false; return; }
     const rec = findClient(rName, rPhone, L), code = newGiftCode();
     if (amt >= g.bal) { g.code = code; g.to = rec.name; g.from = sender.name; g.owner = rec.id; g.amt = g.bal; }
-    else { g.bal -= amt; GIFTS.push({ id: nid('g', 'gft'), code, amt, bal: amt, to: rec.name, from: sender.name, owner: rec.id, status: 'active' }); }
+    else { g.bal = toCents(g.bal - amt); GIFTS.push({ id: nid('g', 'gft'), code, amt, bal: amt, to: rec.name, from: sender.name, owner: rec.id, status: 'active' }); }
     sendGiftCode = null;
     lastTransfer = { phone: rec.phone, text: L === 'es' ? `¡Hola ${rec.name.split(' ')[0]}! ${sender.name.split(' ')[0]} te envió una tarjeta de regalo de ${$$(amt)} para ${BRAND.name}. Código: ${code}${note ? ' — "' + note + '"' : ''}` : `Hi ${rec.name.split(' ')[0]}! ${sender.name.split(' ')[0]} sent you a ${$$(amt)} gift card for ${BRAND.name}. Code: ${code}${note ? ' — "' + note + '"' : ''}` };
     saveData(); renderWallet(); toast(t('wSentOk'));
@@ -2871,7 +2877,7 @@ document.addEventListener('input', e => {
   else if (x.id === 'f-intake') bk.intake = x.value;
   else if (x.id === 'w-name') bk.wn = x.value;
   else if (x.id === 'w-phone') bk.wp = x.value;
-  else if (x.dataset.svc) { const s = svc(x.dataset.svc); if (!s) return; const f = x.dataset.f; if (f === 'price') s.price = Math.max(0, +x.value || 0); else if (f === 'dur') { if (x.value !== '') s.dur = Math.max(5, +x.value || 5); } else s[f] = x.value; saveData(); }
+  else if (x.dataset.svc) { const s = svc(x.dataset.svc); if (!s) return; const f = x.dataset.f; if (f === 'price') s.price = Math.max(0, toCents(x.value)); else if (f === 'dur') { if (x.value !== '') s.dur = Math.max(5, +x.value || 5); } else s[f] = x.value; saveData(); }
   else if (x.id === 'onb-name') onb.name = x.value;
   else if (x.id === 'onb-area') onb.area = x.value;
   else if (x.id === 'onb-addr') onb.address = x.value;
@@ -2911,6 +2917,13 @@ document.addEventListener('change', e => {
   else if (x.id === 'f-buypkg') { bk.buyPkg = x.checked; const pr = bkPricing(); const bt = $('#bkTotals'); if (bt) bt.innerHTML = renderBkTotals(pr); }
   else if (x.id === 'f-useref') { bk.useRefCredit = x.checked; const pr = bkPricing(); const bt = $('#bkTotals'); if (bt) bt.innerHTML = renderBkTotals(pr); }
   else if (x.id === 'f-waiver') { bk.waiver = x.checked; }
+  else if (x.id === 'ds-off' || x.id === 'ds-ref') {
+    BRAND.disc = { ...disc(), ...(x.id === 'ds-off' ? { offPeakPct: x.checked ? 15 : 0 } : { referral: x.checked }) };
+    saveData(); renderSite(); dRew(); $('#' + x.id)?.focus();
+  }
+  else if (x.id === 'ds-pct') {
+    const n = Math.round(+x.value); if (n >= 1 && n <= 50) { BRAND.disc = { ...disc(), offPeakPct: n }; saveData(); renderSite(); }
+  }
   else if (x.id === 'set-intake') { intakeOn = x.checked; save(); saveData(); renderSite(); }
   else if (x.dataset.comm) { commMap[x.dataset.comm] = Math.min(100, Math.max(0, +x.value || 0)); save(); saveData(); dIns(); }
   else if (x.dataset.feat) {

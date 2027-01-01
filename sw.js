@@ -1,4 +1,4 @@
-const CACHE = 'cita-shell-v3';
+const CACHE = 'cita-shell-v4';
 const FONT_CACHE = 'cita-fonts-v1';
 const SHELL = [
   './',
