@@ -52,6 +52,44 @@ export function safeApiUrl(raw, currentOrigin = '') {
   return '';
 }
 
+export function socialUrl(platform, raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^(javascript|data|vbscript|file):/i.test(s)) return '';
+  if (/^https?:\/\//i.test(s)) {
+    try {
+      const u = new URL(s);
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      u.protocol = 'https:';
+      return u.href;
+    } catch {
+      return '';
+    }
+  }
+  const cleanHandle = s
+    .replace(/^@+/, '')
+    .replace(/^(www\.)?(instagram\.com|instagr\.am|tiktok\.com|facebook\.com|fb\.com)\//i, '')
+    .replace(/^@+/, '')
+    .replace(/[^a-zA-Z0-9._/-]/g, '')
+    .replace(/^\/+|\/+$/g, '');
+  if (!cleanHandle) return '';
+  if (platform === 'ig') return `https://instagram.com/${cleanHandle}`;
+  if (platform === 'tt') return `https://tiktok.com/@${cleanHandle}`;
+  if (platform === 'fb') return `https://facebook.com/${cleanHandle}`;
+  return '';
+}
+
+export function mapsUrl(address) {
+  const addr = String(address || '').trim();
+  return addr ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}` : '';
+}
+
+export function safeLogoSrc(src) {
+  const s = String(src || '').trim();
+  if (!s || s.length > 260000) return '';
+  return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
+}
+
 export function csvCell(v) {
   let s = String(v ?? '');
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;

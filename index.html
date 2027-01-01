@@ -39,15 +39,17 @@
 <div id="saveWarn" class="swarn" role="alert" hidden></div>
 
 <main id="site">
+  <div id="promoBar" class="promo-bar" role="status" hidden></div>
   <header class="appnav">
     <div class="appnav-in">
-      <a class="anav-brand" href="#site" id="navName">Bella Studio</a>
+      <a class="anav-brand" href="#site" id="navBrand"><img id="navLogo" class="anav-logo" alt="" hidden><span id="navName">Bella Studio</span></a>
       <nav class="anav-links" aria-label="Client navigation">
         <a href="#menuSec" data-i="navSvc">Services</a>
         <a href="#bunSec" id="navBun" data-i="navBun">Bundles</a>
         <a href="#workSec" id="navWork" data-i="navPort">Our work</a>
         <a href="#revSec" id="navRev" data-i="navRev" hidden>Reviews</a>
         <a href="#rewSec" id="navRew" data-i="navRew">Rewards &amp; Gifts</a>
+        <a href="#faqSec" id="navFaq" data-i="navFaq" hidden>FAQ</a>
         <a href="#visitSec" data-i="navVisit">Visit</a>
       </nav>
       <div class="anav-acts">
@@ -61,6 +63,7 @@
       <a href="#workSec" id="navWorkM" data-i="navPort">Our work</a>
       <a href="#revSec" id="navRevM" data-i="navRev" hidden>Reviews</a>
       <a href="#rewSec" id="navRewM" data-i="navRew">Rewards &amp; Gifts</a>
+      <a href="#faqSec" id="navFaqM" data-i="navFaq" hidden>FAQ</a>
       <a href="#visitSec" data-i="navVisit">Visit</a>
     </nav>
   </header>
@@ -149,6 +152,14 @@
     </div>
   </section>
 
+  <section class="band" id="faqSec" style="padding-top:12px" hidden>
+    <div class="wrap">
+      <span class="eyebrow" data-i="faqEye">Before you visit</span>
+      <h2 data-i="faqSecH">Frequently asked questions</h2>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+  </section>
+
   <section class="visit band" id="visitSec">
     <div class="wrap">
       <div id="visitBox">
@@ -156,6 +167,7 @@
         <h2 data-i="hoursH">Visit us</h2>
         <p id="hAddr"></p>
         <p id="hPhone" class="numv"></p>
+        <div class="soc-links" id="visitLinks" hidden></div>
       </div>
       <div>
         <h3 data-i="hours" style="margin-top:0">Hours</h3>

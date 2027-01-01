@@ -49,6 +49,49 @@ export const INTAKE_PH = {
   other: { en: 'Anything we should know before your appointment…', es: 'Algo que debamos saber antes de tu cita…' }
 };
 
+export const STARTER_FAQS = {
+  salon: [
+    { q: { en: 'How early should I arrive?', es: '¿Con cuánta anticipación debo llegar?' }, ans: { en: 'Please arrive 5–10 minutes early so we can review your look, allergies, or inspiration photos before we begin.', es: 'Llega 5 a 10 minutos antes para revisar tu estilo deseado, alergias o fotos de referencia antes de empezar.' } },
+    { q: { en: 'What if I need to reschedule or cancel?', es: '¿Qué pasa si necesito reprogramar o cancelar?' }, ans: { en: 'You can reschedule or cancel free of charge before our policy window directly from My Wallet or by messaging us on WhatsApp.', es: 'Puedes reprogramar o cancelar sin costo antes del límite de nuestra política desde Mi Billetera o escribiéndonos por WhatsApp.' } },
+    { q: { en: 'Do I need to remove old gel or acrylic before my visit?', es: '¿Debo quitarme el gel o acrílico anterior antes de mi cita?' }, ans: { en: 'No need—just let us know in the pre-visit notes so your stylist has enough time for safe removal.', es: 'No hace falta; solo indícalo en las notas previas para que tu estilista reserve el tiempo necesario para retirarlo con cuidado.' } }
+  ],
+  barber: [
+    { q: { en: 'Should I wash my hair before my cut?', es: '¿Debo lavarme el cabello antes del corte?' }, ans: { en: 'Arriving with clean, product-free hair helps your barber deliver the sharpest fade and cleanest lines.', es: 'Venir con el cabello limpio y sin producto ayuda a tu barbero a lograr un degradado y perfilado más preciso.' } },
+    { q: { en: 'Do you accept walk-ins?', es: '¿Aceptan clientes sin cita?' }, ans: { en: 'Booked appointments always get priority, so reserving online guarantees your chair with zero wait.', es: 'Las citas reservadas siempre tienen prioridad; reservar en línea te asegura tu silla sin esperar.' } },
+    { q: { en: 'What if I am running a few minutes late?', es: '¿Qué pasa si llego unos minutos tarde?' }, ans: { en: 'Send us a quick WhatsApp message. We hold spots for 10 minutes before needing to adjust the service to stay on schedule.', es: 'Escríbenos rápido por WhatsApp. Guardamos tu espacio 10 minutos antes de tener que ajustar el servicio para respetar los horarios.' } }
+  ],
+  spa: [
+    { q: { en: 'What should I wear to my treatment?', es: '¿Qué ropa debo llevar a mi sesión?' }, ans: { en: 'Wear comfortable, loose clothing. You will be properly draped for full privacy and comfort throughout your session.', es: 'Usa ropa cómoda y holgada. Durante toda la sesión contarás con privacidad y comodidad total.' } },
+    { q: { en: 'Can I customize pressure or avoid certain areas?', es: '¿Puedo ajustar la presión o evitar ciertas zonas?' }, ans: { en: 'Yes! Share your preferences in the pre-visit notes and your therapist will tailor every minute of your session.', es: '¡Claro! Indícalo en las notas previas y tu terapeuta adaptará cada minuto de la sesión a tus necesidades.' } },
+    { q: { en: 'How early should I check in?', es: '¿Con cuánta anticipación debo llegar?' }, ans: { en: 'Arrive 10 minutes early to unwind, sip water or tea, and settle in without rushing.', es: 'Llega 10 minutos antes para relajarte, tomar agua o té y comenzar tu sesión sin prisas.' } }
+  ],
+  fitness: [
+    { q: { en: 'What should I bring to my session?', es: '¿Qué debo traer a mi entrenamiento?' }, ans: { en: 'Bring clean athletic shoes, a water bottle, and a towel. All training equipment is provided.', es: 'Trae calzado deportivo limpio, botella de agua y toalla. Nosotros proporcionamos todo el equipo.' } },
+    { q: { en: 'Can beginners book 1-on-1 training?', es: '¿Pueden reservar principiantes?' }, ans: { en: 'Absolutely. Every program is scaled to your current fitness level, mobility, and goals.', es: 'Por supuesto. Cada programa se adapta a tu nivel actual, movilidad y objetivos.' } },
+    { q: { en: 'How do prepaid session packages work?', es: '¿Cómo funcionan los paquetes prepagados?' }, ans: { en: 'Sessions stay saved to your mobile number and automatically deduct each time you book.', es: 'Tus sesiones quedan guardadas con tu número de celular y se descuentan automáticamente al reservar.' } }
+  ],
+  clinic: [
+    { q: { en: 'What should I bring to my first visit?', es: '¿Qué debo traer a mi primera visita?' }, ans: { en: 'Please bring a photo ID, any relevant imaging or doctor notes, and wear comfortable clothing that allows easy movement.', es: 'Trae una identificación con foto, estudios o notas médicas relevantes y ropa cómoda que permita moverte con facilidad.' } },
+    { q: { en: 'Do you provide receipts for insurance or HSA/FSA?', es: '¿Entregan recibos para seguro o HSA/FSA?' }, ans: { en: 'Yes, we provide itemized visit receipts you can submit to your insurance, HSA, or FSA plan.', es: 'Sí, entregamos recibos detallados que puedes presentar ante tu seguro o cuenta HSA/FSA.' } },
+    { q: { en: 'How long is an initial evaluation?', es: '¿Cuánto dura una evaluación inicial?' }, ans: { en: 'Plan for 45–60 minutes so your provider can complete a thorough assessment and start your treatment plan.', es: 'Calcula de 45 a 60 minutos para que tu profesional haga una evaluación completa e inicie tu plan de atención.' } }
+  ],
+  pet: [
+    { q: { en: 'Are vaccinations required for grooming?', es: '¿Se requieren vacunas al día?' }, ans: { en: 'Yes, current rabies and core vaccinations are required for the safety of every pet in our salon.', es: 'Sí, requerimos vacuna antirrábica y vacunas básicas al día para la seguridad de todas las mascotas.' } },
+    { q: { en: 'How long will my pet be here?', es: '¿Cuánto tiempo estará mi mascota?' }, ans: { en: 'Most grooms take 60–120 minutes depending on breed and coat condition. We text you as soon as your pet is ready for pickup.', es: 'La mayoría de los servicios toman entre 60 y 120 minutos según la raza y el pelaje. Te avisamos por mensaje apenas esté lista.' } },
+    { q: { en: 'Can you handle anxious or senior pets?', es: '¿Atienden mascotas nerviosas o mayores?' }, ans: { en: 'Yes—let us know in the pre-visit notes so we can schedule extra patience and quiet handling.', es: 'Sí, indícalo en las notas previas para darles tiempo extra y un trato tranquilo y paciente.' } }
+  ],
+  immigration: [
+    { q: { en: 'What documents should I bring to my consultation?', es: '¿Qué documentos debo traer a mi consulta?' }, ans: { en: 'Bring your passport or ID, any USCIS notices or receipts, and prior applications if you have them. Photos on your phone also help.', es: 'Trae tu pasaporte o identificación, avisos o recibos de USCIS y solicitudes previas si las tienes. También sirven fotos en tu teléfono.' } },
+    { q: { en: 'Are consultations confidential and bilingual?', es: '¿Las consultas son confidenciales y bilingües?' }, ans: { en: 'Yes. Every consultation is strictly confidential and available in English or Spanish.', es: 'Sí. Toda consulta es estrictamente confidencial y disponible en inglés o español.' } },
+    { q: { en: 'Can a family member join my appointment?', es: '¿Puede acompañarme un familiar a la cita?' }, ans: { en: 'Yes, spouses or sponsoring family members are welcome to attend so we can review everything together.', es: 'Sí, tu cónyuge o familiar peticionario puede acompañarte para revisar todo juntos.' } }
+  ],
+  other: [
+    { q: { en: 'How do I confirm or change my appointment?', es: '¿Cómo confirmo o cambio mi cita?' }, ans: { en: 'You will get a WhatsApp or text reminder before your visit, and you can reschedule anytime before our policy cutoff.', es: 'Recibirás un recordatorio por WhatsApp o mensaje de texto antes de tu visita y podrás reprogramar antes del límite de nuestra política.' } },
+    { q: { en: 'Where do I park or check in?', es: '¿Dónde estaciono o me registro al llegar?' }, ans: { en: 'Tap Get directions in our Visit us section for exact map routing, and message us if you need any help arriving.', es: 'Toca Cómo llegar en la sección Visítanos para abrir el mapa exacto, y escríbenos si necesitas ayuda al llegar.' } },
+    { q: { en: 'What payment methods do you accept?', es: '¿Qué métodos de pago aceptan?' }, ans: { en: 'We accept major cards, Tap to Pay, cash, and gift cards.', es: 'Aceptamos tarjetas principales, pago sin contacto, efectivo y tarjetas de regalo.' } }
+  ]
+};
+
 export const BASE_CLIENTS = [
   ['María González', '(813) 555-0190', 'es'],
   ['Jessica Tran', '(813) 555-0117', 'en'],
