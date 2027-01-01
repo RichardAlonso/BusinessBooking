@@ -4,6 +4,7 @@ import {
   sanitizeSlug,
   diagnoseBusiness,
   applyQuickFix,
+  diffState,
   computeTenantStats,
   computePlatformMetrics,
   filterTenants
@@ -178,4 +179,15 @@ test('filterTenants filters by search query, status, vertical, and health', () =
   assert.equal(filterTenants(list, { vertical: 'barber' }, TODAY)[0].id, 'biz_2');
   assert.equal(filterTenants(list, { health: 'critical' }, TODAY)[0].id, 'biz_2');
   assert.equal(filterTenants(list, { health: 'healthy' }, TODAY)[0].id, 'biz_bella');
+});
+
+test('diffState sends only edited rows and names settings it cannot save', () => {
+  const prev = { business: { name: 'A', phone: '1', bufferMin: 10, unset: ['faqs'] }, clients: [{ id: 'c1', name: 'Ana' }, { id: 'c2', name: 'Bo' }, { id: 'c3', name: 'Cy' }], services: [] };
+  const next = { business: { name: 'B', phone: '1', bufferMin: 10 }, clients: [{ id: 'c1', name: 'Ana' }, { id: 'c2', name: 'Bob' }] };
+  const { batch, count, blocked } = diffState(prev, next);
+  assert.deepEqual(batch, { business: { name: 'B' }, upsert: { clients: [{ id: 'c2', name: 'Bob' }] }, delete: { clients: ['c3'] } });
+  assert.equal(count, 3);
+  assert.deepEqual(blocked, []);
+  assert.equal(diffState(prev, prev).count, 0);
+  assert.deepEqual(diffState(prev, { business: { ...prev.business, bufferMin: 20 } }).blocked, ['bufferMin']);
 });

@@ -123,7 +123,7 @@ Updates tenant-level founder fields and basic business metadata directly from th
 - Returns `200 OK` with `{ business: <updated tenant object> }`.
 
 ### `POST /api/admin/businesses/:id/sync`
-Accepts the exact same diff payload as `POST /api/businesses/:id/sync` (or `{ state: <full state> }` for 1-click quick fixes & JSON state patches from `admin.html`).
+Accepts the exact same diff payload as `POST /api/businesses/:id/sync` with only the changed rows. Quick fixes and JSON edits from `admin.html` add `quickFix: true`. A full `{ state }` is refused, because it would delete bookings made since the console loaded.
 - Applies changes transactionally for business `:id`.
 - Updates `last_sync_at = NOW()`.
 - Records a row in `admin_audit_logs` (`action: 'support_sync'`).
