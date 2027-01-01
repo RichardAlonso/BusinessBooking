@@ -215,7 +215,22 @@ export const I = {
     addTagBtn: 'Add', visitHist: 'Visit history', bookForCli: 'Book for this client',
     themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', themeLbl: 'Theme',
     installApp: 'Install app', iosInstallTip: 'On iOS Safari, tap Share → Add to Home Screen to install Cita.',
-    pendingN: '{n} pending'
+    pendingN: '{n} pending',
+    bBanner: 'Announcement / promo ribbon (optional)', bBannerPh: 'e.g. New clients: use WELCOME10 for 10% off',
+    bBannerP: 'Shows as a slim notice bar at the very top of your client website. Leave blank to hide.',
+    bLogo: 'Business logo (optional)', bLogoUpload: 'Upload logo', bLogoChange: 'Change logo', bLogoRemove: 'Remove logo',
+    bLogoP: 'PNG, JPG or WebP (resized automatically). Shows in your navigation bar.',
+    logoSaved: 'Logo updated', logoRemoved: 'Logo removed',
+    socH: 'Social links', socP: 'Add your @handle or full link. Shows in your Visit us section.',
+    socIg: 'Instagram', socTt: 'TikTok', socFb: 'Facebook',
+    getDir: 'Get directions', chatWa: 'WhatsApp chat',
+    navFaq: 'FAQ', faqEye: 'Before you visit', faqSecH: 'Frequently asked questions',
+    faqManH: 'FAQ · Before you visit',
+    faqManP: 'Answer common questions (parking, what to bring, policies). Only shown on your booking page once you add at least one.',
+    faqQ: 'Question', faqA: 'Answer', faqQPh: 'e.g. Is parking available?', faqAPh: 'Write a clear, helpful answer…',
+    faqAdd: 'Add question', faqAdded: 'FAQ added', faqStarter: 'Load starter FAQs', faqStarterOk: 'Starter FAQs added',
+    faqEmpty: 'No FAQs yet. Add a question above or load starter FAQs for your business type.',
+    faqNeedQ: 'Enter a question first.', faqNeedA: 'Enter an answer first.'
   },
   es: {
     tSet: 'Ajustes', mSiteS: 'Sitio', mDashS: 'Panel', moreT: 'Más',
@@ -433,6 +448,21 @@ export const I = {
     addTagBtn: 'Agregar', visitHist: 'Historial de visitas', bookForCli: 'Reservar para este cliente',
     themeAuto: 'Auto', themeLight: 'Claro', themeDark: 'Oscuro', themeLbl: 'Tema',
     installApp: 'Instalar app', iosInstallTip: 'En Safari de iOS, toca Compartir → Agregar a pantalla de inicio para instalar Cita.',
-    pendingN: '{n} pendientes'
+    pendingN: '{n} pendientes',
+    bBanner: 'Barra de anuncio o promoción (opcional)', bBannerPh: 'Ej. Clientes nuevos: usa WELCOME10 para 10% desc.',
+    bBannerP: 'Aparece como una barra fina arriba de tu sitio. Déjalo vacío para ocultarla.',
+    bLogo: 'Logo del negocio (opcional)', bLogoUpload: 'Subir logo', bLogoChange: 'Cambiar logo', bLogoRemove: 'Quitar logo',
+    bLogoP: 'PNG, JPG o WebP (se ajusta automáticamente). Aparece en tu barra superior.',
+    logoSaved: 'Logo actualizado', logoRemoved: 'Logo eliminado',
+    socH: 'Redes sociales', socP: 'Escribe tu @usuario o enlace completo. Aparece en Visítanos.',
+    socIg: 'Instagram', socTt: 'TikTok', socFb: 'Facebook',
+    getDir: 'Cómo llegar', chatWa: 'Chat por WhatsApp',
+    navFaq: 'Preguntas', faqEye: 'Antes de tu visita', faqSecH: 'Preguntas frecuentes',
+    faqManH: 'Preguntas frecuentes',
+    faqManP: 'Responde dudas comunes (estacionamiento, qué traer, políticas). Solo aparece en tu página cuando agregas al menos una.',
+    faqQ: 'Pregunta', faqA: 'Respuesta', faqQPh: 'Ej. ¿Hay estacionamiento disponible?', faqAPh: 'Escribe una respuesta clara y útil…',
+    faqAdd: 'Agregar pregunta', faqAdded: 'Pregunta agregada', faqStarter: 'Cargar preguntas sugeridas', faqStarterOk: 'Preguntas sugeridas agregadas',
+    faqEmpty: 'Aún no hay preguntas. Agrega una arriba o carga preguntas sugeridas para tu tipo de negocio.',
+    faqNeedQ: 'Escribe una pregunta primero.', faqNeedA: 'Escribe una respuesta primero.'
   }
 };

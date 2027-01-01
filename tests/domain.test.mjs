@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  esc, $$, onCoral, safeApiUrl, csvCell, refSlugOf,
+  esc, $$, onCoral, safeApiUrl, socialUrl, mapsUrl, safeLogoSrc, csvCell, refSlugOf,
   staffHours, isStaffOff, freeAt, slotScore, computeSlots,
   buildChainGroups, chainAt, chainSlots, recurPlan,
   isOffPeak, bundleUpgradeOpt, smartAddons, findPromo,
@@ -74,6 +74,27 @@ describe('Formatting, security & contrast helpers', () => {
     assert.equal(refSlugOf({ name: 'María González' }), 'mariagonzale');
     assert.equal(refSlugOf({ name: 'Jessica Tran' }), 'jessicatran');
     assert.equal(refSlugOf({}), 'friend');
+  });
+
+  it('normalizes social handles/URLs and blocks unsafe schemes', () => {
+    assert.equal(socialUrl('ig', '@bellastudio'), 'https://instagram.com/bellastudio');
+    assert.equal(socialUrl('ig', 'instagram.com/bella.studio'), 'https://instagram.com/bella.studio');
+    assert.equal(socialUrl('tt', '@bellastudio'), 'https://tiktok.com/@bellastudio');
+    assert.equal(socialUrl('fb', 'bellastudio'), 'https://facebook.com/bellastudio');
+    assert.equal(socialUrl('ig', 'http://instagram.com/bella'), 'https://instagram.com/bella');
+    assert.equal(socialUrl('ig', 'javascript:alert(1)'), '');
+    assert.equal(socialUrl('fb', 'data:text/html,hi'), '');
+    assert.equal(socialUrl('ig', '   '), '');
+  });
+
+  it('builds Google Maps search URLs and validates logo data URLs', () => {
+    assert.equal(mapsUrl('123 Main St, Tampa, FL'), 'https://www.google.com/maps/search/?api=1&query=123%20Main%20St%2C%20Tampa%2C%20FL');
+    assert.equal(mapsUrl('  '), '');
+    const okPng = 'data:image/png;base64,iVBORw0KGgo=';
+    assert.equal(safeLogoSrc(okPng), okPng);
+    assert.equal(safeLogoSrc('data:image/svg+xml;base64,PHN2Zz4='), '');
+    assert.equal(safeLogoSrc('javascript:alert(1)'), '');
+    assert.equal(safeLogoSrc('https://evil.example/logo.png'), '');
   });
 });
 
@@ -250,12 +271,22 @@ describe('Calendar layout, closeout accounting & sync diffing', () => {
     assert.equal(cl.stRows[0].payout, 75);
   });
 
-  it('sanitizes untrusted cloud payload fields via clean()', () => {
-    const bad = clean({ id: 'ok_1', code: 'BAD CODE<>', color: 'red;background:url(x)', priceCents: '4500' });
+  it('sanitizes untrusted cloud payload fields via clean() while preserving FAQs and storefront copy', () => {
+    const bad = clean({
+      id: 'ok_1',
+      code: 'BAD CODE<>',
+      color: 'red;background:url(x)',
+      priceCents: '4500',
+      brandCopy: { banner: '10% off this week', ig: '@bella', logo: 'data:image/png;base64,AAAA' },
+      faqs: [{ id: 'faq_1', q: 'Is parking free?', ans: 'Yes, behind the studio.' }]
+    });
     assert.equal(bad.id, 'ok_1');
     assert.equal(bad.code, 'invalid');
     assert.equal(bad.color, '#9b6b4a');
     assert.equal(bad.priceCents, 4500);
+    assert.equal(bad.brandCopy.banner, '10% off this week');
+    assert.equal(bad.faqs[0].q, 'Is parking free?');
+    assert.equal(bad.faqs[0].ans, 'Yes, behind the studio.');
   });
 
   it('computes exact sync diffs and pending change counts', () => {

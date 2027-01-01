@@ -1,11 +1,11 @@
 import { I } from './i18n.js';
 import {
   icon, FEATS, TEAMC, SWATCH, THEMES, CLIENT_TAG_PRESETS,
-  INTAKE_FORMS, INTAKE_PH, BASE_CLIENTS, SAMPLE_ADDR, SAMPLE_PHONE, PRESETS
+  INTAKE_FORMS, INTAKE_PH, STARTER_FAQS, BASE_CLIENTS, SAMPLE_ADDR, SAMPLE_PHONE, PRESETS
 } from './presets.js';
 import {
   BUF, REFERRAL_AMT, esc, pad, ymd, parseDate as parse, addDays, clamp, ct, cap1,
-  $$, copyHours, onCoral, safeApiUrl, csvCell, refSlugOf, isStaffOff, staffHours,
+  $$, copyHours, onCoral, safeApiUrl, socialUrl, mapsUrl, safeLogoSrc, csvCell, refSlugOf, isStaffOff, staffHours,
   canDo as domainCanDo, freeAt as domainFreeAt, slotScore as domainSlotScore,
   computeSlots, buildChainGroups as domainBuildChainGroups, chainAt as domainChainAt,
   chainSlots as domainChainSlots, recurPlan as domainRecurPlan, isOffPeak,
@@ -23,12 +23,34 @@ let T = ymd(today);
 
 const PX = 1.1;
 const WA_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+const PIN_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+const IG_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>';
+const TT_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>';
+const FB_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
 const waLink = (phone, text) => {
   const d = String(phone || '').replace(/\D/g, '');
   const num = d.length === 10 ? '1' + d : d;
   return `https://wa.me/${num}?text=${encodeURIComponent(text || '')}`;
 };
 const smsLink = (phone, text) => `sms:${String(phone || '').replace(/\D/g, '')}?body=${encodeURIComponent(text || '')}`;
+
+const emptyCopy = () => ({ tagline: '', heroSub: '', cta: '', banner: '', logo: '', ig: '', tt: '', fb: '' });
+const normCopy = c => {
+  const o = c && typeof c === 'object' ? c : {};
+  return {
+    tagline: String(o.tagline || ''),
+    heroSub: String(o.heroSub || ''),
+    cta: String(o.cta || ''),
+    banner: String(o.banner || ''),
+    logo: safeLogoSrc(o.logo || ''),
+    ig: String(o.ig || ''),
+    tt: String(o.tt || ''),
+    fb: String(o.fb || '')
+  };
+};
+const normFaqs = arr => (Array.isArray(arr) ? arr : [])
+  .filter(f => f && typeof f === 'object' && String(f.q || '').trim() && String(f.ans || '').trim())
+  .map((f, i) => ({ id: String(f.id || `faq_${Date.now()}_${i}`), q: String(f.q).trim(), ans: String(f.ans).trim() }));
 
 // UI & app state
 let L = 'en', mode = 'site', dtab = 'cal', calDate = T, selAppt = null, cat = 'all', cliQ = '', cliTagFilter = 'all', openCli = null;
@@ -37,7 +59,7 @@ let gAmt = 50, lastGift = null, lastFocus = null, cmdIdx = 0;
 let themePreset = 'editorial', themeMode = 'auto', clientUser = null, walletTab = 'appts';
 let sendGiftCode = null, lastTransfer = null, refShared = false, posTipPct = 20, posMethod = 'card';
 let winSent = {}, cancelH = 24, intakeOn = true, commMap = {}, closeRange = '7d', flashOff = 15;
-let REVIEWS = [], PROMOS = [], brandCopy = { tagline: '', heroSub: '', cta: '' }, wRevId = null, wRevRate = 5;
+let REVIEWS = [], PROMOS = [], FAQS = [], brandCopy = emptyCopy(), wRevId = null, wRevRate = 5;
 let openStaffSched = null, showNewCli = false, prefillCliId = null;
 let activeRefSlug = null, refBannerDismissed = false;
 let deferredInstallPrompt = null;
@@ -150,6 +172,8 @@ function applyPreset(type, o = {}) {
   BUN = P.bun.map((b, i) => ({ id: 'b' + (i + 1), ...b, items: [...b.items] }));
   PKGS = P.pkgs.map((k, i) => ({ id: 'p' + (i + 1), ...k }));
   LOY = { n: 10, p: 50 };
+  brandCopy = { ...brandCopy, tagline: '', heroSub: '', cta: '', banner: '' };
+  FAQS = [];
   seq = 100; APPTS = []; WAIT = []; CLIENTS = []; GIFTS = []; PHOTOS = []; PROMOS = [];
   if (!BRAND.sample) return;
   PROMOS = [{ id: 'pr1', code: 'WELCOME10', type: 'pct', val: 10, minSpend: 0, active: true, uses: 2 }];
@@ -272,7 +296,8 @@ function toRows() {
       address: realAddr(BRAND.address), phone: realPhone(BRAND.phone), color: BRAND.color,
       themePreset: THEMES[themePreset] ? themePreset : 'editorial',
       cancelH: clamp(cancelH, 0, 168), intakeOn: !!intakeOn,
-      brandCopy: { tagline: brandCopy.tagline || '', heroSub: brandCopy.heroSub || '', cta: brandCopy.cta || '' },
+      brandCopy: normCopy(brandCopy),
+      faqs: FAQS.map(f => ({ id: f.id, q: f.q || '', ans: f.ans || '' })),
       commMap: { ...commMap },
       promos: PROMOS.map(p => ({ id: p.id, code: p.code, promoType: p.type, val: +p.val || 0, minSpend: +p.minSpend || 0, active: p.active !== false, uses: +p.uses || 0 })),
       reviews: REVIEWS.map(r => ({ id: r.id, apptId: r.apptId || null, name: r.name || '', rating: clamp(r.rating || 5, 1, 5), text: r.text || '', svc: r.svc || '' })),
@@ -321,7 +346,8 @@ function fromState(s) {
   if (b.themePreset && THEMES[b.themePreset]) themePreset = b.themePreset;
   if (typeof b.cancelH === 'number') cancelH = clamp(b.cancelH, 0, 168);
   if (typeof b.intakeOn === 'boolean') intakeOn = b.intakeOn;
-  if (b.brandCopy && typeof b.brandCopy === 'object') brandCopy = { tagline: b.brandCopy.tagline || '', heroSub: b.brandCopy.heroSub || '', cta: b.brandCopy.cta || '' };
+  if (b.brandCopy && typeof b.brandCopy === 'object') brandCopy = normCopy(b.brandCopy);
+  if (Array.isArray(b.faqs)) FAQS = normFaqs(b.faqs);
   if (b.commMap && typeof b.commMap === 'object') commMap = { ...b.commMap };
   if (Array.isArray(b.promos)) PROMOS = b.promos.map(p => ({ id: p.id || rid('prm'), code: p.code, type: p.promoType === 'flat' ? 'flat' : 'pct', val: +p.val || 0, minSpend: +p.minSpend || 0, active: p.active !== false, uses: +p.uses || 0 }));
   if (Array.isArray(b.reviews)) REVIEWS = b.reviews.map(r => ({ id: r.id || 'rv' + Date.now(), apptId: r.apptId || null, name: r.name || '', rating: clamp(r.rating || 5, 1, 5), text: r.text || '', svc: r.svc || '' }));
@@ -406,7 +432,7 @@ function cacheCloud() {
   try {
     localStorage.setItem('cita-cloud-v1', JSON.stringify({
       bid: CL.bid, last: packRows(CL.last),
-      data: { HOURS, CATS, STAFF, APPTS, SVC, BUN, PKGS, LOY, CLIENTS, GIFTS, PHOTOS, WAIT, BRAND, PROMOS, themePreset, cancelH, intakeOn, commMap, REVIEWS, brandCopy }
+      data: { HOURS, CATS, STAFF, APPTS, SVC, BUN, PKGS, LOY, CLIENTS, GIFTS, PHOTOS, WAIT, BRAND, PROMOS, themePreset, cancelH, intakeOn, commMap, REVIEWS, FAQS, brandCopy }
     }));
     cacheBad = false;
   } catch {
@@ -766,7 +792,8 @@ function fromPublic(p) {
   if (b.themePreset && THEMES[b.themePreset]) themePreset = b.themePreset;
   if (typeof b.cancelH === 'number') cancelH = clamp(b.cancelH, 0, 168);
   if (typeof b.intakeOn === 'boolean') intakeOn = b.intakeOn;
-  if (b.brandCopy && typeof b.brandCopy === 'object') brandCopy = { tagline: b.brandCopy.tagline || '', heroSub: b.brandCopy.heroSub || '', cta: b.brandCopy.cta || '' };
+  if (b.brandCopy && typeof b.brandCopy === 'object') brandCopy = normCopy(b.brandCopy);
+  if (Array.isArray(b.faqs)) FAQS = normFaqs(b.faqs);
   if (Array.isArray(b.promos)) PROMOS = b.promos.map(x => ({ id: x.id || rid('prm'), code: x.code, type: x.promoType === 'flat' ? 'flat' : 'pct', val: +x.val || 0, minSpend: +x.minSpend || 0, active: x.active !== false, uses: +x.uses || 0 }));
   if (Array.isArray(b.reviews)) REVIEWS = b.reviews.map(r => ({ id: r.id || 'rv' + Date.now(), apptId: r.apptId || null, name: r.name || '', rating: clamp(r.rating || 5, 1, 5), text: r.text || '', svc: r.svc || '' }));
   HOURS = copyHours(b.hours); LOY = b.loyalty ? { n: b.loyalty.visits, p: b.loyalty.pct } : { n: 10, p: 50 }; PS.dep = b.depositPct || 0;
@@ -797,7 +824,8 @@ async function startCloud(auth) {
     if (typeof c.data.intakeOn === 'boolean') intakeOn = c.data.intakeOn;
     if (c.data.commMap && typeof c.data.commMap === 'object') commMap = { ...c.data.commMap };
     if (Array.isArray(c.data.REVIEWS)) REVIEWS = c.data.REVIEWS;
-    if (c.data.brandCopy && typeof c.data.brandCopy === 'object') brandCopy = { tagline: c.data.brandCopy.tagline || '', heroSub: c.data.brandCopy.heroSub || '', cta: c.data.brandCopy.cta || '' };
+    if (Array.isArray(c.data.FAQS)) FAQS = normFaqs(c.data.FAQS);
+    if (c.data.brandCopy && typeof c.data.brandCopy === 'object') brandCopy = normCopy(c.data.brandCopy);
     HOURS = copyHours(HOURS); dropSampleContact(); CL.last = unpackRows(c.last);
     applyDeepLinks();
     renderAll(); syncBadge();
@@ -971,11 +999,19 @@ function applyDeepLinks() {
 
 /* ---------- client website ---------- */
 function renderClientNav() {
+  const pb = $('#promoBar'), btxt = (brandCopy.banner || '').trim();
+  if (pb) { pb.hidden = !btxt; pb.textContent = btxt; }
   const nn = $('#navName'); if (nn) nn.textContent = BRAND.name;
+  const nl = $('#navLogo'), lsrc = safeLogoSrc(brandCopy.logo);
+  if (nl) {
+    nl.hidden = !lsrc;
+    if (lsrc) { nl.src = lsrc; nl.alt = BRAND.name; } else { nl.removeAttribute('src'); }
+  }
   const hideBun = !on('bundles') || !BUN.length;
   const hideWork = !on('gallery') || !PHOTOS.some(p => p.img);
   const hideRev = !REVIEWS.length;
   const hideRew = !(on('loyalty') || (on('packages') && PKGS.length) || on('gifts'));
+  const hideFaq = !FAQS.length;
   if ($('#navBun')) $('#navBun').hidden = hideBun;
   if ($('#navBunM')) $('#navBunM').hidden = hideBun;
   if ($('#navWork')) $('#navWork').hidden = hideWork;
@@ -984,6 +1020,9 @@ function renderClientNav() {
   if ($('#navRevM')) $('#navRevM').hidden = hideRev;
   if ($('#navRew')) $('#navRew').hidden = hideRew;
   if ($('#navRewM')) $('#navRewM').hidden = hideRew;
+  if ($('#navFaq')) $('#navFaq').hidden = hideFaq;
+  if ($('#navFaqM')) $('#navFaqM').hidden = hideFaq;
+  document.querySelectorAll('[data-act=openWallet]').forEach(el => { el.hidden = !!PUB; });
   const acct = $('#navAcct');
   if (acct) {
     acct.hidden = !!PUB;
@@ -1023,6 +1062,10 @@ function renderSite() {
     $('#revSec').hidden = !REVIEWS.length;
     if (REVIEWS.length) $('#revList').innerHTML = REVIEWS.map(r => `<div class="revcard"><div class="stars" aria-label="${r.rating}/5">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div><p>“${esc(r.text)}”</p><b>— ${esc(r.name)}${r.svc ? ' · ' + esc(r.svc) : ''}</b></div>`).join('');
   }
+  if ($('#faqSec')) {
+    $('#faqSec').hidden = !FAQS.length;
+    if (FAQS.length) $('#faqList').innerHTML = FAQS.map(f => `<details class="faq-item"><summary><span>${esc(f.q)}</span><i aria-hidden="true"></i></summary><p>${esc(f.ans)}</p></details>`).join('');
+  }
   $('#loyCol').hidden = !on('loyalty');
   $('#pkgCol').hidden = !on('packages') || !PKGS.length;
   $('#giftBox').hidden = !on('gifts');
@@ -1034,7 +1077,15 @@ function renderSite() {
   if ($('#hBookBtn')) $('#hBookBtn').textContent = (brandCopy.cta || '').trim() || t('bookNow');
   $('#hAddr').innerHTML = esc(BRAND.address || '').replace(/,\s*/, '<br>');
   $('#hPhone').textContent = BRAND.phone || '';
-  $('#visitBox').hidden = !BRAND.address && !BRAND.phone;
+  const vl = $('#visitLinks'), vLinks = [];
+  const mu = mapsUrl(BRAND.address);
+  if (mu) vLinks.push(`<a class="soc-pill" href="${esc(mu)}" target="_blank" rel="noopener">${PIN_IC}${esc(t('getDir'))}</a>`);
+  if ((BRAND.phone || '').replace(/\D/g, '').length >= 10) vLinks.push(`<a class="soc-pill" href="${esc(waLink(BRAND.phone, ''))}" target="_blank" rel="noopener">${WA_IC}${esc(t('chatWa'))}</a>`);
+  const igU = socialUrl('ig', brandCopy.ig); if (igU) vLinks.push(`<a class="soc-pill" href="${esc(igU)}" target="_blank" rel="noopener">${IG_IC}${esc(t('socIg'))}</a>`);
+  const ttU = socialUrl('tt', brandCopy.tt); if (ttU) vLinks.push(`<a class="soc-pill" href="${esc(ttU)}" target="_blank" rel="noopener">${TT_IC}${esc(t('socTt'))}</a>`);
+  const fbU = socialUrl('fb', brandCopy.fb); if (fbU) vLinks.push(`<a class="soc-pill" href="${esc(fbU)}" target="_blank" rel="noopener">${FB_IC}${esc(t('socFb'))}</a>`);
+  if (vl) { vl.hidden = !vLinks.length; vl.innerHTML = vLinks.join(''); }
+  $('#visitBox').hidden = !BRAND.address && !BRAND.phone && !vLinks.length;
   const trw = $('[data-i=trWa]'); if (trw) trw.textContent = polShort();
   const pp = $('[data-i=polP]'); if (pp) pp.textContent = polLong();
   const nst = $('#nextSlotT'); if (nst) nst.textContent = tf('nextOpen', { when: nextStudioOpen() });
@@ -1919,21 +1970,40 @@ function dWeb() {
   };
   const opt = (k, h, p) => `<div class="box"><h3>${t(h)}</h3><p class="small">${t(p)}</p><pre id="code-${k}">${esc(codes[k])}</pre><button class="cp" data-act="copy" data-v="${k}">${t('copy')}</button></div>`;
   const nav = t('mNav').split('|');
+  const lsrc = safeLogoSrc(brandCopy.logo);
+  const btxt = (brandCopy.banner || '').trim();
+  const hasCopy = !!(brandCopy.tagline || brandCopy.heroSub || brandCopy.cta || brandCopy.banner);
   $('#dbody').innerHTML = `<h2>${t('embH')}</h2><p style="max-width:60em">${t('embP')}</p>
   <div class="opts">${opt('btn', 'o1', 'o1p')}${opt('embed', 'o2', 'o2p')}${opt('pop', 'o3', 'o3p')}</div>
   <div class="wgrid">
     <div><h2>${t('prevH')}</h2><p class="small mute">${t('prevP')}</p>
-      <div class="mock"><div class="mbar"><i></i><i></i><i></i><span>www.${esc(slug())}.com</span></div><div class="msite"><nav><b>${esc(BRAND.name)}</b><span>${nav.map(x => `<span>${x}</span>`).join('')}</span></nav><div class="mhero"><h2>${esc(BRAND.name)}</h2><p>${esc(BRAND.area ? tf('mP', { area: BRAND.area, cats: catList() }) : catList())}</p><button class="btn" data-act="openBook">${t('bookNow')}</button></div><button class="mfloat" data-act="openBook">${t('bookNow')}</button></div></div>
+      <div class="mock"><div class="mbar"><i></i><i></i><i></i><span>www.${esc(slug())}.com</span></div>${btxt ? `<div class="mbar-promo">${esc(btxt)}</div>` : ''}<div class="msite"><nav><b>${lsrc ? `<img class="msite-logo" src="${esc(lsrc)}" alt="">` : ''}${esc(BRAND.name)}</b><span>${nav.map(x => `<span>${x}</span>`).join('')}</span></nav><div class="mhero"><h2>${esc(BRAND.name)}</h2><p>${esc(BRAND.area ? tf('mP', { area: BRAND.area, cats: catList() }) : catList())}</p><button class="btn" data-act="openBook">${esc((brandCopy.cta || '').trim() || t('bookNow'))}</button></div><button class="mfloat" data-act="openBook">${esc((brandCopy.cta || '').trim() || t('bookNow'))}</button></div></div>
     </div>
     <div><h2>${t('brandH')}</h2><p class="small mute">${t('brandP')}</p>
       <div class="field">${t('presetH')}<div class="presets">${Object.entries(THEMES).map(([k, pr]) => `<button class="pcard" data-act="preset" data-v="${k}" aria-pressed="${themePreset === k}"><span class="pbar">${pr.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(nm(pr))}</b></button>`).join('')}</div></div>
+      <div class="field">${t('bLogo')}
+        <div class="logo-row">
+          ${lsrc ? `<img class="logo-prev" src="${esc(lsrc)}" alt="${esc(BRAND.name)}">` : ''}
+          <label class="btn sm ghost" style="cursor:pointer">${lsrc ? t('bLogoChange') : t('bLogoUpload')}<input type="file" id="logoUpl" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+          ${lsrc ? `<button class="linkb" data-act="rmLogo">${t('bLogoRemove')}</button>` : ''}
+        </div>
+        <span class="small mute" style="font-weight:400">${t('bLogoP')}</span>
+      </div>
       <label class="field">${t('bName')}<input id="br-name" value="${esc(BRAND.name)}"></label>
       <label class="field">${t('bArea')}<input id="br-area" value="${esc(BRAND.area)}"></label>
+      <label class="field">${t('bBanner')}<input id="br-banner" placeholder="${esc(t('bBannerPh'))}" value="${esc(brandCopy.banner || '')}"><span class="small mute" style="font-weight:400">${t('bBannerP')}</span></label>
       <label class="field">${t('bTag')}<input id="br-tag" placeholder="${esc([BRAND.area, ...CATS.filter(c => SVC.some(s => s.cat === c.id)).map(c => nm(c))].filter(Boolean).join(' · '))}" value="${esc(brandCopy.tagline || '')}"><span class="small mute" style="font-weight:400">${t('bTagP')}</span></label>
       <label class="field">${t('bSub')}<textarea id="br-sub" rows="2" placeholder="${esc(t('heroP'))}">${esc(brandCopy.heroSub || '')}</textarea></label>
       <label class="field">${t('bCta')}<input id="br-cta" placeholder="${esc(t('bookNow'))}" value="${esc(brandCopy.cta || '')}"></label>
-      ${(brandCopy.tagline || brandCopy.heroSub || brandCopy.cta) ? `<div style="margin:-4px 0 10px"><button class="linkb" data-act="resetCopy">${t('bResetCopy')}</button></div>` : ''}
+      ${hasCopy ? `<div style="margin:-4px 0 10px"><button class="linkb" data-act="resetCopy">${t('bResetCopy')}</button></div>` : ''}
       ${BRAND.address || BRAND.phone ? '' : `<p class="warn small">${t('noContact')}</p>`}<div class="row2"><label class="field">${t('bAddr')}<input id="br-addr" placeholder="${esc(t('addrPh'))}" value="${esc(BRAND.address || '')}"></label><label class="field">${t('bPhone')}<input id="br-phone" type="tel" placeholder="(555) 555-0100" value="${esc(BRAND.phone || '')}"></label></div>
+      <div class="field">${t('socH')}<span class="small mute" style="font-weight:400;margin-bottom:4px">${t('socP')}</span>
+        <div class="row2">
+          <input id="br-ig" placeholder="${esc(t('socIg'))}: @yourstudio" value="${esc(brandCopy.ig || '')}" aria-label="${esc(t('socIg'))}">
+          <input id="br-tt" placeholder="${esc(t('socTt'))}: @yourstudio" value="${esc(brandCopy.tt || '')}" aria-label="${esc(t('socTt'))}">
+        </div>
+        <input id="br-fb" style="margin-top:8px" placeholder="${esc(t('socFb'))}: yourpage or https://facebook.com/..." value="${esc(brandCopy.fb || '')}" aria-label="${esc(t('socFb'))}">
+      </div>
       <div class="field">${t('bColor')}<div class="swatches">${SWATCH.map(c => `<button class="sw" style="background:${c}" data-act="color" data-v="${c}" aria-pressed="${BRAND.color === c}" aria-label="${c}"></button>`).join('')}<input type="color" id="br-color" value="${esc(BRAND.color)}" aria-label="${t('bColor')}"></div></div>
       <h3>${t('noWeb')}</h3><ul class="places"><li>${t('p1')}</li><li>${t('p2')}</li><li>${t('p3')}</li><li>${t('p4')}</li></ul>
       <h3>${t('qrH')}</h3><div id="qr">${esc(u.replace('https://', ''))}</div>
@@ -1943,12 +2013,21 @@ function dWeb() {
   <div class="row2" style="max-width:640px;align-items:end"><label class="field">${t('cap')}<input id="pf-cap"></label><label class="field">${t('by')}<select id="pf-staff">${team().map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label></div>
   <label class="btn" style="cursor:pointer">${t('upload')}<input type="file" id="upl" accept="image/*" multiple hidden></label>
   ${PHOTOS.filter(p => p.img).length ? `<div class="gal">${PHOTOS.filter(p => p.img).map(p => `<figure><img src="${esc(p.img)}" alt="${esc(nm(p.cap))}"><figcaption>${esc(nm(p.cap))}</figcaption><button class="del" data-act="delPhoto" data-v="${esc(p.id)}" aria-label="${t('remove')}">×</button></figure>`).join('')}</div>` : `<p class="small mute" style="margin-top:12px">${t('portEmpty')}</p>`}` : ''}
-  <div class="box" style="margin-top:28px;max-width:680px">
-    <h2 style="margin-top:0">${t('revManH')}</h2><p class="small mute">${t('revManP')}</p>
-    <div class="row2"><label class="field">${t('revName')}<input id="rv-name" placeholder="Maria G."></label><label class="field">${t('revRating')}<select id="rv-rate"><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select></label></div>
-    <label class="field">${t('revText')}<textarea id="rv-text" rows="2"></textarea></label>
-    <button class="btn sm" data-act="addRev">+ ${t('revAdd')}</button>
-    ${REVIEWS.length ? `<div style="margin-top:14px">${REVIEWS.map(r => `<div class="line"><span><b>${esc(r.name)}</b> <span style="color:var(--star)">${'★'.repeat(r.rating)}</span><br><span class="small mute">${esc(r.text)}</span></span><button class="del" data-act="delRev" data-v="${esc(r.id)}" aria-label="${t('remove')}">×</button></div>`).join('')}</div>` : `<p class="small mute" style="margin-top:12px">${t('revEmpty')}</p>`}
+  <div class="wgrid" style="margin-top:28px">
+    <div class="box">
+      <h2 style="margin-top:0">${t('revManH')}</h2><p class="small mute">${t('revManP')}</p>
+      <div class="row2"><label class="field">${t('revName')}<input id="rv-name" placeholder="Maria G."></label><label class="field">${t('revRating')}<select id="rv-rate"><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select></label></div>
+      <label class="field">${t('revText')}<textarea id="rv-text" rows="2"></textarea></label>
+      <button class="btn sm" data-act="addRev">+ ${t('revAdd')}</button>
+      ${REVIEWS.length ? `<div style="margin-top:14px">${REVIEWS.map(r => `<div class="line"><span><b>${esc(r.name)}</b> <span style="color:var(--star)">${'★'.repeat(r.rating)}</span><br><span class="small mute">${esc(r.text)}</span></span><button class="del" data-act="delRev" data-v="${esc(r.id)}" aria-label="${t('remove')}">×</button></div>`).join('')}</div>` : `<p class="small mute" style="margin-top:12px">${t('revEmpty')}</p>`}
+    </div>
+    <div class="box">
+      <h2 style="margin-top:0">${t('faqManH')}</h2><p class="small mute">${t('faqManP')}</p>
+      <label class="field">${t('faqQ')}<input id="fq-q" placeholder="${esc(t('faqQPh'))}"></label>
+      <label class="field">${t('faqA')}<textarea id="fq-a" rows="2" placeholder="${esc(t('faqAPh'))}"></textarea></label>
+      <div class="acts" style="margin-top:4px"><button class="btn sm" data-act="addFaq">+ ${t('faqAdd')}</button><button class="btn sm ghost" data-act="loadStarterFaqs">${t('faqStarter')}</button></div>
+      ${FAQS.length ? `<div style="margin-top:14px">${FAQS.map(f => `<div class="line"><span><b>${esc(f.q)}</b><br><span class="small mute">${esc(f.ans)}</span></span><button class="del" data-act="delFaq" data-v="${esc(f.id)}" aria-label="${t('remove')}">×</button></div>`).join('')}</div>` : `<p class="small mute" style="margin-top:12px">${t('faqEmpty')}</p>`}
+    </div>
   </div>`;
   if (window.QRCode) { try { $('#qr').textContent = ''; new window.QRCode($('#qr'), { text: u, width: 148, height: 148, colorDark: '#2a1714', colorLight: '#ffffff' }); } catch {} }
 }
@@ -2178,6 +2257,7 @@ function switchType(o) {
   HOURS = copyHours(o.hours);
   let fresh = CATS.map(c => c.id);
   if (!same) {
+    brandCopy = { ...brandCopy, tagline: '', heroSub: '', cta: '', banner: '' };
     const owed = new Set(CLIENTS.flatMap(c => (c.pk || []).filter(k => k.left > 0).map(k => k.p)));
     APPTS.forEach(a => { if (a.pkgUsed && a.status === 'confirmed' && a.date >= T) { const k = CLIENTS.find(c => c.id === a.client)?.pk?.[a.pkgUsed.idx]; if (k) owed.add(k.p); } });
     PKGS = PKGS.filter(p => owed.has(p.id));
@@ -2206,10 +2286,10 @@ function switchType(o) {
 }
 function finishOnb() {
   if (onb.keep) {
-    const old = structuredClone({ BRAND, HOURS, CATS, STAFF, SVC, BUN, PKGS, APPTS });
-    const again = () => { bk = freshBk(); selAppt = null; sideForm = null; cat = 'all'; calStaff = 'all'; saveData(); renderAll(); };
+    const old = structuredClone({ BRAND, HOURS, CATS, STAFF, SVC, BUN, PKGS, APPTS, brandCopy });
+    const again = () => { bk = freshBk(); selAppt = null; sideForm = null; cat = 'all'; calStaff = 'all'; save(); saveData(); renderAll(); };
     switchType(onb); dtab = 'set'; closeOnb(); again(); scrollTo(0, 0);
-    toast(t('typeChanged'), () => { ({ BRAND, HOURS, CATS, STAFF, SVC, BUN, PKGS, APPTS } = old); again(); }); return;
+    toast(t('typeChanged'), () => { ({ BRAND, HOURS, CATS, STAFF, SVC, BUN, PKGS, APPTS, brandCopy } = old); again(); }); return;
   }
   if (onb.switching && !confirm(t('switchAsk'))) return;
   const o = onb, tm = o.team.map(s => s.trim()).filter(Boolean);
@@ -2230,7 +2310,7 @@ function toast(text, undo) {
 }
 function save() {
   try {
-    localStorage.setItem('cita-ui', JSON.stringify({ L, mode, calView: calViewSet ? calView : null, themePreset, themeMode, clientUser, cancelH, intakeOn, commMap, REVIEWS, brandCopy }));
+    localStorage.setItem('cita-ui', JSON.stringify({ L, mode, calView: calViewSet ? calView : null, themePreset, themeMode, clientUser, cancelH, intakeOn, commMap, REVIEWS, FAQS, brandCopy }));
   } catch {}
 }
 const isDemo = () => !CL && !PUB && BRAND.sample !== false;
@@ -2377,6 +2457,24 @@ function resizeImg(file) {
   });
 }
 
+function resizeLogo(file) {
+  return new Promise(res => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 240 / Math.max(im.width || 1, im.height || 1)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      const keepAlpha = /png|webp|svg/i.test(file.type || '');
+      let data = c.toDataURL(keepAlpha ? 'image/png' : 'image/jpeg', 0.88);
+      if (data.length > 140000) data = c.toDataURL('image/jpeg', 0.84);
+      res(safeLogoSrc(data) || null);
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); res(null); };
+    im.src = u;
+  });
+}
+
 /* ---------- event listeners ---------- */
 let suppress = false, drag = null;
 document.addEventListener('click', e => {
@@ -2515,7 +2613,30 @@ document.addEventListener('click', e => {
     REVIEWS.unshift({ id: 'rv' + Date.now(), apptId: a.id, name: shortNm, rating: wRevRate, text: txt, svc: apptName(a) });
     wRevId = null; save(); saveData(); renderSite(); renderWallet(); toast(t('wRevThanks'));
   }
-  else if (act === 'resetCopy') { brandCopy = { tagline: '', heroSub: '', cta: '' }; save(); saveData(); renderSite(); dWeb(); toast(t('bCopyReset')); }
+  else if (act === 'resetCopy') { brandCopy = { ...brandCopy, tagline: '', heroSub: '', cta: '', banner: '' }; save(); saveData(); renderSite(); dWeb(); toast(t('bCopyReset')); }
+  else if (act === 'rmLogo') { brandCopy.logo = ''; save(); saveData(); renderSite(); dWeb(); toast(t('logoRemoved')); }
+  else if (act === 'addFaq') {
+    const q = ($('#fq-q')?.value || '').trim(), ans = ($('#fq-a')?.value || '').trim();
+    if (!q) { $('#fq-q')?.focus(); toast(t('faqNeedQ')); return; }
+    if (!ans) { $('#fq-a')?.focus(); toast(t('faqNeedA')); return; }
+    FAQS.push({ id: 'faq_' + Date.now(), q, ans });
+    save(); saveData(); renderSite(); dWeb(); toast(t('faqAdded'));
+  }
+  else if (act === 'delFaq') {
+    const i = FAQS.findIndex(f => f.id === v), f = FAQS[i]; if (i < 0) return;
+    FAQS.splice(i, 1); save(); saveData(); renderSite(); dWeb();
+    toast(t('deleted'), () => { FAQS.splice(i, 0, f); save(); saveData(); renderSite(); dWeb(); });
+  }
+  else if (act === 'loadStarterFaqs') {
+    const list = STARTER_FAQS[curType()] || STARTER_FAQS.other;
+    const existing = new Set(FAQS.map(f => f.q.toLowerCase()));
+    let added = 0;
+    list.forEach((f, idx) => {
+      const q = nm(f.q), ans = nm(f.ans);
+      if (!existing.has(q.toLowerCase())) { FAQS.push({ id: `faq_${Date.now()}_${idx}`, q, ans }); added++; }
+    });
+    if (added) { save(); saveData(); renderSite(); dWeb(); toast(t('faqStarterOk')); }
+  }
   else if (act === 'sendGift') {
     const g = GIFTS.find(x => x.code === v), sender = curClient(); if (!g || !sender) return;
     const rName = ($('#sg-name')?.value || '').trim(), rPhone = ($('#sg-phone')?.value || '').trim();
@@ -2770,9 +2891,13 @@ document.addEventListener('input', e => {
   else if (x.id === 'cmdInput') { cmdIdx = 0; renderCmd(x.value); }
   else if (x.id === 'br-name') { BRAND.name = x.value.trim() || t('myBiz'); $('#dName').textContent = BRAND.name; $('#slugT').textContent = bookUrl().replace('https://', ''); saveData(); }
   else if (x.id === 'br-area') { BRAND.area = x.value.trim(); saveData(); }
+  else if (x.id === 'br-banner') { brandCopy.banner = x.value; save(); const pb = $('#promoBar'), bt = x.value.trim(); if (pb) { pb.hidden = !bt; pb.textContent = bt; } }
   else if (x.id === 'br-tag') { brandCopy.tagline = x.value; save(); const autoLoc = [BRAND.area, ...CATS.filter(c => SVC.some(s => s.cat === c.id)).map(c => nm(c))].filter(Boolean).join(' · '); if ($('#hLoc')) $('#hLoc').textContent = x.value.trim() || autoLoc; }
   else if (x.id === 'br-sub') { brandCopy.heroSub = x.value; save(); if ($('#hLead')) $('#hLead').textContent = x.value.trim() || t('heroP'); }
   else if (x.id === 'br-cta') { brandCopy.cta = x.value; save(); if ($('#hBookBtn')) $('#hBookBtn').textContent = x.value.trim() || t('bookNow'); }
+  else if (x.id === 'br-ig') { brandCopy.ig = x.value; save(); renderSite(); }
+  else if (x.id === 'br-tt') { brandCopy.tt = x.value; save(); renderSite(); }
+  else if (x.id === 'br-fb') { brandCopy.fb = x.value; save(); renderSite(); }
   else if (x.id === 'br-addr') { BRAND.address = x.value.trim(); saveData(); }
   else if (x.id === 'br-phone') { BRAND.phone = x.value.trim(); saveData(); }
   else if (x.id === 'br-color') { BRAND.color = x.value; applyBrand(); saveData(); }
@@ -2857,8 +2982,18 @@ document.addEventListener('change', e => {
     const er = $('#rs-err'); if (er) er.hidden = true;
   }
   else if (x.id === 'rs-start') { const er = $('#rs-err'); if (er) er.hidden = true; }
-  else if (x.id === 'br-tag' || x.id === 'br-sub' || x.id === 'br-cta') { saveData(); dWeb(); }
-  else if (x.id === 'br-name' || x.id === 'br-area' || x.id === 'br-addr' || x.id === 'br-phone' || x.id === 'br-color') dWeb();
+  else if (x.id === 'br-banner' || x.id === 'br-tag' || x.id === 'br-sub' || x.id === 'br-cta' || x.id === 'br-ig' || x.id === 'br-tt' || x.id === 'br-fb') { saveData(); renderSite(); dWeb(); }
+  else if (x.id === 'br-name' || x.id === 'br-area' || x.id === 'br-addr' || x.id === 'br-phone' || x.id === 'br-color') { renderSite(); dWeb(); }
+  else if (x.id === 'logoUpl') {
+    const file = x.files?.[0];
+    if (file) {
+      resizeLogo(file).then(src => {
+        if (!src) return;
+        brandCopy.logo = src;
+        save(); saveData(); renderSite(); dWeb(); toast(t('logoSaved'));
+      });
+    }
+  }
   else if (x.id === 'upl') {
     const files = [...x.files].slice(0, 8), cap = $('#pf-cap').value.trim(), st = $('#pf-staff').value;
     Promise.all(files.map(resizeImg)).then(async srcs => {
@@ -2966,7 +3101,8 @@ function start() {
     if (typeof u.intakeOn === 'boolean') intakeOn = u.intakeOn;
     if (u.commMap && typeof u.commMap === 'object') commMap = u.commMap;
     if (Array.isArray(u.REVIEWS)) REVIEWS = u.REVIEWS;
-    if (u.brandCopy && typeof u.brandCopy === 'object') brandCopy = { tagline: u.brandCopy.tagline || '', heroSub: u.brandCopy.heroSub || '', cta: u.brandCopy.cta || '' };
+    if (Array.isArray(u.FAQS)) FAQS = normFaqs(u.FAQS);
+    if (u.brandCopy && typeof u.brandCopy === 'object') brandCopy = normCopy(u.brandCopy);
   } catch {}
   if (QS.get('lang') === 'es') L = 'es';
   if (QS.get('lang') === 'en') L = 'en';
