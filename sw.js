@@ -1,4 +1,4 @@
-const CACHE = 'listobook-shell-v7';
+const CACHE = 'listobook-shell-v8';
 const FONT_CACHE = 'listobook-fonts-v1';
 const SHELL = [
   './',
@@ -7,6 +7,9 @@ const SHELL = [
   './js/app.js',
   './js/domain.js',
   './js/plans.js',
+  './js/messages.js',
+  './js/insights.js',
+  './js/manage.js',
   './js/i18n.js',
   './js/presets.js',
   './js/media-db.js',
@@ -69,7 +72,9 @@ self.addEventListener('fetch', e => {
     url.pathname.endsWith('/admin.html') ||
     url.pathname.endsWith('/admin.css') ||
     url.pathname.endsWith('/admin.js') ||
-    url.pathname.endsWith('/admin-domain.js')
+    url.pathname.endsWith('/admin-domain.js') ||
+    url.pathname.endsWith('/analytics.js') ||
+    url.searchParams.has('manage')
   ) return;
 
   e.respondWith(

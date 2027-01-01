@@ -9,7 +9,9 @@ import {
   computePlatformMetrics,
   filterTenants
 } from './admin-domain.js';
+import { computeAnalytics, analyticsHtml, analyticsCsv } from './analytics.js';
 import {
+  GATED_FEATURES,
   PLANS,
   PLAN_ORDER,
   BILLING_STATUSES,
@@ -22,7 +24,7 @@ import {
   trialDaysLeft
 } from './plans.js';
 
-const OVERRIDE_FEATURES = ['bundles', 'packages', 'loyalty', 'gifts', 'waitlist', 'promos', 'deposit', 'autoDiscounts', 'removeBranding'];
+const OVERRIDE_FEATURES = GATED_FEATURES;
 
 const DEFAULT_API = 'https://cita-api.onrender.com';
 const SESSION_KEY = 'listobook-admin-session';
@@ -86,7 +88,14 @@ const COPY = {
     errNotDeployed: 'Admin endpoints (/api/admin/businesses) are not deployed on this server yet. See docs/admin-api.md or launch the Demo Sandbox below.',
     errNet: 'Could not reach the API server. Check the URL or try the Demo Sandbox.',
     savedOk: 'Business updated', jsonBad: 'Invalid JSON: ', jsonApplied: 'State JSON updated',
-    backupOk: 'JSON backup downloaded', demoReset: 'Demo sandbox reset', refreshed: 'Directory refreshed'
+    backupOk: 'JSON backup downloaded', demoReset: 'Demo sandbox reset', refreshed: 'Directory refreshed',
+    tabBiz: 'Businesses', tabAn: 'Analytics', anRange: 'Period', anDays: '{n} days', anAll: 'All time', anVs: 'vs before', anCsv: 'Export CSV', anCsvOk: 'Report downloaded',
+    anMrr: 'Monthly revenue (MRR)', anArr: '{v} a year (ARR)', anMix: 'Paying businesses', anMixS: '{t} trial · {c} comped · {f} free', anActive: 'Active rate', anActiveS: '{a} of {b} live businesses had bookings',
+    anGmv: 'GMV', anGmvS: 'Visits and tips', anBook: 'Bookings', anBookS: 'Not counting cancelled', anOnline: 'Booked online', anOnlineS: '{n} online bookings', anNoshow: 'No-shows', anNoshowS: '{n} missed visits',
+    anGmvT: 'GMV over time', anBookT: 'Bookings over time', anTable: 'Show as a table', anPeriod: 'Period', anPlans: 'Plans and MRR', anPlanS: '{v} MRR · {p}%', anVert: 'GMV by business type', anVertS: 'Businesses: {n} · Bookings: {b}',
+    anTop: 'Top businesses', anSort: 'Sort by', anS_gmv: 'GMV', anS_bookings: 'Bookings', anS_online: 'Online %', anS_clients: 'Clients', anMore: 'Show all {n}', anLess: 'Show top 10',
+    anWatch: 'Needs your attention', anWatchP: 'Trials about to end, upgrade requests, late payments, quiet businesses and serious alerts.', anWatchOk: '✓ Nobody needs help right now.',
+    wl_pastDue: 'Payment late', wl_trialOver: 'Trial ended', wl_trialEnds: 'Trial ends in {n}d', wl_wants: 'Wants {d}', wl_quiet: 'No bookings in {n} days', wl_noshow: '{n}% no-shows', wl_health: '{d}'
   },
   es: {
     consoleTag: 'Consola Fundador', openApp: 'Abrir App', signOut: 'Salir',
@@ -138,7 +147,14 @@ const COPY = {
     errNotDeployed: 'Los endpoints admin (/api/admin/businesses) aún no están desplegados en este servidor. Revisa docs/admin-api.md o usa el Sandbox Demo.',
     errNet: 'No se pudo conectar al servidor API. Revisa la URL o prueba el Sandbox Demo.',
     savedOk: 'Negocio actualizado', jsonBad: 'JSON inválido: ', jsonApplied: 'Estado JSON actualizado',
-    backupOk: 'Respaldo JSON descargado', demoReset: 'Sandbox reiniciado', refreshed: 'Directorio actualizado'
+    backupOk: 'Respaldo JSON descargado', demoReset: 'Sandbox reiniciado', refreshed: 'Directorio actualizado',
+    tabBiz: 'Negocios', tabAn: 'Análisis', anRange: 'Período', anDays: '{n} días', anAll: 'Todo', anVs: 'vs antes', anCsv: 'Exportar CSV', anCsvOk: 'Reporte descargado',
+    anMrr: 'Ingreso mensual (MRR)', anArr: '{v} al año (ARR)', anMix: 'Negocios que pagan', anMixS: '{t} prueba · {c} cortesía · {f} gratis', anActive: 'Tasa de actividad', anActiveS: '{a} de {b} negocios activos tuvieron citas',
+    anGmv: 'GMV', anGmvS: 'Citas y propinas', anBook: 'Citas', anBookS: 'Sin contar canceladas', anOnline: 'Reservado en línea', anOnlineS: '{n} citas en línea', anNoshow: 'Ausencias', anNoshowS: '{n} citas perdidas',
+    anGmvT: 'GMV en el tiempo', anBookT: 'Citas en el tiempo', anTable: 'Ver como tabla', anPeriod: 'Período', anPlans: 'Planes y MRR', anPlanS: '{v} MRR · {p}%', anVert: 'GMV por tipo de negocio', anVertS: 'Negocios: {n} · Citas: {b}',
+    anTop: 'Mejores negocios', anSort: 'Ordenar por', anS_gmv: 'GMV', anS_bookings: 'Citas', anS_online: '% en línea', anS_clients: 'Clientes', anMore: 'Ver los {n}', anLess: 'Ver los 10 primeros',
+    anWatch: 'Necesitan tu atención', anWatchP: 'Pruebas por terminar, solicitudes de plan, pagos atrasados, negocios sin citas y alertas graves.', anWatchOk: '✓ Nadie necesita ayuda ahora.',
+    wl_pastDue: 'Pago atrasado', wl_trialOver: 'Prueba terminada', wl_trialEnds: 'Prueba termina en {n}d', wl_wants: 'Quiere {d}', wl_quiet: 'Sin citas en {n} días', wl_noshow: '{n}% ausencias', wl_health: '{d}'
   }
 };
 
@@ -152,6 +168,8 @@ let filterQuery = '';
 let filterPill = 'all'; // all | active | attention | inactive
 let filterVertical = 'all';
 let toastTimer = null;
+let tab = 'biz'; // biz | an
+const an = { range: '30', sort: 'gmv', all: false };
 
 const tr = k => COPY[lang]?.[k] ?? COPY.en[k] ?? k;
 const trf = (k, vars) => tr(k).replace(/\{(\w+)\}/g, (_, m) => vars[m] ?? '');
@@ -200,7 +218,9 @@ function buildTenantFromPreset(cfg) {
     es: s.es,
     priceCents: Math.round(s.price * 100),
     durationMin: s.dur,
-    sort: i
+    sort: i,
+    bufferMin: 0,
+    addon: !!s.addon
   }));
   const bundles = P.bun.map((b, i) => ({
     id: `bun_${cfg.slug}_${i}`,
@@ -229,7 +249,13 @@ function buildTenantFromPreset(cfg) {
 
   const appts = [];
   let seq = 1;
-  for (const a of cfg.appts || []) {
+  // older visits, so the Analytics tab has a trend to show; about cfg.weekly a week, growing slowly
+  const older = [], menu = services.filter(s => !s.addon).length;
+  for (let d = 8; cfg.weekly && d <= 110; d++) {
+    const week = Math.floor(d / 7), n = Math.round(cfg.weekly * (1 - week * 0.04) / 7 + ((d * 5) % 7) / 7 - 0.5);
+    for (let i = 0; i < n; i++) older.push({ dayOff: -d, start: 570 + i * 120, svcIdx: (d + i) % menu, stIdx: d + i, cliIdx: d * 3 + i, status: (d + i) % 19 === 0 ? 'noshow' : (d + i) % 11 === 0 ? 'cancelled' : 'done', src: (d + i) % 4 ? 'site' : 'walkin' });
+  }
+  for (const a of [...older, ...(cfg.appts || [])]) {
     const s = services[a.svcIdx % services.length];
     const st = staff[a.stIdx % staff.length];
     const cl = clients[a.cliIdx % clients.length];
@@ -338,6 +364,7 @@ function buildDemoTenants() {
       type: 'salon',
       name: 'Bella Studio',
       slug: 'bellastudio',
+      weekly: 16,
       status: 'active',
       plan: 'Studio',
       billingStatus: 'active',
@@ -373,6 +400,7 @@ function buildDemoTenants() {
       type: 'barber',
       name: 'Sharp Line Barbers',
       slug: 'sharpline',
+      weekly: 12,
       status: 'active',
       plan: 'Pro',
       billingStatus: 'active',
@@ -597,11 +625,42 @@ function renderAll() {
   $('#demoNotice').hidden = !loggedIn || session.mode !== 'demo';
   if (!loggedIn) return;
 
+  $('#tabs').innerHTML = [['biz', 'tabBiz'], ['an', 'tabAn']].map(([id, k]) => `<button type="button" role="tab" id="tab-${id}" data-aact="tab" data-v="${id}" aria-selected="${tab === id}" aria-controls="${id === 'an' ? 'analytics' : 'bizView'}">${esc(tr(k))}</button>`).join('');
+  $('#bizView').hidden = tab !== 'biz';
+  $('#analytics').hidden = tab !== 'an';
+  if (tab === 'an') { renderAnalytics(); return; }
+
   renderKpis();
   renderFilters();
   renderDirectory();
   renderInspector();
   renderAudit();
+}
+
+const analyticsNow = () => computeAnalytics(tenants, TODAY, an.range);
+function renderAnalytics(focus) {
+  const open = $('#analytics details')?.open;
+  $('#analytics').innerHTML = analyticsHtml(analyticsNow(), { tr, trf, esc, $$, lang }, an);
+  if (open) $('#analytics details').open = true;
+  if (focus) $(focus)?.focus();
+}
+function showTip(col) {
+  const tip = $('#anTip');
+  if (!tip) return;
+  tip.hidden = !col;
+  if (!col) return;
+  tip.firstElementChild.textContent = col.dataset.val;
+  tip.lastElementChild.textContent = col.dataset.tip;
+  const r = col.getBoundingClientRect(), w = tip.offsetWidth;
+  tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = Math.max(8, r.top - tip.offsetHeight - 6) + 'px';
+}
+['pointerover', 'focusin'].forEach(ev => document.addEventListener(ev, e => showTip(e.target.closest?.('.col') || null)));
+addEventListener('scroll', () => showTip(null), { passive: true });
+function saveFile(text, type, name) {
+  const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function billingBadgeInfo(t) {
@@ -781,7 +840,7 @@ function renderInspector() {
         <div class="bev-row">
           <div>
             <span class="badge b-type">${esc(ev.eventType || 'event')}</span>
-            ${ev.plan ? `<strong>${esc(ev.plan)}</strong>` : ''}
+            ${ev.toPlan || ev.plan ? `<strong>${esc(ev.toPlan || ev.plan)}</strong>` : ''}
             ${ev.note ? ` · ${esc(ev.note)}` : ''}
           </div>
           <time>${esc(String(ev.createdAt || '').replace('T', ' ').slice(0, 16))}</time>
@@ -1309,6 +1368,12 @@ document.addEventListener('click', async e => {
   else if (act === 'cancelSetup') { hideSetupForm(); }
   else if (act === 'signOut') { session = null; saveSession(); tenants = []; selectedId = null; hideSetupForm(); renderAll(); }
   else if (act === 'pill') { filterPill = v; renderFilters(); renderDirectory(); renderInspector(); }
+  else if (act === 'tab') { tab = v; renderAll(); $('#tab-' + v)?.focus(); }
+  else if (act === 'anRange') { an.range = v; renderAnalytics(`[data-aact=anRange][data-v="${v}"]`); }
+  else if (act === 'anSort') { an.sort = v; renderAnalytics(`[data-aact=anSort][data-v="${v}"]`); }
+  else if (act === 'anMore') { an.all = !an.all; renderAnalytics('[data-aact=anMore]'); }
+  else if (act === 'anCsv') { saveFile(analyticsCsv(analyticsNow()), 'text/csv;charset=utf-8', `listobook-businesses-${TODAY}.csv`); toast(tr('anCsvOk')); }
+  else if (act === 'anOpen') { tab = 'biz'; selectedId = v; filterPill = 'all'; filterVertical = 'all'; filterQuery = ''; if ($('#qInput')) $('#qInput').value = ''; renderAll(); $('#inspector').scrollIntoView({ block: 'nearest' }); }
   else if (act === 'select') { selectedId = v; renderDirectory(); renderInspector(); }
   else if (act === 'quickFix') { await handleQuickFix(v); }
   else if (act === 'quickBill') { await handleQuickBilling(v); }

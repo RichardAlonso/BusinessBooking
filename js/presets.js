@@ -106,6 +106,7 @@ export const SAMPLE_ADDR = '1234 S MacDill Ave, Tampa, FL 33629';
 export const SAMPLE_PHONE = '(813) 555-0142';
 
 const S = (id, cat, en, es, price, dur) => ({ id, cat, en, es, price, dur });
+const EXTRA = (...a) => ({ ...S(...a), addon: true }); // an add-on: only offered next to a service of its category
 
 export const PRESETS = {
   salon: {
@@ -118,9 +119,9 @@ export const PRESETS = {
     staff: [{ name: 'Ana', c: '#ff5a3c', does: ['nails'] }, { name: 'Carla', c: '#138a92', does: ['hair'] }, { name: 'Luz', c: '#e3a008', does: ['lash', 'nails'] }],
     svc: [
       S('gelmani', 'nails', 'Gel manicure', 'Manicure en gel', 40, 45), S('acrylic', 'nails', 'Acrylic full set', 'Set completo de acrílico', 65, 75),
-      S('fill', 'nails', 'Acrylic fill', 'Relleno de acrílico', 45, 60), S('pedi', 'nails', 'Spa pedicure', 'Pedicure spa', 45, 50), S('art', 'nails', 'Nail art add-on', 'Diseño de uñas (extra)', 10, 15),
+      S('fill', 'nails', 'Acrylic fill', 'Relleno de acrílico', 45, 60), S('pedi', 'nails', 'Spa pedicure', 'Pedicure spa', 45, 50), EXTRA('art', 'nails', 'Nail art', 'Diseño de uñas', 10, 15),
       S('cut', 'hair', "Women's cut & style", 'Corte y peinado de dama', 55, 60), S('blowout', 'hair', 'Blowout', 'Blower y secado', 40, 45),
-      S('color', 'hair', 'Full color', 'Tinte completo', 110, 120), S('balayage', 'hair', 'Balayage', 'Balayage', 185, 180), S('treat', 'hair', 'Deep conditioning', 'Tratamiento hidratante', 25, 20),
+      S('color', 'hair', 'Full color', 'Tinte completo', 110, 120), S('balayage', 'hair', 'Balayage', 'Balayage', 185, 180), EXTRA('treat', 'hair', 'Deep conditioning', 'Tratamiento hidratante', 20, 15),
       S('lashset', 'lash', 'Classic lash set', 'Pestañas clásicas', 120, 90), S('lashfill', 'lash', 'Lash fill', 'Relleno de pestañas', 65, 60), S('brow', 'lash', 'Brow lamination', 'Laminado de cejas', 60, 45)
     ],
     bun: [{ en: 'Mani + Pedi', es: 'Mani + Pedi', items: ['gelmani', 'pedi'], off: 10 }, { en: 'Cut & color', es: 'Corte y color', items: ['cut', 'color'], off: 10 }, { en: 'Lash & brow', es: 'Pestañas y cejas', items: ['lashset', 'brow'], off: 12 }],
@@ -137,7 +138,7 @@ export const PRESETS = {
     staff: [{ name: 'Marco', c: '#c2410c', does: ['cuts', 'beard', 'kids'] }, { name: 'Diego', c: '#138a92', does: ['cuts', 'beard'] }, { name: 'Tony', c: '#3d6fd6', does: ['cuts', 'kids'] }],
     svc: [
       S('cut', 'cuts', 'Classic haircut', 'Corte clásico', 30, 30), S('fade', 'cuts', 'Skin fade', 'Degradado (fade)', 35, 45),
-      S('lineup', 'cuts', 'Line-up', 'Perfilado', 15, 15), S('design', 'cuts', 'Hair design add-on', 'Diseño en el cabello (extra)', 10, 15),
+      S('lineup', 'cuts', 'Line-up', 'Perfilado', 15, 15), EXTRA('design', 'cuts', 'Hair design', 'Diseño en el cabello', 10, 15), EXTRA('trimadd', 'cuts', 'Beard trim', 'Arreglo de barba', 15, 15),
       S('beard', 'beard', 'Beard trim', 'Arreglo de barba', 20, 20), S('shave', 'beard', 'Hot towel shave', 'Afeitado con toalla caliente', 35, 35),
       S('kidcut', 'kids', 'Kids cut (under 12)', 'Corte de niño (menores de 12)', 20, 25)
     ],

@@ -172,40 +172,49 @@ export function canDo(staff, svcIds, svcById) {
   });
 }
 
-export function freeAt({ sid, date, start, dur, ignoreId = null, isBlock = false, staffList, businessHours, appts, buf = BUF }) {
+/** Minutes of clean-up a visit needs after it: the longest of its services. */
+export const bufferOf = (ids, svcById) => Math.max(0, ...(ids || []).map(i => svcById(i)?.buf || 0));
+
+// Between two visits goes the usual gap, or the earlier visit's own clean-up time if that is longer.
+// `own` is the clean-up time of the visit being placed.
+export function freeAt({ sid, date, start, dur, own = 0, ignoreId = null, isBlock = false, staffList, businessHours, appts, buf = BUF }) {
   const st = (staffList || []).find(x => x.id === sid);
   const h = staffHours(st, businessHours, date);
   if (!h || start < h[0] || start + dur > h[1]) return false;
   return !(appts || []).some(a => {
     if (a.id === ignoreId || a.staff !== sid || a.date !== date || a.status === 'cancelled') return false;
-    const gap = isBlock || a.kind === 'block' ? 0 : buf;
-    return start < a.start + a.dur + gap && a.start < start + dur + gap;
+    const block = isBlock || a.kind === 'block';
+    return start < a.start + a.dur + (block ? 0 : Math.max(buf, a.buf || 0)) && a.start < start + dur + (block ? 0 : Math.max(buf, own));
   });
 }
 
-export function slotScore({ sid, date, start, dur, staffList, businessHours, appts, buf = BUF }) {
+export function slotScore({ sid, date, start, dur, own = 0, staffList, businessHours, appts, buf = BUF }) {
   const st = (staffList || []).find(x => x.id === sid);
   const h = staffHours(st, businessHours, date);
   if (!h) return 0;
   const list = (appts || []).filter(a => a.staff === sid && a.date === date && a.status !== 'cancelled');
   if (!list.length) return start === h[0] ? 2 : 0;
   let prevEnd = h[0];
+  let prevBuf = buf;
   let nextStart = h[1];
   for (const a of list) {
-    if (a.start + a.dur <= start && a.start + a.dur > prevEnd) prevEnd = a.start + a.dur;
+    if (a.start + a.dur <= start && a.start + a.dur > prevEnd) {
+      prevEnd = a.start + a.dur;
+      prevBuf = Math.max(buf, a.buf || 0);
+    }
     if (a.start >= start + dur && a.start < nextStart) nextStart = a.start;
   }
   const gapBefore = start - prevEnd;
   const gapAfter = nextStart - (start + dur);
   let score = 0;
-  if (gapBefore <= buf) score += 3;
+  if (gapBefore <= prevBuf) score += 3;
   else if (gapBefore < 45) score -= 2;
-  if (gapAfter <= buf) score += 3;
+  if (gapAfter <= Math.max(buf, own)) score += 3;
   else if (gapAfter < 45) score -= 2;
   return score;
 }
 
-export function computeSlots({ date, dur, staffIds, staffList, businessHours, appts, todayStr, nowMin, buf = BUF }) {
+export function computeSlots({ date, dur, own = 0, staffIds, staffList, businessHours, appts, todayStr, nowMin, buf = BUF }) {
   const biz = businessHours?.[parseDate(date).getDay()];
   if (!biz || !dur) return [];
   const out = [];
@@ -214,8 +223,8 @@ export function computeSlots({ date, dur, staffIds, staffList, businessHours, ap
     let pick = null;
     let bestS = -99;
     for (const id of staffIds || []) {
-      if (!freeAt({ sid: id, date, start: m, dur, staffList, businessHours, appts, buf })) continue;
-      const sc = slotScore({ sid: id, date, start: m, dur, staffList, businessHours, appts, buf });
+      if (!freeAt({ sid: id, date, start: m, dur, own, staffList, businessHours, appts, buf })) continue;
+      const sc = slotScore({ sid: id, date, start: m, dur, own, staffList, businessHours, appts, buf });
       if (sc > bestS) {
         bestS = sc;
         pick = id;
@@ -255,7 +264,7 @@ export function chainAt({ groups, date, start, staffList, businessHours, appts, 
   for (const gr of groups) {
     if (cur + gr.dur > biz[1]) return null;
     const st = (staffList || []).find(
-      s => canDo(s, gr.ids, svcById) && freeAt({ sid: s.id, date, start: cur, dur: gr.dur, staffList, businessHours, appts, buf })
+      s => canDo(s, gr.ids, svcById) && freeAt({ sid: s.id, date, start: cur, dur: gr.dur, own: bufferOf(gr.ids, svcById), staffList, businessHours, appts, buf })
     );
     if (!st) return null;
     legs.push({ staff: st.id, start: cur, dur: gr.dur, ids: gr.ids, price: gr.price });
@@ -277,7 +286,7 @@ export function chainSlots({ groups, date, staffList, businessHours, appts, svcB
   return out;
 }
 
-export function recurPlan({ baseDate, start, dur, staffIds, cadence, staffList, businessHours, appts, todayStr, nowMin, buf = BUF }) {
+export function recurPlan({ baseDate, start, dur, own = 0, staffIds, cadence, staffList, businessHours, appts, todayStr, nowMin, buf = BUF }) {
   const step = { '2w': 14, '3w': 21, '4w': 28 }[cadence];
   if (!step) return [];
   const out = [];
@@ -287,13 +296,13 @@ export function recurPlan({ baseDate, start, dur, staffIds, cadence, staffList, 
       const d = ymd(addDays(parseDate(baseDate), step * n + shift));
       if (!businessHours?.[parseDate(d).getDay()]) continue;
       const pref = (staffIds || []).find(id =>
-        freeAt({ sid: id, date: d, start, dur, staffList, businessHours, appts, buf })
+        freeAt({ sid: id, date: d, start, dur, own, staffList, businessHours, appts, buf })
       );
       if (pref) {
         picked = { date: d, start, staff: pref };
         break;
       }
-      const sl = computeSlots({ date: d, dur, staffIds, staffList, businessHours, appts, todayStr, nowMin, buf });
+      const sl = computeSlots({ date: d, dur, own, staffIds, staffList, businessHours, appts, todayStr, nowMin, buf });
       if (sl.length) {
         sl.sort((a, b) => Math.abs(a.m - start) - Math.abs(b.m - start));
         picked = { date: d, start: sl[0].m, staff: sl[0].staff };
@@ -332,9 +341,25 @@ export function smartAddons({ cartIds, services, staffList, svcById }) {
   if (!cartIds?.length) return [];
   const cats = [...new Set(cartIds.map(i => svcById(i)?.cat).filter(Boolean))];
   return (services || [])
-    .filter(s => cats.includes(s.cat) && !cartIds.includes(s.id) && (staffList || []).some(st => canDo(st, [...cartIds, s.id], svcById)))
+    .filter(s => !s.addon && cats.includes(s.cat) && !cartIds.includes(s.id) && (staffList || []).some(st => canDo(st, [...cartIds, s.id], svcById)))
     .sort((a, b) => a.dur - b.dur || a.price - b.price)
     .slice(0, 2);
+}
+
+/** The owner's add-ons that go with what is in the cart (same category as a chosen service). */
+export function addonsFor({ cartIds, services, staffList, svcById }) {
+  const main = (cartIds || []).filter(i => svcById(i) && !svcById(i).addon);
+  const cats = new Set(main.map(i => svcById(i).cat));
+  return (services || []).filter(s => s.addon && cats.has(s.cat) && (staffList || []).some(st => canDo(st, [s.id], svcById)));
+}
+
+/** An add-on can't be booked without a service of its category, so it leaves the cart with it. */
+export function dropLoneAddons({ cart, itemsOf, svcById }) {
+  const cats = new Set((cart || []).flatMap(itemsOf).map(svcById).filter(s => s && !s.addon).map(s => s.cat));
+  return (cart || []).filter(c => {
+    const s = c.k === 'b' ? null : svcById(c.id);
+    return !s?.addon || cats.has(s.cat);
+  });
 }
 
 export function findPromo(promos, code, subtotal = 0) {
@@ -521,9 +546,10 @@ export function clean(v, k = '') {
   if (Array.isArray(v)) return v.map(x => clean(x, k));
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([n, x]) => [n, clean(x, n)]));
   if (typeof v !== 'string') return v;
-  if (/^(id|status|source|remind|blockReason|state|lang|payMethod|themePreset|code|promoType)$|Ids?$/.test(k)) {
+  if (/^(id|status|source|remind|blockReason|clientChange|state|lang|payMethod|themePreset|code|promoType)$|Ids?$/.test(k)) {
     return /^[\w-]{1,64}$/.test(v) ? v : 'invalid';
   }
+  if (k === 'manageToken') return /^[A-Za-z0-9_-]{32,100}$/.test(v) ? v : undefined;
   if (/^(color|a|b|bg)$/.test(k)) return /^#[0-9a-f]{3,8}$/i.test(v) ? v : '#9b6b4a';
   if (/(Cents|Min|Pct|Left)$|^(start|sort|sessions|visits|pct|cancelH|rating|val|minSpend|uses|[0-6])$/.test(k)) {
     return +v || 0;
@@ -531,11 +557,20 @@ export function clean(v, k = '') {
   return v;
 }
 
+/** Only the settings that changed, so a device never writes back old copies of the others. */
+export function diffBusiness(prev, cur) {
+  if (prev === cur) return null;
+  const was = prev ? JSON.parse(prev) : {};
+  const out = Object.fromEntries(Object.entries(JSON.parse(cur)).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(was[k])));
+  return Object.keys(out).length ? out : null;
+}
+
 export function diffRows(prev, cur, tables) {
   const b = { upsert: {}, delete: {} };
   let n = 0;
-  if (prev.business !== cur.business) {
-    b.business = JSON.parse(cur.business);
+  const biz = diffBusiness(prev.business, cur.business);
+  if (biz) {
+    b.business = biz;
     n++;
   }
   for (const tbl of tables) {
@@ -555,7 +590,7 @@ export function diffRows(prev, cur, tables) {
 
 export function diffRowsCount(prev, cur, tables) {
   if (!prev || !cur) return 0;
-  let n = prev.business !== cur.business ? 1 : 0;
+  let n = diffBusiness(prev.business, cur.business) ? 1 : 0;
   for (const tbl of tables) {
     for (const [id, j] of cur[tbl]) if (prev[tbl].get(id) !== j) n++;
     for (const id of prev[tbl].keys()) if (!cur[tbl].has(id)) n++;

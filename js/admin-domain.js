@@ -226,7 +226,7 @@ export function diagnoseBusiness(tenant, todayStr) {
 }
 
 const STATE_TABLES = ['categories', 'staff', 'services', 'bundles', 'packages', 'clients', 'clientPackages', 'giftCards', 'photos', 'waitlist', 'appointments'];
-const BIZ_KEYS = ['type', 'name', 'area', 'address', 'phone', 'color', 'features', 'hours', 'loyalty', 'themePreset', 'cancelH', 'intakeOn', 'brandCopy', 'faqs', 'commMap', 'promos', 'reviews', 'discounts'];
+const BIZ_KEYS = ['type', 'name', 'area', 'address', 'phone', 'color', 'features', 'hours', 'loyalty', 'themePreset', 'cancelH', 'intakeOn', 'brandCopy', 'faqs', 'commMap', 'promos', 'reviews', 'discounts', 'templates'];
 
 /**
  * Only what was edited, so bookings made after the console loaded are left alone.

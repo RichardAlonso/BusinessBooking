@@ -249,7 +249,48 @@ export const I = {
     planPreviewOk: 'Previewing {plan} tier locally', planLocked: '{feat} unlocks on {plan}. Upgrade in Settings → Plan & Billing.',
     planStaffCap: 'Your {plan} plan supports up to {max} team member(s). Upgrade to {req} to add more.',
     bs_trialing: 'Trial', bs_active: 'Active', bs_comped: 'Comped VIP', bs_past_due: 'Past due', bs_canceled: 'Canceled',
-    poweredBy: 'Powered by ListoBook'
+    poweredBy: 'Powered by ListoBook',
+    // private booking link
+    mgH: 'Your visit', mgHi: 'Hi {name}, here is your visit', mgGone: 'This link is not valid anymore. Ask the business for a new one.',
+    mgBooked: 'Booked', mgOk: 'Confirmed', mgPast: 'Started or finished', mgConfirm: "I'll be there", mgMove: 'Move to another time', mgCancel: 'Cancel visit',
+    mgConfirmed: "Thank you! We'll see you then.", mgMoved: 'Done. Your visit was moved.', mgCancelled: 'Your visit was cancelled.',
+    mgUntil: 'You can move or cancel online until {h} hours before.', mgUntilAny: 'You can move or cancel online until the visit starts.',
+    mgTooLate: 'It is less than {h} hours away, so {name} handles changes by phone or message.',
+    mgMoveH: 'Pick a new time', mgSame: 'With {s}', mgAnyone: 'Anyone available', mgEarlier: 'Earlier days', mgLater: 'Later days',
+    mgNoDays: 'No openings in these days. Try later days.', mgNoDaysSame: 'No openings in these days. Try later days, or anyone available.',
+    mgExtra: 'This time has no quiet-hours discount: {p} more, {total} in total.', mgSave: 'Move my visit', mgKeep: 'Keep it as it is',
+    mgCancelH: 'Cancel this visit?', mgCancelP: 'Someone else can then take this time.', mgCredits: 'Gift card money, prepaid sessions and credit you used go back to you.',
+    mgDeposit: 'You paid a {p} deposit: ask {name} about it.', mgCancelYes: 'Yes, cancel it', mgAgain: 'Book another visit',
+    mgRevH: 'How was your visit?', mgRevP: 'Your first name and review will show on the page of {name}.', mgRevSend: 'Send review', mgReviewed: 'You left a review. Thank you!',
+    mgCall: 'Call {p}', mgWa: 'Hi {name}! I have a question about my visit on {d} at {tm}.',
+    mgE_cancelled: 'This visit is already cancelled.', mgE_past: 'This visit has already started or finished.', mgE_too_late: 'Online changes close {h} hours before the visit. Please call or message the business.',
+    mgE_business_paused: 'Moving visits online is paused right now. Please contact the business.', mgE_too_soon: 'That time is too soon to book online. Pick a later one.',
+    mgE_closed: 'That day is not open for booking.', mgE_slot_taken: 'Sorry, that time was just taken. Pick another one.', mgE_price_changed: 'That time costs {p} more. Check the new price and try again.',
+    mgE_not_done: 'You can leave a review after your visit.', mgE_reviewed: 'You already left a review for this visit. Thank you!',
+    mgLinkH: 'Need to change something?', mgLinkP: 'Use this private link to confirm, move or cancel. It is also in your reminder.', mgOpen: 'Manage my visit',
+    // add-ons and clean-up time
+    extrasH: 'Make it even better', extrasOwnH: 'Add-ons', extrasOwnP: 'Small extras clients can add with one tap when they book a service above. They are not shown on their own.',
+    addAddon: 'Add an add-on', newAddon: 'New add-on', colBuf: 'Clean-up', bufNote: 'Clean-up is extra minutes kept free after a service (at least 10 are always kept between visits).', bufN: '{n} min clean-up',
+    // reminders and messages
+    rb_none: 'Not reminded', rb_reminded: 'Reminded', rb_confirmed: 'Client confirmed', rb_client_cancelled: 'Cancelled by client', rb_moved: 'Moved by client',
+    msgH: 'Message', msgConf: 'Your confirmation', mk_confirmation: 'Confirmation', mk_reminder: '24h reminder', mk_review: 'Review request',
+    markRem: 'Mark as reminded', unmarkRem: 'Not reminded yet',
+    tplH: 'Messages to clients', tplP: 'Write them your way. Each client gets theirs in their language. Tap a blank to add it: it is filled in for every visit.',
+    tplAdd: 'Add a blank', tplPv: 'Preview', tplReset: 'Go back to the original text', tplWasReset: 'Original text restored',
+    // plan
+    planKeep: 'Keep {plan}', planKeepPay: 'Keep {plan}: {price}', planPay: 'Get {plan}: {price}', planSwitch: 'Switch to {plan}', planFixCard: 'Update card', planAsked: 'Requested ✓', planPortal: 'Card, invoices & cancelling',
+    planPending: 'You asked for {plan}. We will switch you over soon.', planExtra: 'Also included for you:', planCompare: 'Compare everything', planRowTeam: 'Team members', planRowBook: 'Bookings a month', planRowMonth: 'Bookings this month',
+    planSee: 'See plans', planSeeP: 'See {plan}', yes: 'Yes', no: 'No', dayOne: '1 day', dayMany: '{n} days', payThanks: 'Thank you! Your plan updates in a few seconds.',
+    pnPast: 'Your last plan payment did not go through. Update your card to keep your tools.', pnFull: 'You reached {n} bookings this month, so clients can’t book more online this month.',
+    pnEnded: 'Your trial ended, so you are on Starter. Your settings are safe and come back with a plan.', pnSoon: 'Your {plan} trial ends in {d}. Keep your tools by choosing a plan.',
+    pnTeam: 'Your plan includes {max} team member(s) and you have {n}. Everyone stays, but you can’t add more.', pnNear: '{n} of {max} bookings used this month.',
+    lockAdv: 'See 30 and 90 days, and which hours are busiest and quietest.', lockPos: 'Payments by type, commissions, tips and a payroll file for your team.', lockWin: 'Fill last-minute openings and bring back clients who have not returned.',
+    // insights
+    insRange: 'Period', insDaysN: '{n} days', insVs: 'vs before', insPts: 'pts', insNoPrev: 'No earlier data', insNone: 'Nothing here yet.',
+    insNew: 'New clients', insNewSub: '{a} new · {b} returning', insRepeat: 'Came more than once', insRepeatSub: '{a} of {b} clients', insNoshow: 'No-shows', insNoshowSub: '{n} missed visits', insCancel: 'Cancelled', insCancelSub: '{n} visits',
+    revWeek: 'Revenue by week', utilH: 'How full each person is', utilP: 'Booked time out of working time, with today’s schedule.',
+    liftH: 'What your offers bring in', liftP: 'An ordinary visit is {p} on average.', liftAvg: 'Average visit', liftPromo: 'Promo codes', liftAddon: 'Add-ons',
+    heatH: 'Busiest hours', heatP: 'How many visits were under way in each hour. Darker is busier.', heatSay: 'Busiest: {b}. Quietest: {q}, a good time for a quiet-hours discount.'
   },
   es: {
     tSet: 'Ajustes', mSiteS: 'Sitio', mDashS: 'Panel', moreT: 'Más',
@@ -501,6 +542,47 @@ export const I = {
     planPreviewOk: 'Probando plan {plan} localmente', planLocked: '{feat} se desbloquea en {plan}. Mejora en Ajustes → Plan y Facturación.',
     planStaffCap: 'Tu plan {plan} permite hasta {max} miembro(s) de equipo. Mejora a {req} para agregar más.',
     bs_trialing: 'Prueba', bs_active: 'Activo', bs_comped: 'VIP Cortesía', bs_past_due: 'Pago pendiente', bs_canceled: 'Cancelado',
-    poweredBy: 'Impulsado por ListoBook'
+    poweredBy: 'Impulsado por ListoBook',
+    // enlace privado de la cita
+    mgH: 'Tu cita', mgHi: 'Hola {name}, esta es tu cita', mgGone: 'Este enlace ya no es válido. Pide uno nuevo al negocio.',
+    mgBooked: 'Reservada', mgOk: 'Confirmada', mgPast: 'Ya empezó o terminó', mgConfirm: 'Ahí estaré', mgMove: 'Cambiar de hora', mgCancel: 'Cancelar cita',
+    mgConfirmed: '¡Gracias! Te esperamos.', mgMoved: 'Listo. Tu cita se cambió.', mgCancelled: 'Tu cita se canceló.',
+    mgUntil: 'Puedes cambiar o cancelar en línea hasta {h} horas antes.', mgUntilAny: 'Puedes cambiar o cancelar en línea hasta que empiece la cita.',
+    mgTooLate: 'Faltan menos de {h} horas, así que {name} hace los cambios por teléfono o mensaje.',
+    mgMoveH: 'Elige otra hora', mgSame: 'Con {s}', mgAnyone: 'Cualquiera disponible', mgEarlier: 'Días anteriores', mgLater: 'Días siguientes',
+    mgNoDays: 'No hay espacios en estos días. Prueba los siguientes.', mgNoDaysSame: 'No hay espacios en estos días. Prueba los siguientes o con cualquiera disponible.',
+    mgExtra: 'Esta hora no tiene descuento de horas tranquilas: {p} más, {total} en total.', mgSave: 'Cambiar mi cita', mgKeep: 'Dejarla como está',
+    mgCancelH: '¿Cancelar esta cita?', mgCancelP: 'Otra persona podrá tomar esta hora.', mgCredits: 'El dinero de tarjetas de regalo, las sesiones prepagadas y el crédito que usaste vuelven a ti.',
+    mgDeposit: 'Pagaste un depósito de {p}: pregunta a {name}.', mgCancelYes: 'Sí, cancelarla', mgAgain: 'Reservar otra cita',
+    mgRevH: '¿Cómo te fue?', mgRevP: 'Tu nombre y tu reseña aparecerán en la página de {name}.', mgRevSend: 'Enviar reseña', mgReviewed: 'Dejaste una reseña. ¡Gracias!',
+    mgCall: 'Llamar al {p}', mgWa: '¡Hola {name}! Tengo una pregunta sobre mi cita del {d} a las {tm}.',
+    mgE_cancelled: 'Esta cita ya está cancelada.', mgE_past: 'Esta cita ya empezó o terminó.', mgE_too_late: 'Los cambios en línea cierran {h} horas antes de la cita. Llama o escribe al negocio.',
+    mgE_business_paused: 'Por ahora no se pueden cambiar citas en línea. Contacta al negocio.', mgE_too_soon: 'Esa hora está muy cerca para reservar en línea. Elige una más tarde.',
+    mgE_closed: 'Ese día no está abierto para reservas.', mgE_slot_taken: 'Lo sentimos, esa hora se acaba de ocupar. Elige otra.', mgE_price_changed: 'Esa hora cuesta {p} más. Revisa el precio e intenta de nuevo.',
+    mgE_not_done: 'Puedes dejar una reseña después de tu cita.', mgE_reviewed: 'Ya dejaste una reseña de esta cita. ¡Gracias!',
+    mgLinkH: '¿Necesitas cambiar algo?', mgLinkP: 'Con este enlace privado puedes confirmar, cambiar o cancelar. También va en tu recordatorio.', mgOpen: 'Ver mi cita',
+    // extras y tiempo de limpieza
+    extrasH: 'Hazlo aún mejor', extrasOwnH: 'Extras', extrasOwnP: 'Pequeños extras que tus clientes agregan con un toque al reservar un servicio de arriba. No se muestran solos.',
+    addAddon: 'Agregar un extra', newAddon: 'Nuevo extra', colBuf: 'Limpieza', bufNote: 'Limpieza son minutos extra libres después de un servicio (siempre quedan al menos 10 entre citas).', bufN: '{n} min de limpieza',
+    // recordatorios y mensajes
+    rb_none: 'Sin recordatorio', rb_reminded: 'Recordatorio enviado', rb_confirmed: 'Cliente confirmó', rb_client_cancelled: 'Cancelada por el cliente', rb_moved: 'Cambiada por el cliente',
+    msgH: 'Mensaje', msgConf: 'Tu confirmación', mk_confirmation: 'Confirmación', mk_reminder: 'Recordatorio 24h', mk_review: 'Pedir reseña',
+    markRem: 'Marcar como recordado', unmarkRem: 'Aún sin recordatorio',
+    tplH: 'Mensajes a clientes', tplP: 'Escríbelos a tu manera. Cada cliente recibe el suyo en su idioma. Toca un espacio para agregarlo: se llena solo en cada cita.',
+    tplAdd: 'Agregar un espacio', tplPv: 'Vista previa', tplReset: 'Volver al texto original', tplWasReset: 'Texto original restaurado',
+    // plan
+    planKeep: 'Conservar {plan}', planKeepPay: 'Conservar {plan}: {price}', planPay: 'Obtener {plan}: {price}', planSwitch: 'Cambiar a {plan}', planFixCard: 'Actualizar tarjeta', planAsked: 'Solicitado ✓', planPortal: 'Tarjeta, facturas y cancelación',
+    planPending: 'Pediste {plan}. Haremos el cambio pronto.', planExtra: 'También incluido para ti:', planCompare: 'Comparar todo', planRowTeam: 'Miembros del equipo', planRowBook: 'Citas al mes', planRowMonth: 'Citas este mes',
+    planSee: 'Ver planes', planSeeP: 'Ver {plan}', yes: 'Sí', no: 'No', dayOne: '1 día', dayMany: '{n} días', payThanks: '¡Gracias! Tu plan se actualiza en unos segundos.',
+    pnPast: 'El último pago de tu plan no pasó. Actualiza tu tarjeta para conservar tus herramientas.', pnFull: 'Llegaste a {n} citas este mes, así que tus clientes ya no pueden reservar en línea este mes.',
+    pnEnded: 'Tu prueba terminó y ahora estás en Starter. Tus ajustes están guardados y vuelven con un plan.', pnSoon: 'Tu prueba de {plan} termina en {d}. Elige un plan para conservar tus herramientas.',
+    pnTeam: 'Tu plan incluye {max} miembro(s) del equipo y tienes {n}. Todos se quedan, pero no puedes agregar más.', pnNear: 'Usaste {n} de {max} citas este mes.',
+    lockAdv: 'Mira 30 y 90 días, y cuáles horas son las más llenas y las más tranquilas.', lockPos: 'Pagos por tipo, comisiones, propinas y un archivo de nómina para tu equipo.', lockWin: 'Llena espacios de última hora y recupera a clientes que no han vuelto.',
+    // análisis
+    insRange: 'Período', insDaysN: '{n} días', insVs: 'vs antes', insPts: 'pts', insNoPrev: 'Sin datos anteriores', insNone: 'Todavía no hay nada aquí.',
+    insNew: 'Clientes nuevos', insNewSub: '{a} nuevos · {b} de regreso', insRepeat: 'Vinieron más de una vez', insRepeatSub: '{a} de {b} clientes', insNoshow: 'Ausencias', insNoshowSub: '{n} citas perdidas', insCancel: 'Canceladas', insCancelSub: '{n} citas',
+    revWeek: 'Ingresos por semana', utilH: 'Qué tan ocupado está cada quien', utilP: 'Tiempo reservado del tiempo de trabajo, con el horario de hoy.',
+    liftH: 'Lo que traen tus ofertas', liftP: 'Una cita normal es de {p} en promedio.', liftAvg: 'Cita promedio', liftPromo: 'Códigos promo', liftAddon: 'Extras',
+    heatH: 'Horas más llenas', heatP: 'Cuántas citas había en cada hora. Más oscuro es más lleno.', heatSay: 'Más lleno: {b}. Más tranquilo: {q}, buen momento para un descuento de horas tranquilas.'
   }
 };
