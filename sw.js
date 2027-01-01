@@ -1,4 +1,4 @@
-const CACHE = 'listobook-shell-v6';
+const CACHE = 'listobook-shell-v7';
 const FONT_CACHE = 'listobook-fonts-v1';
 const SHELL = [
   './',
@@ -6,6 +6,7 @@ const SHELL = [
   './css/app.css',
   './js/app.js',
   './js/domain.js',
+  './js/plans.js',
   './js/i18n.js',
   './js/presets.js',
   './js/media-db.js',

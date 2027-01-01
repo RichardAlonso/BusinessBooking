@@ -15,6 +15,10 @@ import {
   diffRows, diffRowsCount
 } from './domain.js';
 import { putPhoto, deletePhoto, loadAllPhotos } from './media-db.js';
+import {
+  PLANS, PLAN_ORDER, effectiveEntitlements, isFeatureAllowed, planRequiredFor,
+  trialDaysLeft, normalizePlan, normalizeBillingStatus
+} from './plans.js';
 
 const $ = s => document.querySelector(s);
 let today = new Date();
@@ -71,6 +75,14 @@ let HOURS, CATS, STAFF, BRAND, SVC, BUN, PKGS, LOY, CLIENTS, GIFTS, PHOTOS, seq,
 const curType = () => (PRESETS[BRAND?.type] ? BRAND.type : 'salon');
 const curFeat = () => BRAND?.feat || Object.fromEntries(FEATS.map(f => [f, true]));
 const on = f => !!curFeat()[f];
+const curPlanState = () => ({
+  plan: normalizePlan(BRAND?.plan || 'Studio'),
+  billingStatus: normalizeBillingStatus(BRAND?.billingStatus || (CL ? 'active' : 'trialing')),
+  trialEndsAt: BRAND?.trialEndsAt || null,
+  planOverrides: BRAND?.planOverrides || {}
+});
+const curEnt = () => effectiveEntitlements(curPlanState());
+const canUse = f => (SUP ? true : isFeatureAllowed(curPlanState(), f));
 const disc = () => BRAND?.disc || { offPeakPct: 0, referral: false };
 const offPeakPctAt = (date, start) => (isOffPeak(date, start) ? disc().offPeakPct : 0);
 const refCode = () => (disc().referral && !refBannerDismissed && activeRefSlug) || undefined;
@@ -351,7 +363,15 @@ const noFeats = () => Object.fromEntries(FEATS.map(f => [f, false]));
 function fromState(s) {
   s = clean(s);
   const b = s.business;
-  BRAND = { type: b.type, name: b.name, area: b.area, address: realAddr(b.address), phone: realPhone(b.phone), color: b.color, feat: { ...noFeats(), ...b.features }, disc: normDisc(b.discounts), sample: false };
+  BRAND = {
+    type: b.type, name: b.name, area: b.area, address: realAddr(b.address), phone: realPhone(b.phone), color: b.color,
+    feat: { ...noFeats(), ...b.features }, disc: normDisc(b.discounts),
+    plan: normalizePlan(b.plan || 'Pro'),
+    billingStatus: normalizeBillingStatus(b.billingStatus || 'active'),
+    trialEndsAt: b.trialEndsAt || null,
+    planOverrides: (b.planOverrides && typeof b.planOverrides === 'object') ? { ...b.planOverrides } : {},
+    sample: false
+  };
   if (b.themePreset && THEMES[b.themePreset]) themePreset = b.themePreset;
   if (typeof b.cancelH === 'number') cancelH = clamp(b.cancelH, 0, 168);
   if (typeof b.intakeOn === 'boolean') intakeOn = b.intakeOn;
@@ -834,7 +854,15 @@ async function pubGift(to, from) {
 function fromPublic(p) {
   p = clean(p);
   const b = p.business;
-  BRAND = { type: b.type, name: b.name, area: b.area, address: realAddr(b.address), phone: realPhone(b.phone), color: b.color, feat: { ...noFeats(), ...b.features }, disc: normDisc(b.discounts), sample: false, paused: b.status === 'paused' };
+  BRAND = {
+    type: b.type, name: b.name, area: b.area, address: realAddr(b.address), phone: realPhone(b.phone), color: b.color,
+    feat: { ...noFeats(), ...b.features }, disc: normDisc(b.discounts),
+    plan: normalizePlan(b.plan || 'Pro'),
+    billingStatus: 'active',
+    planOverrides: typeof b.removeBranding === 'boolean' ? { removeBranding: b.removeBranding } : {},
+    sample: false,
+    paused: b.status === 'paused'
+  };
   PROMOS = [];
   if (b.themePreset && THEMES[b.themePreset]) themePreset = b.themePreset;
   if (typeof b.cancelH === 'number') cancelH = clamp(b.cancelH, 0, 168);
@@ -1153,6 +1181,12 @@ function renderSite() {
   $('#pkgList').innerHTML = PKGS.map(k => { const sv = svc(k.svc); return `<div class="pk"><div><b>${esc(nm(k))}</b> · <span class="numv">${$$(k.price)}</span><br><span class="small mute">${k.n} ${t('sessions')}${sv ? ' · ' + tf('vsSingle', { x: $$(sv.price * k.n - k.price) }) : ''}</span></div><button class="chip sm" data-act="pickPkgSvc" data-v="${esc(k.svc)}">${t('add')}</button></div>`; }).join('');
   renderGift();
   $('#hoursT').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => { const h = HOURS[d]; const dn = new Date(2023, 0, 1 + d).toLocaleDateString(loc(), { weekday: 'long' }); return `<tr><td>${dn}</td><td>${h ? fmtT(h[0]) + ' – ' + fmtT(h[1]) : t('closed')}</td></tr>`; }).join('');
+  const pw = $('#lbPowered');
+  if (pw) {
+    const showBadge = !canUse('removeBranding');
+    pw.hidden = !showBadge;
+    if (showBadge) pw.innerHTML = `<a href="https://listobook.com" target="_blank" rel="noopener"><img src="./icon.svg" alt="" aria-hidden="true"><span>${esc(t('poweredBy'))}</span></a>`;
+  }
   renderBook();
   renderCartBar();
 }
@@ -2217,10 +2251,59 @@ function renderCmd(q) {
   $('#cmdList').innerHTML = shown.map((r, i) => `<button class="cmditem${i === cmdIdx ? ' hi' : ''}" data-act="cmdRun" data-k="${esc(r.act)}" data-v="${esc(r.v)}"><b>${esc(r.label)}</b><span>${esc(r.grp)} · ${esc(r.meta)}</span></button>`).join('') || `<p class="small mute" style="padding:14px">${t('cmdEmpty')}</p>`;
 }
 
-/* ---------- settings tab (with per-staff shift schedules & time-off) ---------- */
+/* ---------- settings tab (with plan/billing, per-staff shifts & time-off) ---------- */
 function featGrid(type, cur, pfx) {
   const P = PRESETS[type] || PRESETS.salon;
-  return `<div class="feats">${FEATS.map(f => `<label class="feat"><input type="checkbox" id="${pfx}-f-${f}" data-feat="${f}" data-pfx="${pfx}"${cur[f] ? ' checked' : ''}><span><b>${t('f_' + f)}</b>${P.feat.includes(f) ? ` <span class="badge">${t('recommended')}</span>` : ''}<br><span class="small mute">${t('fd_' + f)}</span></span></label>`).join('')}</div>`;
+  return `<div class="feats">${FEATS.map(f => {
+    const locked = pfx === 'set' && !canUse(f);
+    const reqPlan = planRequiredFor(f);
+    return `<label class="feat${locked ? ' locked' : ''}"><input type="checkbox" id="${pfx}-f-${f}" data-feat="${f}" data-pfx="${pfx}"${cur[f] ? ' checked' : ''}><span><b>${t('f_' + f)}</b>${locked ? `<span class="tier-tag">🔒 ${esc(reqPlan)}</span>` : (P.feat.includes(f) ? ` <span class="badge">${t('recommended')}</span>` : '')}<br><span class="small mute">${t('fd_' + f)}</span></span></label>`;
+  }).join('')}</div>`;
+}
+function planPanelHtml() {
+  const ps = curPlanState();
+  const ent = curEnt();
+  const daysLeft = trialDaysLeft(ps);
+  const monthPrefix = T.slice(0, 7);
+  const monthUsed = APPTS.filter(a => a.kind !== 'block' && a.status !== 'cancelled' && String(a.date || '').startsWith(monthPrefix)).length;
+  const staffUsed = team().length;
+  const maxStaffTxt = ent.maxStaff === null ? t('planUnlimited') : String(ent.maxStaff);
+  const maxBookTxt = ent.maxMonthlyBookings === null ? t('planUnlimited') : String(ent.maxMonthlyBookings);
+  const bsLbl = t('bs_' + ent.billingStatus);
+  const trialPill = ent.billingStatus === 'trialing' && daysLeft !== null
+    ? `<span class="plan-pill">${esc(daysLeft > 0 ? tf('planTrial', { d: daysLeft }) : t('planTrialExp'))}</span>`
+    : '';
+  const cards = PLAN_ORDER.map(id => {
+    const pl = PLANS[id];
+    const isCur = ent.effectivePlan === id;
+    const priceHtml = pl.priceCents === 0
+      ? `${esc(t('planFree'))} <small>$0</small>`
+      : `${esc($$(pl.priceCents / 100))}<small>${esc(t('planMo'))}</small>`;
+    const hl = (pl.highlights?.[L] || pl.highlights?.en || []).map(h => `<li>${esc(h)}</li>`).join('');
+    const btnLbl = isCur ? t('planCurrentBtn') : (CL?.token ? tf('planUpgrade', { plan: id }) : tf('planPreviewBtn', { plan: id }));
+    return `<div class="plan-card${isCur ? ' cur' : ''}">
+      <div>
+        <div class="plan-hd"><b>${esc(nm(pl.name))}</b>${isCur ? `<span class="badge ok">${esc(t('planCur'))}</span>` : ''}</div>
+        <div class="plan-price numv">${priceHtml}</div>
+        <p class="small mute" style="margin:0">${esc(nm(pl.tagline))}</p>
+        <ul class="plan-ul">${hl}</ul>
+      </div>
+      <button type="button" class="btn sm${isCur ? ' ghost' : ''}" data-act="reqPlan" data-v="${esc(id)}"${isCur ? ' disabled' : ''}>${esc(btnLbl)}</button>
+    </div>`;
+  }).join('');
+
+  return `<div class="box" id="planBox" style="margin-bottom:20px">
+    <div class="plan-top">
+      <div><h2 style="margin:0">${t('planH')}</h2><p class="small mute" style="margin:4px 0 0">${t('planP')}</p></div>
+      <span class="badge">${esc(ent.effectivePlan)} · ${esc(bsLbl)}</span>
+    </div>
+    <div class="plan-usage">
+      <span class="plan-pill">${esc(tf('planStaffUse', { n: staffUsed, max: maxStaffTxt }))}</span>
+      <span class="plan-pill">${esc(tf('planBookUse', { n: monthUsed, max: maxBookTxt }))}</span>
+      ${trialPill}
+    </div>
+    <div class="plan-grid">${cards}</div>
+  </div>`;
 }
 const dayName = d => new Date(2023, 0, 1 + d).toLocaleDateString(loc(), { weekday: 'long' });
 function hoursEditor(H, pfx) {
@@ -2257,7 +2340,7 @@ function dSet() {
     </div>`;
   }).join('');
 
-  $('#dbody').innerHTML = `<div class="box" style="margin-bottom:20px;max-width:640px"><h2>${t('acct')}</h2><p class="small mute">${CL?.token ? esc(tf('acctOn', { email: CL.user.email })) : t('acctOff')}</p>${CL?.slug ? `<p class="small" style="word-break:break-all"><b>${t('link')}:</b> ${esc(bookUrl())}</p>` : ''}<button class="btn${CL?.token ? ' ghost' : ''}" data-act="acct">${CL?.token ? t('acctManage') : t('signIn')}</button></div><div class="wgrid">
+  $('#dbody').innerHTML = `${planPanelHtml()}<div class="box" style="margin-bottom:20px;max-width:640px"><h2>${t('acct')}</h2><p class="small mute">${CL?.token ? esc(tf('acctOn', { email: CL.user.email })) : t('acctOff')}</p>${CL?.slug ? `<p class="small" style="word-break:break-all"><b>${t('link')}:</b> ${esc(bookUrl())}</p>` : ''}<button class="btn${CL?.token ? ' ghost' : ''}" data-act="acct">${CL?.token ? t('acctManage') : t('signIn')}</button></div><div class="wgrid">
     <div class="box"><h2>${t('setTypeH')}</h2><div class="tcur">${icon(ty, 34)}<div><b>${esc(nm(P))}</b><br><span class="small mute">${esc(CATS.map(c => nm(c)).join(' · '))}</span></div></div><button class="btn ghost" data-act="onb" style="margin-top:14px">${t('chType')}</button></div>
     <div class="box"><h2>${t('teamH')}</h2><p class="small mute">${t('teamP')}</p>${teamCards}<button class="btn ghost" data-act="addStaff" style="margin-top:6px">+ ${t('addMember')}</button>${off.length ? `<h3>${t('offH')}</h3><p class="small mute">${t('offP')}</p>${off.map(s => `<div class="line"><b>${esc(s.name)}</b><button class="cp" data-act="backStaff" data-v="${s.id}" aria-label="${t('bringBack')}: ${esc(s.name)}">${t('bringBack')}</button></div>`).join('')}` : ''}</div>
   </div>
@@ -2965,7 +3048,34 @@ document.addEventListener('click', e => {
   else if (act === 'ofinish') finishOnb();
   else if (act === 'oskip') { applyPreset('salon'); saveData(); closeOnb(); renderAll(); }
   else if (act === 'oclose') { closeOnb(); applyBrand(); }
-  else if (act === 'addStaff') { const id = nid('m', 'stf'); STAFF.push({ id, name: t('newMember'), c: TEAMC[STAFF.length % TEAMC.length], does: CATS.map(c => c.id), hours: null, timeOff: [] }); saveData(); dSet(); const f = $('#stn-' + id); f?.focus(); f?.select(); }
+  else if (act === 'addStaff') {
+    const ent = curEnt();
+    if (!SUP && ent.maxStaff !== null && team().length >= ent.maxStaff) {
+      const req = ent.maxStaff <= 1 ? 'Pro' : 'Studio';
+      toast(tf('planStaffCap', { plan: ent.effectivePlan, max: ent.maxStaff, req }));
+      $('#planBox')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const id = nid('m', 'stf');
+    STAFF.push({ id, name: t('newMember'), c: TEAMC[STAFF.length % TEAMC.length], does: CATS.map(c => c.id), hours: null, timeOff: [] });
+    saveData(); dSet(); const f = $('#stn-' + id); f?.focus(); f?.select();
+  }
+  else if (act === 'reqPlan') {
+    const targetPlan = normalizePlan(v);
+    if (CL?.token && CL.bid) {
+      b.disabled = true;
+      api('POST', `/businesses/${CL.bid}/billing/request-upgrade`, { targetPlan })
+        .then(r => { toast(r.status < 300 ? tf('planReqSent', { plan: targetPlan }) : (r.body?.message || t('netErr'))); })
+        .catch(() => toast(t('netErr')))
+        .finally(() => { b.disabled = false; });
+    } else {
+      BRAND.plan = targetPlan;
+      BRAND.billingStatus = 'active';
+      BRAND.planOverrides = {};
+      saveData(); renderAll();
+      toast(tf('planPreviewOk', { plan: targetPlan }));
+    }
+  }
   else if (act === 'delStaff') {
     const s0 = STAFF.find(x => x.id === v); if (!s0) return;
     if (team().length < 2) { toast(t('needOne')); return; }
@@ -3034,6 +3144,11 @@ document.addEventListener('change', e => {
   else if (x.id === 'f-useref') { bk.useRefCredit = x.checked; const pr = bkPricing(); const bt = $('#bkTotals'); if (bt) bt.innerHTML = renderBkTotals(pr); }
   else if (x.id === 'f-waiver') { bk.waiver = x.checked; }
   else if (x.id === 'ds-off' || x.id === 'ds-ref') {
+    if (x.checked && !canUse('autoDiscounts')) {
+      x.checked = false;
+      toast(tf('planLocked', { feat: t('autoH'), plan: 'Studio' }));
+      return;
+    }
     BRAND.disc = { ...disc(), ...(x.id === 'ds-off' ? { offPeakPct: x.checked ? 15 : 0 } : { referral: x.checked }) };
     saveData(); renderSite(); dRew(); $('#' + x.id)?.focus();
   }
@@ -3045,6 +3160,12 @@ document.addEventListener('change', e => {
   else if (x.dataset.feat) {
     const f = x.dataset.feat;
     if (x.dataset.pfx === 'onb') { onb.feat[f] = x.checked; return; }
+    if (x.checked && !canUse(f)) {
+      x.checked = false;
+      toast(tf('planLocked', { feat: t('f_' + f), plan: planRequiredFor(f) }));
+      $('#planBox')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     BRAND.feat = { ...curFeat(), [f]: x.checked }; saveData(); renderSite(); renderDash(); $('#set-f-' + f)?.focus();
     toast(tf(x.checked ? 'featOn' : 'featOff', { f: t('f_' + f) }));
   }

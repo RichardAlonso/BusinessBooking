@@ -9,6 +9,20 @@ import {
   computePlatformMetrics,
   filterTenants
 } from './admin-domain.js';
+import {
+  PLANS,
+  PLAN_ORDER,
+  BILLING_STATUSES,
+  FEATURE_LABELS,
+  normalizePlan,
+  normalizeBillingStatus,
+  effectiveEntitlements,
+  computeBusinessMrrCents,
+  computePlatformBilling,
+  trialDaysLeft
+} from './plans.js';
+
+const OVERRIDE_FEATURES = ['bundles', 'packages', 'loyalty', 'gifts', 'waitlist', 'promos', 'deposit', 'autoDiscounts', 'removeBranding'];
 
 const DEFAULT_API = 'https://cita-api.onrender.com';
 const SESSION_KEY = 'listobook-admin-session';
@@ -43,13 +57,19 @@ const COPY = {
     searchPh: 'Search business, slug, owner email, city…',
     fAll: 'All', fActive: 'Active', fAttn: 'Needs attention', fInactive: 'Paused / Suspended',
     allVerts: 'All verticals',
-    kpiBiz: 'Total Businesses', kpiActive: 'Active Live', kpiAppts: 'Bookings (7d)', kpiGmv: 'Platform GMV (7d)', kpiAttn: 'Needs Attention',
-    kpiBizSub: '{n} clients total', kpiActiveSub: '{p} paused · {s} suspended', kpiApptsSub: '{all} all-time bookings', kpiGmvSub: '{all} all-time', kpiAttnSub: '{c} critical alerts',
+    kpiBiz: 'Total Businesses', kpiActive: 'Active Live', kpiMrr: 'Platform MRR', kpiAppts: 'Bookings (7d)', kpiGmv: 'Platform GMV (7d)', kpiAttn: 'Needs Attention',
+    kpiBizSub: '{n} clients total', kpiActiveSub: '{p} paused · {s} suspended', kpiMrrSub: '{pay} paying · {tri} trial · {cmp} comped', kpiApptsSub: '{all} all-time bookings', kpiGmvSub: '{all} all-time', kpiAttnSub: '{c} critical alerts',
     viewPage: '↗ View Public Page', supportMode: 'Open in Support Mode',
     statAppts: 'Bookings (7d)', statGmv: 'GMV (7d)', statClients: 'Clients', statMenu: 'Services / Team',
     healthH: 'Health & Troubleshooting', healthScore: 'Score {s}/100',
     allHealthy: '✓ All automated health checks passed — booking page is healthy.',
     quickFix: 'Quick Fix',
+    billH: 'Billing, Tier & Overrides', billStatusLbl: 'Billing status', billMrrLbl: 'MRR', billTrialLeft: '{d}d trial left', billTrialExp: 'Trial expired',
+    btnExtendTrial: '+14d Trial', btnMarkActive: 'Mark Active (Paying)', btnMarkComped: 'Mark Comped (VIP)',
+    ovrH: 'Per-tenant feature overrides', ovrHint: 'Click any chip to cycle: Tier default → Force ON → Force OFF.',
+    bevH: 'Recent billing events', bevEmpty: 'No billing events or upgrade requests yet.',
+    billUpdated: 'Billing updated',
+    bs_trialing: 'Trial', bs_active: 'Active', bs_comped: 'Comped', bs_past_due: 'Past due', bs_canceled: 'Canceled', bs_free: 'Free',
     editH: 'Quick Modifications', bizName: 'Business name', slugLbl: 'Booking slug',
     statusLbl: 'Account status', planLbl: 'Plan', phoneLbl: 'Phone', addrLbl: 'Address',
     notesLbl: 'Internal founder notes', featLbl: 'Enabled features', saveChanges: 'Save changes',
@@ -89,13 +109,19 @@ const COPY = {
     searchPh: 'Buscar negocio, slug, correo, ciudad…',
     fAll: 'Todos', fActive: 'Activos', fAttn: 'Requieren atención', fInactive: 'Pausados / Suspendidos',
     allVerts: 'Todos los rubros',
-    kpiBiz: 'Negocios Totales', kpiActive: 'Activos', kpiAppts: 'Citas (7d)', kpiGmv: 'GMV Plataforma (7d)', kpiAttn: 'Atención',
-    kpiBizSub: '{n} clientes totales', kpiActiveSub: '{p} pausados · {s} suspendidos', kpiApptsSub: '{all} citas históricas', kpiGmvSub: '{all} histórico', kpiAttnSub: '{c} alertas críticas',
+    kpiBiz: 'Negocios Totales', kpiActive: 'Activos', kpiMrr: 'MRR Plataforma', kpiAppts: 'Citas (7d)', kpiGmv: 'GMV Plataforma (7d)', kpiAttn: 'Atención',
+    kpiBizSub: '{n} clientes totales', kpiActiveSub: '{p} pausados · {s} suspendidos', kpiMrrSub: '{pay} pagando · {tri} prueba · {cmp} cortesía', kpiApptsSub: '{all} citas históricas', kpiGmvSub: '{all} histórico', kpiAttnSub: '{c} alertas críticas',
     viewPage: '↗ Ver Página Pública', supportMode: 'Abrir en Modo Soporte',
     statAppts: 'Citas (7d)', statGmv: 'GMV (7d)', statClients: 'Clientes', statMenu: 'Servicios / Equipo',
     healthH: 'Salud y Diagnóstico', healthScore: 'Puntaje {s}/100',
     allHealthy: '✓ Todos los controles pasaron — la página de reservas está saludable.',
     quickFix: 'Arreglar',
+    billH: 'Facturación, Plan y Excepciones', billStatusLbl: 'Estado de facturación', billMrrLbl: 'MRR', billTrialLeft: '{d}d de prueba', billTrialExp: 'Prueba vencida',
+    btnExtendTrial: '+14d Prueba', btnMarkActive: 'Marcar Activo (Pago)', btnMarkComped: 'Marcar Cortesía (VIP)',
+    ovrH: 'Excepciones de funciones por negocio', ovrHint: 'Haz clic en una chip para alternar: Plan base → Forzar ON → Forzar OFF.',
+    bevH: 'Eventos de facturación recientes', bevEmpty: 'Sin eventos ni solicitudes de plan todavía.',
+    billUpdated: 'Facturación actualizada',
+    bs_trialing: 'Prueba', bs_active: 'Activo', bs_comped: 'Cortesía', bs_past_due: 'Vencido', bs_canceled: 'Cancelado', bs_free: 'Gratis',
     editH: 'Modificaciones Rápidas', bizName: 'Nombre del negocio', slugLbl: 'Slug de reservas',
     statusLbl: 'Estado de cuenta', planLbl: 'Plan', phoneLbl: 'Teléfono', addrLbl: 'Dirección',
     notesLbl: 'Notas internas del fundador', featLbl: 'Funciones activas', saveChanges: 'Guardar cambios',
@@ -241,6 +267,11 @@ function buildTenantFromPreset(cfg) {
     });
   }
 
+  const plan = normalizePlan(cfg.plan || 'Pro');
+  const billingStatus = normalizeBillingStatus(cfg.billingStatus || 'active');
+  const trialEndsAt = cfg.trialEndsAt || null;
+  const planOverrides = cfg.planOverrides && typeof cfg.planOverrides === 'object' ? { ...cfg.planOverrides } : {};
+
   const state = {
     business: {
       type: cfg.type,
@@ -253,6 +284,10 @@ function buildTenantFromPreset(cfg) {
       themePreset: cfg.themePreset || 'editorial',
       cancelH: 24,
       intakeOn: true,
+      plan,
+      billingStatus,
+      trialEndsAt,
+      planOverrides,
       brandCopy: { tagline: '', heroSub: '', cta: '', banner: cfg.banner || '', logo: '', ig: cfg.ig || '', tt: '', fb: '' },
       faqs: [],
       commMap: {},
@@ -282,7 +317,11 @@ function buildTenantFromPreset(cfg) {
     id: cfg.id,
     slug: cfg.slug,
     status: cfg.status,
-    plan: cfg.plan,
+    plan,
+    billingStatus,
+    trialEndsAt,
+    planOverrides,
+    billingEvents: Array.isArray(cfg.billingEvents) ? cfg.billingEvents : [],
     ownerEmail: cfg.ownerEmail,
     createdAt: cfg.createdAt,
     lastSyncAt: cfg.lastSyncAt,
@@ -292,6 +331,7 @@ function buildTenantFromPreset(cfg) {
 }
 
 function buildDemoTenants() {
+  const trialPlus10 = new Date(todayDt.getTime() + 10 * 86400000).toISOString();
   return [
     buildTenantFromPreset({
       id: 'biz_bella',
@@ -299,7 +339,8 @@ function buildDemoTenants() {
       name: 'Bella Studio',
       slug: 'bellastudio',
       status: 'active',
-      plan: 'Pro',
+      plan: 'Studio',
+      billingStatus: 'active',
       ownerEmail: 'ana@bellastudio.co',
       area: 'South Tampa',
       address: '214 S Howard Ave, Tampa, FL',
@@ -308,7 +349,10 @@ function buildDemoTenants() {
       banner: 'New clients: use WELCOME10 for 10% off your first booking',
       createdAt: '2026-10-14T15:00:00Z',
       lastSyncAt: `${TODAY}T14:20:00Z`,
-      notes: 'Flagship beta salon. Running smoothly on custom domain.',
+      notes: 'Flagship beta salon on Studio ($59/mo). Running smoothly on custom domain.',
+      billingEvents: [
+        { id: 'bev_bella_1', eventType: 'plan_updated', plan: 'Studio', amountCents: 5900, note: 'Upgraded to Studio (Active)', createdAt: '2026-11-01T15:00:00Z' }
+      ],
       clients: [
         ['Sofia Ramirez', '(813) 555-0142', 'es'],
         ['Jessica Tran', '(813) 555-0188', 'en'],
@@ -331,6 +375,7 @@ function buildDemoTenants() {
       slug: 'sharpline',
       status: 'active',
       plan: 'Pro',
+      billingStatus: 'active',
       ownerEmail: 'mateo@sharplinebarbers.com',
       area: 'Ybor City',
       address: '1608 E 7th Ave, Tampa, FL',
@@ -339,6 +384,9 @@ function buildDemoTenants() {
       createdAt: '2026-11-02T12:10:00Z',
       lastSyncAt: `${TODAY}T09:15:00Z`,
       notes: 'Merchant reported clients cannot book Beard services — check category assignment.',
+      billingEvents: [
+        { id: 'bev_sharp_1', eventType: 'upgrade_requested', plan: 'Studio', amountCents: 5900, note: 'Requested Studio for recurring cuts & POS payroll', createdAt: `${TODAY}T08:45:00Z` }
+      ],
       clients: [
         ['Marcus Vega', '(813) 555-0177', 'en'],
         ['Diego Morales', '(813) 555-0120', 'es'],
@@ -364,14 +412,19 @@ function buildDemoTenants() {
       name: 'Calma Day Spa',
       slug: 'calmaspa',
       status: 'active',
-      plan: 'Starter',
+      plan: 'Studio',
+      billingStatus: 'trialing',
+      trialEndsAt: trialPlus10,
       ownerEmail: 'elena@calmaspa.co',
       area: 'Coral Gables',
       address: '',
       phone: '',
       createdAt: '2026-12-18T18:40:00Z',
       lastSyncAt: `${TODAY}T11:05:00Z`,
-      notes: 'New signup — accidentally cleared all opening hours during onboarding.',
+      notes: 'New signup on 14-day Studio trial — accidentally cleared all opening hours during onboarding.',
+      billingEvents: [
+        { id: 'bev_calma_1', eventType: 'trial_started', plan: 'Studio', amountCents: 0, note: '14-day Studio trial started on signup', createdAt: '2026-12-18T18:40:00Z' }
+      ],
       clients: [
         ['Valeria Cruz', '(305) 555-0149', 'es'],
         ['Hannah Kim', '(305) 555-0155', 'en']
@@ -388,6 +441,7 @@ function buildDemoTenants() {
       slug: 'puenteslegal',
       status: 'paused',
       plan: 'Pro',
+      billingStatus: 'past_due',
       ownerEmail: 'carlos@puenteslegal.com',
       area: 'Brickell',
       address: '801 Brickell Ave #900, Miami, FL',
@@ -395,6 +449,9 @@ function buildDemoTenants() {
       createdAt: '2026-09-22T10:00:00Z',
       lastSyncAt: `${ymd(addDays(todayDt, -22))}T16:00:00Z`,
       notes: 'Paused for holiday travel. High no-show rate — suggest turning on 20% deposit.',
+      billingEvents: [
+        { id: 'bev_puentes_1', eventType: 'payment_past_due', plan: 'Pro', amountCents: 2900, note: 'Monthly invoice past due', createdAt: `${ymd(addDays(todayDt, -5))}T10:00:00Z` }
+      ],
       clients: [
         ['Jorge Medina', '(305) 555-0111', 'es'],
         ['Paula Rojas', '(305) 555-0122', 'es'],
@@ -414,13 +471,14 @@ function buildDemoTenants() {
       slug: 'happypaws',
       status: 'suspended',
       plan: 'Starter',
+      billingStatus: 'active',
       ownerEmail: 'sam@happypaws.pet',
       area: 'St. Petersburg',
       address: '412 Central Ave, St. Petersburg, FL',
       phone: '(727) 555-0166',
       createdAt: '2026-11-28T08:30:00Z',
       lastSyncAt: `${ymd(addDays(todayDt, -6))}T12:00:00Z`,
-      notes: 'Suspended pending billing update; also has a broken prepaid package reference.',
+      notes: 'Suspended pending review; also has a broken prepaid package reference.',
       clients: [
         ['Rachel Green', '(727) 555-0174', 'en'],
         ['Luis Navarro', '(727) 555-0183', 'es']
@@ -438,7 +496,7 @@ function buildDemoTenants() {
 function loadDemoTenants() {
   try {
     const raw = JSON.parse(sessionStorage.getItem(DEMO_KEY) || 'null');
-    if (Array.isArray(raw) && raw.length) return raw;
+    if (Array.isArray(raw) && raw.length && raw.every(x => x && x.billingStatus !== undefined)) return raw;
   } catch {}
   const fresh = buildDemoTenants();
   saveDemoTenants(fresh);
@@ -546,8 +604,17 @@ function renderAll() {
   renderAudit();
 }
 
+function billingBadgeInfo(t) {
+  const plan = normalizePlan(t.plan);
+  const bs = normalizeBillingStatus(t.billingStatus);
+  const cls = plan === 'Starter' ? 'b-type' : (bs === 'active' ? 'b-plan' : `b-${bs}`);
+  const sub = plan === 'Starter' ? tr('bs_free') : tr('bs_' + bs);
+  return { plan, bs, cls, label: `${plan} · ${sub}` };
+}
+
 function renderKpis() {
   const m = computePlatformMetrics(tenants, TODAY);
+  const b = computePlatformBilling(tenants);
   const attnCls = m.criticalCount > 0 ? ' crit' : m.needsAttentionCount > 0 ? ' attn' : '';
   $('#kpiStrip').innerHTML = `
     <div class="kpi">
@@ -559,6 +626,11 @@ function renderKpis() {
       <div class="kpi-l">${esc(tr('kpiActive'))}</div>
       <div class="kpi-v num">${m.activeCount}</div>
       <div class="kpi-s">${esc(trf('kpiActiveSub', { p: m.pausedCount, s: m.suspendedCount }))}</div>
+    </div>
+    <div class="kpi mrr">
+      <div class="kpi-l">${esc(tr('kpiMrr'))}</div>
+      <div class="kpi-v num">${esc($$(b.mrrCents / 100))}</div>
+      <div class="kpi-s">${esc(trf('kpiMrrSub', { pay: b.payingCount, tri: b.trialingCount, cmp: b.compedCount }))}</div>
     </div>
     <div class="kpi">
       <div class="kpi-l">${esc(tr('kpiAppts'))}</div>
@@ -625,6 +697,7 @@ function renderDirectory() {
     const st = t.status || 'active';
     const sel = t.id === selectedId ? ' sel' : '';
     const color = /^#[0-9a-f]{3,8}$/i.test(biz.color || '') ? biz.color : '#9b6b4a';
+    const bb = billingBadgeInfo(t);
     return `
       <button type="button" class="tcard${sel}" data-aact="select" data-v="${esc(t.id)}">
         <div class="tcard-top">
@@ -636,6 +709,7 @@ function renderDirectory() {
             </div>
           </div>
           <div class="tbadges">
+            <span class="badge ${esc(bb.cls)}">${esc(bb.label)}</span>
             <span class="badge b-type">${esc(biz.type || 'other')}</span>
             <span class="badge b-${esc(st)}">${esc(tr('st_' + st))}</span>
             <span class="badge b-${esc(diag.status)}">${esc(tr('h_' + diag.status))} · ${diag.score}</span>
@@ -666,6 +740,13 @@ function renderInspector() {
   const stats = computeTenantStats(t, TODAY);
   const st = t.status || 'active';
   const feats = biz.features || {};
+  const plan = normalizePlan(t.plan);
+  const bs = normalizeBillingStatus(t.billingStatus);
+  const overrides = (t.planOverrides && typeof t.planOverrides === 'object') ? t.planOverrides : {};
+  const ent = effectiveEntitlements({ plan, billingStatus: bs, trialEndsAt: t.trialEndsAt, planOverrides: overrides });
+  const mrrCents = computeBusinessMrrCents({ plan, billingStatus: bs });
+  const tDays = trialDaysLeft({ billingStatus: bs, trialEndsAt: t.trialEndsAt });
+  const bb = billingBadgeInfo(t);
 
   const publicUrl = session.mode === 'demo'
     ? `./index.html?support_preview=${encodeURIComponent(t.id)}`
@@ -686,10 +767,36 @@ function renderInspector() {
       `).join('')}</div>`
     : `<div class="ok-box">${esc(tr('allHealthy'))}</div>`;
 
+  const ovrChipsHtml = OVERRIDE_FEATURES.map(f => {
+    const val = overrides[f];
+    const lbl = FEATURE_LABELS[f]?.[lang] || FEATURE_LABELS[f]?.en || f;
+    const cls = val === true ? ' ovr-on' : val === false ? ' ovr-off' : '';
+    const icon = val === true ? '✓ ' : val === false ? '✕ ' : (ent.features[f] ? '• ' : '🔒 ');
+    return `<button type="button" class="otog${cls}" data-aact="toggleOvr" data-v="${esc(f)}" title="${esc(tr('ovrHint'))}">${icon}${esc(lbl)}</button>`;
+  }).join('');
+
+  const bevList = Array.isArray(t.billingEvents) ? t.billingEvents : [];
+  const bevHtml = bevList.length
+    ? `<div class="bev-list">${bevList.slice(0, 6).map(ev => `
+        <div class="bev-row">
+          <div>
+            <span class="badge b-type">${esc(ev.eventType || 'event')}</span>
+            ${ev.plan ? `<strong>${esc(ev.plan)}</strong>` : ''}
+            ${ev.note ? ` · ${esc(ev.note)}` : ''}
+          </div>
+          <time>${esc(String(ev.createdAt || '').replace('T', ' ').slice(0, 16))}</time>
+        </div>
+      `).join('')}</div>`
+    : `<p class="asmall gmute" style="margin:4px 0 0">${esc(tr('bevEmpty'))}</p>`;
+
+  const trialMeta = bs === 'trialing' && tDays !== null
+    ? ` · <strong>${esc(tDays > 0 ? trf('billTrialLeft', { d: tDays }) : tr('billTrialExp'))}</strong>`
+    : '';
+
   el.innerHTML = `
     <div class="insp-hd">
       <div>
-        <span class="eyebrow">${esc(biz.type || 'business')} · ${esc(t.plan || 'Pro')}</span>
+        <span class="eyebrow">${esc(biz.type || 'business')} · ${esc(bb.label)}</span>
         <h2>${esc(biz.name || t.slug)}</h2>
         <p class="asmall gmute">${esc(t.ownerEmail || '—')} · <code>listobook.com/${esc(t.slug)}</code></p>
       </div>
@@ -717,6 +824,26 @@ function renderInspector() {
     </div>
 
     <div class="sec-box">
+      <h3>${esc(tr('billH'))}</h3>
+      <div class="bill-summary">
+        <div>
+          <span class="badge ${esc(bb.cls)}">${esc(bb.label)}</span>${trialMeta}
+        </div>
+        <div class="num">${esc(tr('billMrrLbl'))}: <strong>${esc($$(mrrCents / 100))}/mo</strong></div>
+      </div>
+      <div class="bill-acts">
+        <button type="button" class="abtn-xs" data-aact="quickBill" data-v="trial14">${esc(tr('btnExtendTrial'))}</button>
+        <button type="button" class="abtn-xs" data-aact="quickBill" data-v="active">${esc(tr('btnMarkActive'))}</button>
+        <button type="button" class="abtn-xs" data-aact="quickBill" data-v="comped">${esc(tr('btnMarkComped'))}</button>
+      </div>
+      <div class="asmall" style="font-weight:600">${esc(tr('ovrH'))}</div>
+      <p class="asmall gmute" style="margin:2px 0 4px">${esc(tr('ovrHint'))}</p>
+      <div class="ovr-grid">${ovrChipsHtml}</div>
+      <div class="asmall" style="font-weight:600;margin-top:8px">${esc(tr('bevH'))}</div>
+      ${bevHtml}
+    </div>
+
+    <div class="sec-box">
       <h3>${esc(tr('editH'))}</h3>
       <form id="tenantEditForm">
         <div class="fgrid">
@@ -739,16 +866,24 @@ function renderInspector() {
           <label class="afield">
             <span>${esc(tr('planLbl'))}</span>
             <select id="ed-plan">
-              <option value="Starter"${t.plan === 'Starter' ? ' selected' : ''}>Starter</option>
-              <option value="Pro"${t.plan !== 'Starter' && t.plan !== 'Studio' ? ' selected' : ''}>Pro</option>
-              <option value="Studio"${t.plan === 'Studio' ? ' selected' : ''}>Studio</option>
+              ${PLAN_ORDER.map(pId => {
+                const pl = PLANS[pId];
+                const pr = pl.priceCents === 0 ? '$0' : `${$$(pl.priceCents / 100)}/mo`;
+                return `<option value="${esc(pId)}"${plan === pId ? ' selected' : ''}>${esc(pId)} (${esc(pr)})</option>`;
+              }).join('')}
+            </select>
+          </label>
+          <label class="afield">
+            <span>${esc(tr('billStatusLbl'))}</span>
+            <select id="ed-bstatus">
+              ${BILLING_STATUSES.map(bSt => `<option value="${esc(bSt)}"${bs === bSt ? ' selected' : ''}>${esc(tr('bs_' + bSt))}</option>`).join('')}
             </select>
           </label>
           <label class="afield">
             <span>${esc(tr('phoneLbl'))}</span>
             <input id="ed-phone" value="${esc(biz.phone || '')}" placeholder="(813) 555-0190">
           </label>
-          <label class="afield">
+          <label class="afield full">
             <span>${esc(tr('addrLbl'))}</span>
             <input id="ed-addr" value="${esc(biz.address || '')}" placeholder="123 Main St">
           </label>
@@ -807,12 +942,22 @@ function renderAudit() {
 }
 
 /* ---------- Mutations ---------- */
+function syncBillingToState(t) {
+  if (t.state?.business) {
+    t.state.business.plan = normalizePlan(t.plan);
+    t.state.business.billingStatus = normalizeBillingStatus(t.billingStatus);
+    t.state.business.trialEndsAt = t.trialEndsAt || null;
+    t.state.business.planOverrides = t.planOverrides && typeof t.planOverrides === 'object' ? { ...t.planOverrides } : {};
+  }
+}
+
 async function persistTenantChange(updated, action, detail) {
   const idx = tenants.findIndex(x => x.id === updated.id);
   const orig = tenants[idx];
   if (!orig) return false;
 
   if (session.mode === 'demo') {
+    syncBillingToState(updated);
     updated.lastSyncAt = new Date().toISOString();
     tenants[idx] = updated;
     saveDemoTenants(tenants);
@@ -827,15 +972,21 @@ async function persistTenantChange(updated, action, detail) {
   const url = `/admin/businesses/${encodeURIComponent(updated.id)}`;
   const nb = updated.state?.business || {};
   if (nb.slug && nb.slug !== orig.state?.business?.slug) updated.slug = nb.slug;
-  const meta = Object.fromEntries(['slug', 'status', 'plan', 'notes'].filter(k => updated[k] !== orig[k]).map(k => [k, updated[k]]));
+  const metaKeys = ['slug', 'status', 'plan', 'billingStatus', 'trialEndsAt', 'planOverrides', 'notes'];
+  const meta = Object.fromEntries(
+    metaKeys
+      .filter(k => JSON.stringify(updated[k] ?? null) !== JSON.stringify(orig[k] ?? null))
+      .map(k => [k, updated[k] ?? null])
+  );
   const calls = [];
-  if (action === 'edit_tenant') {
+  if (action === 'edit_tenant' || action === 'billing_update' || action === 'plan_override') {
     if (count || Object.keys(meta).length) calls.push(['PATCH', url, { ...meta, ...batch.business }]);
   } else {
     if (count) calls.push(['POST', `${url}/sync`, { ...batch, quickFix: true }]);
     if (Object.keys(meta).length) calls.push(['PATCH', url, meta]);
   }
   let failed = null;
+  let patchedBiz = null;
   for (const [method, path, body] of calls) {
     const r = await adminApi(method, path, body).catch(() => null);
     if (!r || r.status >= 300) {
@@ -843,10 +994,15 @@ async function persistTenantChange(updated, action, detail) {
       failed = (why && `${why.path}: ${why.message}`) || r?.body?.message || tr('errNet');
       break;
     }
+    if (method === 'PATCH' && r.body?.business) patchedBiz = r.body.business;
   }
   if (failed) { toast(`${tr('notSaved')} ${failed}`); return false; }
-  const fresh = await adminApi('GET', `${url}/state`).catch(() => null);
-  tenants[idx] = { ...updated, state: fresh?.status === 200 ? fresh.body : updated.state, lastSyncAt: new Date().toISOString() };
+  if (patchedBiz) {
+    tenants[idx] = patchedBiz;
+  } else {
+    const fresh = await adminApi('GET', `${url}/state`).catch(() => null);
+    tenants[idx] = { ...updated, state: fresh?.status === 200 ? fresh.body : updated.state, lastSyncAt: new Date().toISOString() };
+  }
   recordAudit(nb.name || updated.slug, action, detail);
   renderAll();
   return true;
@@ -858,9 +1014,12 @@ async function handleSaveEdit() {
   const next = JSON.parse(JSON.stringify(t));
   const name = $('#ed-name')?.value.trim() || next.state.business.name;
   const newSlug = sanitizeSlug($('#ed-slug')?.value) || next.slug;
+  const prevPlan = normalizePlan(next.plan);
+  const prevBs = normalizeBillingStatus(next.billingStatus);
   next.slug = newSlug;
   next.status = $('#ed-status')?.value || next.status;
-  next.plan = $('#ed-plan')?.value || next.plan;
+  next.plan = normalizePlan($('#ed-plan')?.value || next.plan);
+  next.billingStatus = normalizeBillingStatus($('#ed-bstatus')?.value || next.billingStatus);
   next.notes = $('#ed-notes')?.value || '';
   next.state.business.name = name;
   next.state.business.slug = newSlug;
@@ -872,8 +1031,72 @@ async function handleSaveEdit() {
   });
   next.state.business.features = feats;
 
-  const ok = await persistTenantChange(next, 'edit_tenant', `Updated profile/status (${next.status}) and feature flags.`);
+  if (prevPlan !== next.plan || prevBs !== next.billingStatus) {
+    next.billingEvents = [
+      {
+        id: 'bev_' + Date.now(),
+        eventType: 'plan_updated',
+        plan: next.plan,
+        amountCents: computeBusinessMrrCents(next),
+        note: `Updated to ${next.plan} (${next.billingStatus})`,
+        createdAt: new Date().toISOString()
+      },
+      ...(next.billingEvents || [])
+    ].slice(0, 20);
+  }
+
+  const ok = await persistTenantChange(next, 'edit_tenant', `Updated profile/status (${next.status}), ${next.plan} (${next.billingStatus}), and feature flags.`);
   if (ok) toast(tr('savedOk'));
+}
+
+async function handleQuickBilling(mode) {
+  const t = tenants.find(x => x.id === selectedId);
+  if (!t) return;
+  const next = JSON.parse(JSON.stringify(t));
+  let note = '';
+  if (mode === 'trial14') {
+    const baseMs = Math.max(Date.now(), Date.parse(next.trialEndsAt || '') || 0);
+    next.billingStatus = 'trialing';
+    if (normalizePlan(next.plan) === 'Starter') next.plan = 'Studio';
+    next.trialEndsAt = new Date(baseMs + 14 * 86400000).toISOString();
+    note = `Extended ${next.plan} trial by 14 days`;
+  } else if (mode === 'active') {
+    next.billingStatus = 'active';
+    note = `Marked ${next.plan} as Active (Paying)`;
+  } else if (mode === 'comped') {
+    next.billingStatus = 'comped';
+    note = `Marked ${next.plan} as Comped (VIP)`;
+  } else {
+    return;
+  }
+  next.billingEvents = [
+    {
+      id: 'bev_' + Date.now(),
+      eventType: 'billing_action',
+      plan: next.plan,
+      amountCents: computeBusinessMrrCents(next),
+      note,
+      createdAt: new Date().toISOString()
+    },
+    ...(next.billingEvents || [])
+  ].slice(0, 20);
+
+  const ok = await persistTenantChange(next, 'billing_update', note);
+  if (ok) toast(tr('billUpdated'));
+}
+
+async function handleToggleOverride(feat) {
+  const t = tenants.find(x => x.id === selectedId);
+  if (!t || !OVERRIDE_FEATURES.includes(feat)) return;
+  const next = JSON.parse(JSON.stringify(t));
+  const ovr = (next.planOverrides && typeof next.planOverrides === 'object') ? { ...next.planOverrides } : {};
+  let label;
+  if (ovr[feat] === undefined) { ovr[feat] = true; label = 'Force ON'; }
+  else if (ovr[feat] === true) { ovr[feat] = false; label = 'Force OFF'; }
+  else { delete ovr[feat]; label = 'Tier default'; }
+  next.planOverrides = ovr;
+  const ok = await persistTenantChange(next, 'plan_override', `Feature override "${feat}" → ${label}.`);
+  if (ok) toast(`${feat}: ${label}`);
 }
 
 async function handleQuickFix(fixCode) {
@@ -1088,6 +1311,8 @@ document.addEventListener('click', async e => {
   else if (act === 'pill') { filterPill = v; renderFilters(); renderDirectory(); renderInspector(); }
   else if (act === 'select') { selectedId = v; renderDirectory(); renderInspector(); }
   else if (act === 'quickFix') { await handleQuickFix(v); }
+  else if (act === 'quickBill') { await handleQuickBilling(v); }
+  else if (act === 'toggleOvr') { await handleToggleOverride(v); }
   else if (act === 'applyJson') { await handleApplyJson(); }
   else if (act === 'downloadJson') { handleDownloadBackup(); }
   else if (act === 'resetDemo') {

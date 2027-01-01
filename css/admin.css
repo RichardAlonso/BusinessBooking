@@ -98,11 +98,13 @@ button{cursor:pointer;border:0;background:none}
 .dnotice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:16px;border-radius:12px;background:color-mix(in srgb,var(--gold) 15%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);font-size:13px;font-weight:600}
 
 /* KPI Strip */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);padding:14px 16px}
 .kpi-l{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
-.kpi-v{font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.1;margin:4px 0 2px}
+.kpi-v{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.1;margin:4px 0 2px}
 .kpi-s{font-size:12px;color:var(--mute)}
+.kpi.mrr{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.kpi.mrr .kpi-v{color:var(--accent)}
 .kpi.attn .kpi-v{color:var(--warn)}
 .kpi.crit .kpi-v{color:var(--crit)}
 
@@ -146,6 +148,10 @@ button{cursor:pointer;border:0;background:none}
 .b-suspended,.b-critical{background:color-mix(in srgb,var(--crit) 14%,transparent);color:var(--crit)}
 .b-info{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)}
 .b-type{background:var(--surface-2);color:var(--mute);text-transform:capitalize}
+.b-plan{background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--accent)}
+.b-trialing{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)}
+.b-comped{background:color-mix(in srgb,var(--gold) 24%,transparent);color:var(--ink)}
+.b-past_due,.b-canceled{background:color-mix(in srgb,var(--crit) 14%,transparent);color:var(--crit)}
 
 /* Inspector Drawer */
 .insp-col{position:sticky;top:72px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 32px rgb(30 25 22/.06)}
@@ -168,6 +174,18 @@ button{cursor:pointer;border:0;background:none}
 .iss-d{font-size:12px;color:var(--mute);margin-top:2px}
 .ok-box{padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--ok) 10%,var(--surface-2));color:var(--ok);font-size:13px;font-weight:600}
 
+/* Billing & Overrides inside Inspector */
+.bill-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-bottom:10px;font-size:12.5px}
+.bill-acts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ovr-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.otog{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:11.5px;font-weight:600;color:var(--mute);transition:border-color .14s,background .14s}
+.otog:hover{border-color:var(--accent);color:var(--ink)}
+.otog.ovr-on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface));color:var(--ok)}
+.otog.ovr-off{border-color:var(--crit);background:color-mix(in srgb,var(--crit) 11%,var(--surface));color:var(--crit)}
+.bev-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.bev-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:10px;background:var(--surface-2);font-size:12px}
+.bev-row time{color:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
+
 /* Edit Form inside Inspector */
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fgrid .full{grid-column:1 / -1}
@@ -188,7 +206,7 @@ button{cursor:pointer;border:0;background:none}
 /* Toast */
 .atoast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:60;background:#1e1916;color:#faf7f2;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 12px 30px rgb(0 0 0/.28);border:1px solid rgb(198 160 101/.35)}
 
-@media(max-width:1020px){
+@media(max-width:1140px){
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
   .workspace{grid-template-columns:1fr}
   .insp-col{position:static}
