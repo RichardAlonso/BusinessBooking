@@ -22,8 +22,48 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, Math.round(+v || 0)));
 export const ct = x => Math.max(0, Math.round((+x || 0) * 100));
 export const cap1 = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
+// Whole-dollar amounts stay short ("$40"); anything with cents shows them ("$45.50").
 const numFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-export const $$ = n => '$' + numFmt.format(Math.round(+n || 0));
+const centFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const toCents = n => Math.round((+n || 0) * 100) / 100;
+export const $$ = n => {
+  const v = toCents(n);
+  return '$' + (Number.isInteger(v) ? numFmt : centFmt).format(v);
+};
+
+// Automatic discounts are opt-in: null means the owner has never chosen any.
+export const normDisc = d => (d && typeof d === 'object'
+  ? { offPeakPct: Math.min(50, Math.max(0, Math.round(+d.offPeakPct || 0))), referral: d.referral === true }
+  : null);
+
+// What a client really pays on a public page. The server's quote decides; the
+// page never subtracts a discount that the server did not confirm.
+export function serverPricing(est, q, { clientName = null, promoCode = null, wantBuyPkg = false, depositOn = false, depositPct = 0 } = {}) {
+  const usd = c => (+c || 0) / 100;
+  const total = usd(q.totalCents);
+  // A package costs more than the single visit, so a total that did not rise means it was not added.
+  const bought = !!(wantBuyPkg && est.buyPkgOpt && total > est.subtotal);
+  const promoAmt = usd(q.promoCents);
+  return {
+    ...est,
+    matched: q.returning ? { name: clientName || '', pk: [] } : null,
+    pkgOpt: q.package ? { idx: 0, k: { left: q.package.sessionsLeft }, p: q.package.name, sv: null } : null,
+    pkgAmt: usd(q.packageCents),
+    buyPkgDelta: bought ? est.buyPkgOpt.p.price - est.buyPkgOpt.sv.price : 0,
+    buyPkgRejected: !!wantBuyPkg && !bought,
+    offPeakAmt: usd(q.offPeakCents),
+    loyHit: usd(q.loyaltyCents) > 0,
+    loyAmt: usd(q.loyaltyCents),
+    promoObj: promoCode && promoAmt > 0 ? { code: promoCode } : null,
+    promoAmt,
+    promoRejected: !!promoCode && !(promoAmt > 0) && total > 0,
+    refDiscAmt: usd(q.refDiscCents),
+    giftObj: q.gift ? { code: q.gift.code } : null,
+    giftAmt: usd(q.gift?.amountCents),
+    total,
+    deposit: q.depositCents != null ? usd(q.depositCents) : depositOn ? Math.round(total * (depositPct / 100)) : 0
+  };
+}
 
 export const copyHours = h =>
   Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, h?.[d] ? [...h[d]] : null]));
@@ -313,7 +353,7 @@ export function calcBookingPricing({
   packagesOn = false,
   usePkg = false,
   buyPkg = false,
-  offPeakHit = false,
+  offPeakPct = 0,
   loyaltyOn = false,
   loyalty = { n: 10, p: 50 },
   clientVisits = 0,
@@ -361,7 +401,7 @@ export function calcBookingPricing({
   if (buyPkgOpt && buyPkg) buyPkgDelta = buyPkgOpt.p.price - buyPkgOpt.sv.price;
 
   const afterPkg = Math.max(0, subtotal - pkgAmt + buyPkgDelta);
-  const offPeakAmt = offPeakHit ? Math.round(Math.max(0, subtotal - pkgAmt) * 0.15) : 0;
+  const offPeakAmt = offPeakPct > 0 ? Math.round(Math.max(0, subtotal - pkgAmt) * (offPeakPct / 100)) : 0;
 
   const loyHit = !!(loyaltyOn && matchedClient && clientVisits % loyalty.n === loyalty.n - 1);
   const loyAmt = loyHit ? Math.round(Math.max(0, subtotal - pkgAmt - offPeakAmt) * (loyalty.p / 100)) : 0;
@@ -388,7 +428,7 @@ export function calcBookingPricing({
   const afterRef = Math.max(0, afterPromo - refDiscAmt);
 
   // Earned referral credit balance on returning client
-  const refCreditAvail = Math.max(0, Math.round(+(matchedClient?.refCredit || 0)));
+  const refCreditAvail = Math.max(0, toCents(matchedClient?.refCredit));
   const refCreditAmt = useRefCredit && refCreditAvail > 0 ? Math.min(afterRef, refCreditAvail) : 0;
   const afterRefCredit = Math.max(0, afterRef - refCreditAmt);
 
@@ -398,13 +438,13 @@ export function calcBookingPricing({
     : null;
   const giftAmt = giftObj ? Math.min(afterRefCredit, giftObj.bal) : 0;
 
-  const total = Math.max(0, afterRefCredit - giftAmt);
+  const total = toCents(Math.max(0, afterRefCredit - giftAmt));
   const deposit = depositOn ? Math.round(total * (depositPct / 100)) : 0;
 
   return {
     lines, subtotal, dur, matched: matchedClient,
     pkgOpt, pkgAmt, buyPkgOpt, buyPkgDelta,
-    offPeakHit, offPeakAmt, loyHit, loyAmt,
+    offPeakAmt, loyHit, loyAmt,
     promoObj, promoAmt, promoErr: promoCheck.error, promoNeedMin: promoCheck.error === 'min_spend' ? promoCheck.promo.minSpend : 0,
     refDiscAmt, refCreditAvail, refCreditAmt,
     giftObj, giftAmt, total, deposit
