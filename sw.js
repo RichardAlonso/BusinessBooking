@@ -1,8 +1,15 @@
-const CACHE = 'cita-shell-v2';
+const CACHE = 'cita-shell-v3';
 const FONT_CACHE = 'cita-fonts-v1';
 const SHELL = [
   './',
   './index.html',
+  './css/app.css',
+  './js/app.js',
+  './js/domain.js',
+  './js/i18n.js',
+  './js/presets.js',
+  './js/media-db.js',
+  './widget.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -27,7 +34,7 @@ self.addEventListener('activate', e => {
 function fetchWithTimeout(req, ms) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('timeout')), ms);
-    fetch(req).then(
+    fetch(req, { cache: 'no-cache' }).then(
       res => { clearTimeout(timer); resolve(res); },
       err => { clearTimeout(timer); reject(err); }
     );
