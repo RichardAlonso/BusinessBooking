@@ -30,7 +30,8 @@ const COPY = {
     newPass: 'Choose your password (8+ characters)', confirmPass: 'Confirm password',
     setupCode: 'Setup code', setPassBtn: 'Set password & sign in', settingPass: 'Saving password…',
     backToLogin: '← Back',
-    setupBanner: 'First-time login for {email} — choose your permanent founder password.',
+    setupBanner: 'Choose a founder password for {email}. You need the setup code, and every other device will be signed out.',
+    useCode: 'Set or reset password', setupCodeHelp: 'Find it in Render: your API service → Environment → ADMIN_SETUP_CODE.', errNeedCode: 'Enter the setup code.',
     orTry: 'or try locally right now',
     sandboxTitle: 'Demo Sandbox (5 multi-vertical businesses)',
     sandboxDesc: 'Test health diagnostics, 1-click quick fixes, tenant edits, JSON backups, and Founder Support Mode without waiting for backend admin endpoints.',
@@ -56,7 +57,7 @@ const COPY = {
     emptyAudit: 'No founder support actions recorded in this session yet.',
     st_active: 'Active', st_paused: 'Paused', st_suspended: 'Suspended',
     h_healthy: 'Healthy', h_warning: 'Warning', h_critical: 'Critical',
-    errNeedCreds: 'Enter your founder email or username (e.g. rchrdalonso@gmail.com or admin0).',
+    errNeedCreds: 'Enter your founder email or username.',
     errPassShort: 'Password must be at least 8 characters.',
     errPassMatch: 'Passwords do not match.',
     errNeedServer: 'Enter a valid https:// API server URL.',
@@ -75,7 +76,8 @@ const COPY = {
     newPass: 'Elige tu contraseña (8+ caracteres)', confirmPass: 'Confirmar contraseña',
     setupCode: 'Código de configuración', setPassBtn: 'Guardar contraseña y entrar', settingPass: 'Guardando contraseña…',
     backToLogin: '← Volver',
-    setupBanner: 'Primer inicio de sesión para {email} — elige tu contraseña permanente de fundador.',
+    setupBanner: 'Elige una contraseña de fundador para {email}. Necesitas el código de configuración y se cerrará la sesión en los demás dispositivos.',
+    useCode: 'Crear o restablecer contraseña', setupCodeHelp: 'Está en Render: tu servicio API → Environment → ADMIN_SETUP_CODE.', errNeedCode: 'Escribe el código de configuración.',
     orTry: 'o pruébalo localmente ahora mismo',
     sandboxTitle: 'Sandbox Demo (5 negocios multi-rubro)',
     sandboxDesc: 'Prueba diagnósticos, arreglos en 1 clic, ediciones de negocio, respaldos JSON y Modo Soporte sin esperar el backend admin.',
@@ -101,7 +103,7 @@ const COPY = {
     emptyAudit: 'Aún no hay acciones de soporte registradas en esta sesión.',
     st_active: 'Activo', st_paused: 'Pausado', st_suspended: 'Suspendido',
     h_healthy: 'Saludable', h_warning: 'Alerta', h_critical: 'Crítico',
-    errNeedCreds: 'Ingresa tu correo o usuario fundador (ej. rchrdalonso@gmail.com o admin0).',
+    errNeedCreds: 'Ingresa tu correo o usuario fundador.',
     errPassShort: 'La contraseña debe tener al menos 8 caracteres.',
     errPassMatch: 'Las contraseñas no coinciden.',
     errNeedServer: 'Ingresa una URL válida de servidor API (https://...).',
@@ -925,14 +927,13 @@ function launchDemo() {
   renderAll();
 }
 
-let pendingSetup = null; // { identifier, email, apiUrl, requiresSetupCode }
+let pendingSetup = null; // { identifier, apiUrl }
 
 function showSetupForm(info) {
   pendingSetup = info;
   $('#adminLoginForm').hidden = true;
   $('#adminSetupForm').hidden = false;
-  $('#ad-setup-banner').textContent = trf('setupBanner', { email: info.email });
-  $('#ad-code-wrap').hidden = !info.requiresSetupCode;
+  $('#ad-setup-banner').textContent = trf('setupBanner', { email: info.identifier });
   $('#ad-new-pass').value = '';
   $('#ad-new-pass2').value = '';
   $('#ad-setup-code').value = '';
@@ -965,6 +966,17 @@ async function completeLiveLogin(token, email, apiUrl, showErr) {
   return true;
 }
 
+// Same form for a first password and for getting back in after losing it.
+function openSetup() {
+  const errEl = $('#ad-err');
+  const identifier = ($('#ad-email')?.value || '').trim();
+  const apiUrl = ($('#ad-api')?.value || DEFAULT_API).trim().replace(/\/+$/, '');
+  const problem = !identifier ? 'errNeedCreds' : !/^https?:\/\/\S+$/.test(apiUrl) ? 'errNeedServer' : null;
+  errEl.textContent = problem ? tr(problem) : '';
+  errEl.hidden = !problem;
+  if (!problem) showSetupForm({ identifier, apiUrl });
+}
+
 async function handleLogin(e) {
   e.preventDefault();
   const errEl = $('#ad-err');
@@ -992,9 +1004,7 @@ async function handleLogin(e) {
     if (loginRes.status === 428 && loginBody?.error === 'password_setup_required') {
       showSetupForm({
         identifier: email,
-        email: loginBody.email || email,
-        apiUrl,
-        requiresSetupCode: !!loginBody.requiresSetupCode
+        apiUrl
       });
       return;
     }
@@ -1020,12 +1030,13 @@ async function handleSetupPassword(e) {
   const btn = $('#ad-setup-submit');
   const p1 = $('#ad-new-pass')?.value || '';
   const p2 = $('#ad-new-pass2')?.value || '';
-  const setupCode = $('#ad-setup-code')?.value || '';
+  const setupCode = ($('#ad-setup-code')?.value || '').trim();
   const showErr = msg => { errEl.textContent = msg; errEl.hidden = false; };
   errEl.hidden = true;
 
   if (p1.length < 8) { showErr(tr('errPassShort')); return; }
   if (p1 !== p2) { showErr(tr('errPassMatch')); return; }
+  if (!setupCode) { showErr(tr('errNeedCode')); return; }
 
   btn.disabled = true;
   btn.textContent = tr('settingPass');
@@ -1041,7 +1052,7 @@ async function handleSetupPassword(e) {
       showErr(body?.issues?.[0]?.message || body?.message || tr('errNet'));
       return;
     }
-    await completeLiveLogin(body.token, body.user?.email || pendingSetup.email, pendingSetup.apiUrl, showErr);
+    await completeLiveLogin(body.token, body.user?.email || pendingSetup.identifier, pendingSetup.apiUrl, showErr);
   } catch {
     session = null;
     showErr(tr('errNet'));
@@ -1061,6 +1072,7 @@ document.addEventListener('click', async e => {
   if (act === 'lang') { lang = v === 'es' ? 'es' : 'en'; saveUI(); renderAll(); }
   else if (act === 'theme') { theme = theme === 'dark' ? 'light' : 'dark'; saveUI(); applyTheme(); }
   else if (act === 'launchDemo') { launchDemo(); }
+  else if (act === 'openSetup') { openSetup(); }
   else if (act === 'cancelSetup') { hideSetupForm(); }
   else if (act === 'signOut') { session = null; saveSession(); tenants = []; selectedId = null; hideSetupForm(); renderAll(); }
   else if (act === 'pill') { filterPill = v; renderFilters(); renderDirectory(); renderInspector(); }

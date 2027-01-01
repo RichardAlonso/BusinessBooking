@@ -14,7 +14,8 @@ This document defines the REST endpoints expected by the unlisted **Founder Admi
    ADMIN_EMAILS=you@yourdomain.com
    ```
    (or a `role` column on your `users` table with values `'merchant' | 'admin'`).
-3. Create an Express/Fastify middleware `requireAdmin`:
+3. Set `ADMIN_SETUP_CODE` (a long random secret, 12+ characters). `POST /api/auth/setup-password` (`{ email, password, setupCode }`) needs it to set or reset a founder password, and so does signing up with an `ADMIN_EMAILS` address. Without it, nobody can.
+4. Create an Express/Fastify middleware `requireAdmin`:
    - Verifies the `Authorization: Bearer <jwt>` token.
    - Checks `user.role === 'admin'` OR `ADMIN_EMAILS.split(',').map(s => s.trim().toLowerCase()).includes(user.email.toLowerCase())`.
    - Returns `403 Forbidden` (`{ error: 'forbidden', message: 'Founder admin access required.' }`) for all non-admin users.
