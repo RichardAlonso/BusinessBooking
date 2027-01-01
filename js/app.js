@@ -461,7 +461,7 @@ function cacheCloud() {
   saveAuth();
   try {
     localStorage.setItem('cita-cloud-v1', JSON.stringify({
-      bid: CL.bid, last: packRows(CL.last),
+      bid: CL.bid, last: packRows(CL.last), unset: CL.unset,
       data: { HOURS, CATS, STAFF, APPTS, SVC, BUN, PKGS, LOY, CLIENTS, GIFTS, PHOTOS, WAIT, BRAND, PROMOS, themePreset, cancelH, intakeOn, commMap, REVIEWS, FAQS, brandCopy }
     }));
     cacheBad = false;
@@ -475,6 +475,8 @@ async function push() {
   if (!CL?.token || !CL.last || CL.busy) return;
   const cur = snapRows(), body = diffRows(CL.last, cur, TABLES);
   if (!body) { CL.dirty = false; CL.rej = null; syncBadge(); return; }
+  // a device with nothing set must not overwrite what another device is about to send
+  if (body.business) (CL.unset || []).forEach(k => { if (k in extraDefaults() && isDefault(k, body.business[k])) delete body.business[k]; });
   CL.busy = CL.dirty = true; syncBadge();
   let r;
   const later = () => { CL.busy = false; CL.offline = true; syncBadge(); clearTimeout(CL.timer); CL.timer = setTimeout(push, Math.min(60000, 2000 * 2 ** (CL.retry++))); };
@@ -488,7 +490,9 @@ async function push() {
     if (CL.rej !== m) { CL.rej = m; toast(r.body?.message ? `${t('syncFail')} ${m}` : m); }
     syncBadge(); renderAcct(); return;
   }
-  CL.rej = null; CL.last = cur; cacheCloud();
+  CL.rej = null; CL.last = cur;
+  if (body.business) CL.unset = (CL.unset || []).filter(k => !(k in body.business));
+  cacheCloud();
   if (diffRows(CL.last, snapRows(), TABLES)) return push();
   CL.dirty = false; syncBadge();
 }
@@ -510,10 +514,29 @@ async function pull(force) {
   if (!force && (raw === CL.raw || uiBusy())) return;
   CL.raw = raw; applyState(r.body);
 }
+// Settings an older server silently dropped. It now lists the ones it has never been
+// given ("unset"); if this device still holds real values for them, send those.
+const extraDefaults = () => ({ themePreset: 'editorial', cancelH: 24, intakeOn: true, brandCopy: emptyCopy(), faqs: [], commMap: {}, promos: [], reviews: [] });
+const isDefault = (k, v) => JSON.stringify(v) === JSON.stringify(extraDefaults()[k]);
+function resetExtras() {
+  themePreset = 'editorial'; cancelH = 24; intakeOn = true; brandCopy = emptyCopy(); FAQS = []; commMap = {}; PROMOS = []; REVIEWS = [];
+}
+function rescueUnset() {
+  const b = JSON.parse(CL.last.business), keep = CL.unset.filter(k => k in extraDefaults() && !isDefault(k, b[k]));
+  if (!keep.length) return;
+  keep.forEach(k => { delete b[k]; });
+  CL.last.business = JSON.stringify(b); CL.dirty = true;
+  clearTimeout(CL.timer); CL.timer = setTimeout(push, 500);
+}
 function applyState(s) {
+  const sameBiz = !!CL.last;
+  if (!sameBiz) resetExtras(); // never carry one business's settings into another
   if (undoFn) { undoFn = null; $('#toast').hidden = true; }
   CL.rej = null;
-  fromState(s); CL.slug = s.business.slug; CL.last = snapRows(); CL.dirty = false; cacheCloud();
+  fromState(s); CL.slug = s.business.slug; CL.last = snapRows(); CL.dirty = false;
+  CL.unset = Array.isArray(s.business.unset) ? s.business.unset : [];
+  if (sameBiz && !CL.support) rescueUnset();
+  cacheCloud();
   if (selAppt != null && !APPTS.some(a => a.id === selAppt)) selAppt = null;
   bk.cart = bk.cart.filter(c => (c.k === 'b' ? BUN.some(b => b.id === c.id) : SVC.some(x => x.id === c.id)));
   if (bk.staff !== 'any' && !STAFF.some(x => x.id === bk.staff)) bk.staff = 'any';
@@ -674,23 +697,33 @@ async function pickBiz(id) {
 }
 
 /* public booking page (?b=slug) with feature parity */
-const PS = { slots: {}, days: {}, quotes: {}, pending: new Set(), loading: false, dep: 20 };
+const PS = { slots: {}, days: {}, quotes: {}, repeats: {}, pending: new Set(), loading: false, dep: 20 };
 const pubItems = () => bk.cart.map(c => ({ type: c.k === 'b' ? 'bundle' : 'service', id: c.id }));
 const pubQ = () => {
   const e = encodeURIComponent, st = bk.staff === 'any' ? '' : bk.staff;
   return `services=${bk.cart.filter(c => c.k !== 'b').map(c => e(c.id)).join(',')}&bundles=${bk.cart.filter(c => c.k === 'b').map(c => e(c.id)).join(',')}${st ? '&staffId=' + e(st) : ''}`;
 };
+// Redraw when an answer arrives, without losing the visitor's place in a field they are typing in.
+function renderBookInPlace() {
+  const a = document.activeElement, id = a?.closest?.('#book') ? a.id : '';
+  const typing = id && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox', from = typing ? a.selectionStart : null, to = typing ? a.selectionEnd : null;
+  renderBook();
+  const b = id && document.getElementById(id);
+  if (!b || b === document.activeElement) return;
+  b.focus({ preventScroll: true });
+  if (from != null) try { b.setSelectionRange(from, to); } catch {}
+}
 function pubGet(key, path, store) {
   if (PS.pending.has(key)) return;
   PS.pending.add(key);
   api('GET', `/public/${encodeURIComponent(PUB)}${path}`, null, false)
     .then(r => { store[key] = r.status === 200 ? r.body : null; }, () => { store[key] = null; })
-    .finally(() => { PS.pending.delete(key); renderBook(); });
+    .finally(() => { PS.pending.delete(key); renderBookInPlace(); });
 }
 function pubSlots(date) {
   const key = date + '|' + pubQ(), r = PS.slots[key];
   if (r === undefined) { PS.loading = true; pubGet(key, `/availability?date=${date}&${pubQ()}`, PS.slots); return []; }
-  return (r?.slots || []).map(x => ({ m: +x.start, staff: x.staffId, best: !!x.best }));
+  return (r?.slots || []).map(x => ({ m: +x.start, staff: x.staffId, best: !!x.best, legs: x.legs?.map(l => ({ staff: l.staffId, start: l.start, dur: l.durationMin })) }));
 }
 function pubFirstDay(days) {
   const key = pubQ(), r = PS.days[key];
@@ -704,7 +737,7 @@ const pubQuoteBody = buyPkgId => {
     giftCode: bk.giftCode || undefined, promoCode: bk.promoCode || undefined,
     refBy: refCode(), usePackage: !!bk.usePkg,
     buyPackageId: buyPkgId,
-    offPeak: offPeakPctAt(bk.date, bk.start) > 0 || undefined
+    ...(offPeakPctAt(bk.date, bk.start) > 0 ? { date: bk.date, start: bk.start } : {})
   };
 };
 const askQuote = body => api('POST', `/public/${encodeURIComponent(PUB)}/quote`, body, false)
@@ -725,12 +758,7 @@ function pubPricing() {
       PS.pending.add(key);
       askQuote(body).then(x => { PS.quotes[key] = x; }).finally(() => {
         PS.pending.delete(key);
-        const a = document.activeElement, bp = $('#bkPerks'), bt = $('#bkTotals');
-        if (a && a.closest?.('#book') && a.tagName === 'INPUT' && (bp || bt)) {
-          const pr = bkPricing();
-          if (bp) bp.innerHTML = renderBkPerks(pr);
-          if (bt) bt.innerHTML = renderBkTotals(pr);
-        } else renderBook();
+        renderBookInPlace();
       });
     }
     return { ...est, priceState: 'checking' };
@@ -747,6 +775,20 @@ function pubPricing() {
   PS.refOk = pr.refDiscAmt > 0;
   return pr;
 }
+// Visitors never receive the list of codes, so the server says whether one works.
+async function pubApplyCode(code) {
+  const q = await askQuote({ ...pubQuoteBody(), giftCode: undefined, promoCode: code });
+  if (!q) { toast(t('netErr')); return; }
+  if (q.promoCents > 0) { bk.promoCode = code; bk.codeIn = ''; }
+  else if (q.promoError === 'promo_min_spend') { bk.codeErr = 'min_spend'; bk.promoNeedMin = q.promoMinCents / 100; }
+  else { bk.giftCode = code; bk.codeIn = ''; }
+  renderBook();
+}
+function pubRepeats(date, startM, every) {
+  const key = `date=${date}&start=${startM}&recur=${every}&${pubQ()}`, r = PS.repeats[key];
+  if (r === undefined) { pubGet(key, `/availability/repeat?${key}`, PS.repeats); return []; }
+  return r?.visits || [];
+}
 async function confirmPub() {
   const btn = $('#confirmBtn');
   if (btn) { btn.disabled = true; btn.textContent = t('wait'); }
@@ -761,8 +803,6 @@ async function confirmPub() {
   if (fresh) PS.quotes = { [JSON.stringify(body)]: fresh }; // older quotes may hold the old price
   const pr = bkPricing();
   if (fresh && toCents(pr.total) > toCents(shown.total)) { toast(tf('priceChanged', { p: $$(pr.total) })); renderBook(); return; }
-  const chainGroups = !eligible().length ? buildChainGroups() : null;
-  const chainLegs = chainGroups ? chainAt(chainGroups, bk.date, bk.start) : null;
   let r;
   try {
     r = await api('POST', `/public/${encodeURIComponent(PUB)}/bookings`, {
@@ -772,21 +812,22 @@ async function confirmPub() {
       giftCode: bk.giftCode || undefined, promoCode: pr.promoObj?.code || undefined,
       refBy: refCode(), recur: bk.recur !== 'none' ? bk.recur : undefined,
       usePackage: !!bk.usePkg, buyPackageId: bk.buyPkg && pr.buyPkgOpt ? pr.buyPkgOpt.p.id : undefined,
-      chainLegs: chainLegs || undefined,
-      intake: bk.intake.trim() || undefined, intakeTags: bk.intakeTags.length ? [...bk.intakeTags] : undefined,
       waiver: !!bk.waiver, note
     }, false);
   } catch { r = null; }
-  PS.slots = {}; PS.days = {}; PS.quotes = {};
+  PS.slots = {}; PS.days = {}; PS.quotes = {}; PS.repeats = {};
   if (r?.status === 201) {
-    const x = r.body.booking, q = r.body.quote || {};
+    const x = r.body.booking, q = r.body.quote || {}, ref = pr.refDiscAmt > 0 ? matchedReferrer() : null;
     bk.done = {
       id: x.id, staff: x.staff.id, date: x.date, start: x.start, dur: x.durationMin,
       items: x.serviceIds, itemNames: x.itemNames, label: x.label,
       price: x.priceCents / 100, deposit: x.depositCents / 100,
       loyAmt: x.loyaltyCents / 100, offPeakAmt: (q.offPeakCents || 0) / 100,
       promoUsed: pr.promoObj && q.promoCents ? { code: pr.promoObj.code, amt: q.promoCents / 100 } : null,
-      refDiscAmt: (q.refDiscCents || 0) / 100,
+      refDiscAmt: (q.refDiscCents || 0) / 100, refName: ref?.name || '',
+      pkgBought: x.packageBought ? { name: x.packageBought.name } : null,
+      ...(x.legs ? { chainStaff: x.staff.name, chainSummary: x.legs.map(l => `${fmtT(l.start)} ${l.name}`).join(' · ') } : {}),
+      ...(x.repeats?.length ? { recurDates: [x.date, ...x.repeats.map(v => v.date)] } : {}),
       shownPrice: toCents(x.priceCents / 100) > toCents(pr.total) ? pr.total : null,
       pkgUsed: x.packageUsed ? { amt: q.packageCents / 100 } : null,
       giftUsed: x.giftCode ? { code: x.giftCode, amt: (q.gift?.amountCents || 0) / 100 } : null,
@@ -819,8 +860,10 @@ function fromPublic(p) {
     plan: normalizePlan(b.plan || 'Pro'),
     billingStatus: 'active',
     planOverrides: typeof b.removeBranding === 'boolean' ? { removeBranding: b.removeBranding } : {},
-    sample: false
+    sample: false,
+    paused: b.status === 'paused'
   };
+  PROMOS = [];
   if (b.themePreset && THEMES[b.themePreset]) themePreset = b.themePreset;
   if (typeof b.cancelH === 'number') cancelH = clamp(b.cancelH, 0, 168);
   if (typeof b.intakeOn === 'boolean') intakeOn = b.intakeOn;
@@ -859,6 +902,7 @@ async function startCloud(auth) {
     if (Array.isArray(c.data.FAQS)) FAQS = normFaqs(c.data.FAQS);
     if (c.data.brandCopy && typeof c.data.brandCopy === 'object') brandCopy = normCopy(c.data.brandCopy);
     HOURS = copyHours(HOURS); dropSampleContact(); CL.last = unpackRows(c.last);
+    CL.unset = Array.isArray(c.unset) ? c.unset : Object.keys(extraDefaults());
     applyDeepLinks();
     renderAll(); syncBadge();
     if (!CL.token) { CL.expired = true; return; }
@@ -920,6 +964,7 @@ function chainAt(groups, date, startM) {
   return domainChainAt({ groups, date, start: startM, staffList: STAFF, businessHours: HOURS, appts: APPTS, svcById: svc, buf: BUF });
 }
 function chainSlots(groups, date) {
+  if (PUB) return pubSlots(date);
   const now = new Date();
   return domainChainSlots({ groups, date, staffList: STAFF, businessHours: HOURS, appts: APPTS, svcById: svc, todayStr: T, nowMin: now.getHours() * 60 + now.getMinutes(), buf: BUF });
 }
@@ -929,6 +974,7 @@ function slots(date, dur, ids) {
   return computeSlots({ date, dur, staffIds: ids, staffList: STAFF, businessHours: HOURS, appts: APPTS, todayStr: T, nowMin: now.getHours() * 60 + now.getMinutes(), buf: BUF });
 }
 function recurPlan(baseDate, startM, dur, ids, cadence) {
+  if (PUB) return pubRepeats(baseDate, startM, cadence);
   const now = new Date();
   return domainRecurPlan({ baseDate, start: startM, dur, staffIds: ids, cadence, staffList: STAFF, businessHours: HOURS, appts: APPTS, todayStr: T, nowMin: now.getHours() * 60 + now.getMinutes(), buf: BUF });
 }
@@ -1205,6 +1251,10 @@ function renderBook() {
     ${!PUB ? `<div class="ret-card"><div><b>${t(disc().referral ? 'retSaveH' : 'retSaveH0')}</b><span>${t(disc().referral ? 'retSaveP' : 'retSaveP0')}</span></div><button class="btn sm ghost" data-act="claimWallet">${t('retSaveBtn')}</button></div>` : ''}`;
     return;
   }
+  if (PUB && BRAND.paused) {
+    el.innerHTML = `<h2>${t('bkH')}</h2><p class="warn" role="status">${t('pausedP')}</p>${BRAND.phone ? `<p><a class="btn" href="tel:${esc(BRAND.phone.replace(/[^\d+]/g, ''))}">${esc(BRAND.phone)}</a></p>` : ''}`;
+    return;
+  }
   const pr = bkPricing();
   const step = pr.lines.length ? (bk.start != null ? 4 : bk.date ? 3 : 2) : 1;
   const stLabels = [t('st1'), t('st2'), t('st3'), t('st4')];
@@ -1234,7 +1284,13 @@ function renderBook() {
   if (chainGroups) {
     const seqPreview = chainGroups.map(g => { const st = STAFF.find(s => canDo(s, g.ids)); return `${st?.name || '?'} (${g.ids.map(i => nm(svc(i))).join(', ')})`; }).join(' → ');
     h += `<div class="chain-pill"><b>✦ ${esc(tf('chainTitle', { n: chainGroups.length }))}</b><div class="small mute" style="margin-top:3px">${esc(tf('chainSub', { seq: seqPreview }))}</div></div>`;
-    if (!bk.date) bk.date = days.find(d => chainSlots(chainGroups, d).length) || days[0];
+    bk.staff = 'any';
+    if (!bk.date) {
+      const d0 = PUB ? pubFirstDay(days) : days.find(d => chainSlots(chainGroups, d).length) || days[0];
+      if (d0 === undefined) { el.innerHTML = h + `<p class="mute">${t('loadingT')}</p>`; return; }
+      bk.date = d0;
+    }
+    PS.loading = false;
     h += `<div class="step3-hd"><h3>${t('step3')}</h3><button type="button" class="chip sm" data-act="toggleCalPick" aria-pressed="${bk.calOpen}">📅 ${bk.calOpen ? t('calPickHide') : t('calPickBtn')}</button></div>`;
     if (bk.calOpen) h += renderMonthCal('any');
     h += `<div class="chips scroll dstrip" style="flex-wrap:nowrap;padding-bottom:4px;margin-bottom:8px">${days.map(d => `<button class="chip sm" style="flex:none" data-act="date" data-v="${d}" aria-pressed="${bk.date === d}">${d === T ? t('todayB') : fmtD(d, { weekday: 'short', day: 'numeric' })}</button>`).join('')}</div>`;
@@ -1288,7 +1344,7 @@ function renderBook() {
     const appliedPills = [];
     if (bk.promoCode && prNow.promoObj) appliedPills.push(`<span class="apill">✓ ${esc(bk.promoCode)} (-${$$(prNow.promoAmt)}) <button type="button" data-act="clearPromo" aria-label="${esc(t('remove'))}">×</button></span>`);
     if (bk.giftCode && prNow.giftObj) appliedPills.push(`<span class="apill">✓ ${esc(bk.giftCode)} (-${$$(prNow.giftAmt)}) <button type="button" data-act="clearGift" aria-label="${esc(t('remove'))}">×</button></span>`);
-    const codePh = PROMOS.find(p => p.active !== false)?.code || GIFTS[0]?.code || 'WELCOME10';
+    const codePh = PUB ? '' : PROMOS.find(p => p.active !== false)?.code || GIFTS[0]?.code || 'WELCOME10';
 
     h += `<div class="sel-slot"><span>✓ ${esc(tf('selSlot', { d: bk.date === T ? t('todayB') : fmtD(bk.date, { weekday: 'short', month: 'short', day: 'numeric' }), tm: fmtT(bk.start), who: selPro }))}</span></div>
     <h3>${t('step4')}</h3>
@@ -2677,11 +2733,11 @@ document.addEventListener('click', e => {
     const code = ($('#f-gift')?.value || '').trim().toUpperCase();
     bk.codeIn = code; bk.codeErr = null; bk.promoNeedMin = 0;
     if (!code) { renderBook(); return; }
+    if (PUB) { pubApplyCode(code); return; }
     const sub = cartLines().reduce((a, l) => a + l.price, 0);
     const pc = findPromo(PROMOS, code, sub);
     if (pc.promo && !pc.error) { bk.promoCode = pc.promo.code; bk.codeIn = ''; renderBook(); return; }
     if (pc.error === 'min_spend') { bk.codeErr = 'min_spend'; bk.promoNeedMin = pc.promo.minSpend; renderBook(); return; }
-    if (PUB) { bk.giftCode = code; bk.codeIn = ''; renderBook(); return; }
     const g = on('gifts') && GIFTS.find(x => x.code.toUpperCase() === code && x.bal > 0 && (x.status || 'active') === 'active');
     if (g) { bk.giftCode = g.code; bk.codeIn = ''; }
     else bk.codeErr = 'bad';

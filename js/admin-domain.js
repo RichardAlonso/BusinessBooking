@@ -225,6 +225,35 @@ export function diagnoseBusiness(tenant, todayStr) {
   return { status: healthStatus, score, issues };
 }
 
+const STATE_TABLES = ['categories', 'staff', 'services', 'bundles', 'packages', 'clients', 'clientPackages', 'giftCards', 'photos', 'waitlist', 'appointments'];
+const BIZ_KEYS = ['type', 'name', 'area', 'address', 'phone', 'color', 'features', 'hours', 'loyalty', 'themePreset', 'cancelH', 'intakeOn', 'brandCopy', 'faqs', 'commMap', 'promos', 'reviews', 'discounts'];
+
+/**
+ * Only what was edited, so bookings made after the console loaded are left alone.
+ * "blocked" lists changed settings that can't be saved this way.
+ */
+export function diffState(prev, next) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const batch = { upsert: {}, delete: {} };
+  let count = 0;
+  const pb = prev?.business || {}, nb = next?.business || {};
+  const keys = Object.keys({ ...pb, ...nb }).filter(k => !['slug', 'unset'].includes(k) && !same(pb[k], nb[k]));
+  const blocked = keys.filter(k => !BIZ_KEYS.includes(k) || nb[k] === undefined);
+  const biz = keys.filter(k => !blocked.includes(k));
+  if (biz.length) { batch.business = Object.fromEntries(biz.map(k => [k, nb[k]])); count += biz.length; }
+  for (const tb of STATE_TABLES) {
+    if (!Array.isArray(next?.[tb])) continue;
+    const old = new Map((prev?.[tb] || []).map(r => [r.id, r]));
+    const ids = new Set(next[tb].map(r => r.id));
+    const up = next[tb].filter(r => !same(old.get(r.id), r));
+    const del = [...old.keys()].filter(id => !ids.has(id));
+    if (up.length) batch.upsert[tb] = up;
+    if (del.length) batch.delete[tb] = del;
+    count += up.length + del.length;
+  }
+  return { batch, count, blocked };
+}
+
 export function applyQuickFix(tenant, fixCode) {
   const next = deepClone(tenant);
   if (!next.state) next.state = {};
@@ -250,7 +279,7 @@ export function applyQuickFix(tenant, fixCode) {
     const orphaned = usedCatIds.filter(cid => !staff.some(st => Array.isArray(st.categoryIds) && st.categoryIds.includes(cid)));
     if (!orphaned.length) return { tenant: next, changed: false, summary: 'All categories already have assigned team members.' };
     if (!staff.length) {
-      staff.push({ id: 'stf_owner', name: 'Owner', color: '#9b6b4a', sort: 0, categoryIds: [...orphaned], hours: null, timeOff: [] });
+      staff.push({ id: `stf_owner${Date.now().toString(36)}`, name: 'Owner', color: '#9b6b4a', sort: 0, categoryIds: [...orphaned], hours: null, timeOff: [] });
     } else {
       const target = staff[0];
       target.categoryIds = [...new Set([...(target.categoryIds || []), ...orphaned])];

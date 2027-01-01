@@ -3,6 +3,7 @@ import { esc, ymd, addDays, $$, copyHours, safeApiUrl } from './domain.js';
 import {
   sanitizeSlug,
   diagnoseBusiness,
+  diffState,
   applyQuickFix,
   computeTenantStats,
   computePlatformMetrics,
@@ -72,7 +73,7 @@ const COPY = {
     editH: 'Quick Modifications', bizName: 'Business name', slugLbl: 'Booking slug',
     statusLbl: 'Account status', planLbl: 'Plan', phoneLbl: 'Phone', addrLbl: 'Address',
     notesLbl: 'Internal founder notes', featLbl: 'Enabled features', saveChanges: 'Save changes',
-    rawH: 'Advanced Troubleshooting · Raw State JSON', applyJson: 'Apply JSON Patch', dlBackup: 'Download JSON Backup',
+    rawH: 'Advanced Troubleshooting · Raw State JSON', applyJson: 'Apply JSON Patch', notSaved: 'Not saved.', jsonKeys: "Not saved. These can't be changed here: {keys}", dlBackup: 'Download JSON Backup',
     emptyDir: 'No businesses match the current filters.', emptyInsp: 'Select a business from the directory to inspect its health, edit settings, or open Support Mode.',
     emptyAudit: 'No founder support actions recorded in this session yet.',
     st_active: 'Active', st_paused: 'Paused', st_suspended: 'Suspended',
@@ -124,7 +125,7 @@ const COPY = {
     editH: 'Modificaciones Rápidas', bizName: 'Nombre del negocio', slugLbl: 'Slug de reservas',
     statusLbl: 'Estado de cuenta', planLbl: 'Plan', phoneLbl: 'Teléfono', addrLbl: 'Dirección',
     notesLbl: 'Notas internas del fundador', featLbl: 'Funciones activas', saveChanges: 'Guardar cambios',
-    rawH: 'Solución Avanzada · Estado JSON', applyJson: 'Aplicar JSON', dlBackup: 'Descargar Respaldo JSON',
+    rawH: 'Solución Avanzada · Estado JSON', applyJson: 'Aplicar JSON', notSaved: 'No se guardó.', jsonKeys: 'No se guardó. Esto no se puede cambiar aquí: {keys}', dlBackup: 'Descargar Respaldo JSON',
     emptyDir: 'Ningún negocio coincide con los filtros.', emptyInsp: 'Selecciona un negocio para revisar su salud, editar ajustes o abrir Modo Soporte.',
     emptyAudit: 'Aún no hay acciones de soporte registradas en esta sesión.',
     st_active: 'Activo', st_paused: 'Pausado', st_suspended: 'Suspendido',
@@ -951,41 +952,58 @@ function syncBillingToState(t) {
 }
 
 async function persistTenantChange(updated, action, detail) {
-  syncBillingToState(updated);
   const idx = tenants.findIndex(x => x.id === updated.id);
-  if (idx >= 0) tenants[idx] = updated;
-  updated.lastSyncAt = new Date().toISOString();
+  const orig = tenants[idx];
+  if (!orig) return false;
 
   if (session.mode === 'demo') {
+    syncBillingToState(updated);
+    updated.lastSyncAt = new Date().toISOString();
+    tenants[idx] = updated;
     saveDemoTenants(tenants);
     recordAudit(updated.state?.business?.name || updated.slug, action, detail);
     renderAll();
     return true;
   }
 
-  // Live API mode
-  const r1 = await adminApi('PATCH', `/admin/businesses/${encodeURIComponent(updated.id)}`, {
-    name: updated.state?.business?.name,
-    slug: updated.slug,
-    status: updated.status,
-    plan: updated.plan,
-    billingStatus: updated.billingStatus,
-    trialEndsAt: updated.trialEndsAt || null,
-    planOverrides: updated.planOverrides || {},
-    notes: updated.notes,
-    address: updated.state?.business?.address,
-    phone: updated.state?.business?.phone,
-    features: updated.state?.business?.features
-  }).catch(() => null);
-
-  if (action === 'quick_fix' || action === 'json_patch') {
-    await adminApi('POST', `/admin/businesses/${encodeURIComponent(updated.id)}/sync`, { state: updated.state }).catch(() => null);
+  // Live: send only what changed, and show it here only once the server has accepted it.
+  const { batch, count, blocked } = diffState(orig.state, updated.state);
+  if (blocked.length) { toast(trf('jsonKeys', { keys: blocked.join(', ') })); return false; }
+  const url = `/admin/businesses/${encodeURIComponent(updated.id)}`;
+  const nb = updated.state?.business || {};
+  if (nb.slug && nb.slug !== orig.state?.business?.slug) updated.slug = nb.slug;
+  const metaKeys = ['slug', 'status', 'plan', 'billingStatus', 'trialEndsAt', 'planOverrides', 'notes'];
+  const meta = Object.fromEntries(
+    metaKeys
+      .filter(k => JSON.stringify(updated[k] ?? null) !== JSON.stringify(orig[k] ?? null))
+      .map(k => [k, updated[k] ?? null])
+  );
+  const calls = [];
+  if (action === 'edit_tenant' || action === 'billing_update' || action === 'plan_override') {
+    if (count || Object.keys(meta).length) calls.push(['PATCH', url, { ...meta, ...batch.business }]);
+  } else {
+    if (count) calls.push(['POST', `${url}/sync`, { ...batch, quickFix: true }]);
+    if (Object.keys(meta).length) calls.push(['PATCH', url, meta]);
   }
-  if (!r1 || r1.status >= 300) {
-    toast(r1?.body?.message || tr('errNet'));
-    return false;
+  let failed = null;
+  let patchedBiz = null;
+  for (const [method, path, body] of calls) {
+    const r = await adminApi(method, path, body).catch(() => null);
+    if (!r || r.status >= 300) {
+      const why = r?.body?.issues?.[0];
+      failed = (why && `${why.path}: ${why.message}`) || r?.body?.message || tr('errNet');
+      break;
+    }
+    if (method === 'PATCH' && r.body?.business) patchedBiz = r.body.business;
   }
-  recordAudit(updated.state?.business?.name || updated.slug, action, detail);
+  if (failed) { toast(`${tr('notSaved')} ${failed}`); return false; }
+  if (patchedBiz) {
+    tenants[idx] = patchedBiz;
+  } else {
+    const fresh = await adminApi('GET', `${url}/state`).catch(() => null);
+    tenants[idx] = { ...updated, state: fresh?.status === 200 ? fresh.body : updated.state, lastSyncAt: new Date().toISOString() };
+  }
+  recordAudit(nb.name || updated.slug, action, detail);
   renderAll();
   return true;
 }
