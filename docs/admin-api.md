@@ -155,3 +155,7 @@ Returns the 100 most recent founder support actions.
 - Allow `https://listobook.com` (and `http://127.0.0.1:*` / `http://localhost:*` for local testing) in your API server's CORS `origin` allowlist.
 - Keep `admin.html` unlisted (`<meta name="robots" content="noindex,nofollow">`) and bookmark `https://listobook.com/admin.html` privately.
 - Never share your founder JWT; Support Mode stores it only in `sessionStorage` so closing the browser tab automatically clears it.
+
+## Analytics tab
+
+The Analytics tab needs no extra endpoint: `js/analytics.js` works everything out from `GET /api/admin/businesses` (each business's `state` and `billingEvents`). "All time" therefore covers the appointments the server includes in that state, about the last 400 days. Cancelled visits are left out, a no-show counts only its deposit, and visits still to come are not counted.
