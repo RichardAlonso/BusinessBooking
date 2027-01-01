@@ -47,12 +47,12 @@
 
     <form id="adminLoginForm" novalidate>
       <label class="afield">
-        <span data-ai="email">Founder email</span>
-        <input id="ad-email" type="email" autocomplete="email" inputmode="email" placeholder="founder@listobook.com" required>
+        <span data-ai="email">Founder email or username</span>
+        <input id="ad-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="rchrdalonso@gmail.com or admin0" required>
       </label>
       <label class="afield">
         <span data-ai="password">Password</span>
-        <input id="ad-pass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        <input id="ad-pass" type="password" autocomplete="current-password" placeholder="Leave blank on first login">
       </label>
       <details class="aserver">
         <summary data-ai="apiServer">API Server</summary>
@@ -63,6 +63,27 @@
       <div id="ad-err" class="aerr" role="alert" hidden></div>
       <div class="gacts">
         <button id="ad-submit" type="submit" class="abtn" data-ai="signInBtn">Sign in as Founder</button>
+      </div>
+    </form>
+
+    <form id="adminSetupForm" novalidate hidden>
+      <div class="ok-box" style="margin-bottom:12px" id="ad-setup-banner"></div>
+      <label class="afield">
+        <span data-ai="newPass">Choose your password (8+ characters)</span>
+        <input id="ad-new-pass" type="password" autocomplete="new-password" minlength="8" placeholder="••••••••" required>
+      </label>
+      <label class="afield">
+        <span data-ai="confirmPass">Confirm password</span>
+        <input id="ad-new-pass2" type="password" autocomplete="new-password" minlength="8" placeholder="••••••••" required>
+      </label>
+      <label class="afield" id="ad-code-wrap" hidden>
+        <span data-ai="setupCode">Setup code</span>
+        <input id="ad-setup-code" type="password" autocomplete="off" placeholder="One-time setup code">
+      </label>
+      <div id="ad-setup-err" class="aerr" role="alert" hidden></div>
+      <div class="gacts" style="display:flex;gap:8px;flex-direction:column">
+        <button id="ad-setup-submit" type="submit" class="abtn gold" data-ai="setPassBtn">Set password &amp; sign in</button>
+        <button type="button" class="abtn outline" data-aact="cancelSetup" data-ai="backToLogin">← Back</button>
       </div>
     </form>
 
