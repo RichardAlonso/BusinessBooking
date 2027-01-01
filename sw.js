@@ -1,5 +1,5 @@
-const CACHE = 'cita-shell-v4';
-const FONT_CACHE = 'cita-fonts-v1';
+const CACHE = 'listobook-shell-v5';
+const FONT_CACHE = 'listobook-fonts-v1';
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   './widget.js',
   './manifest.webmanifest',
   './icon.svg',
+  './logo.svg',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
@@ -61,7 +62,14 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  if (url.origin !== location.origin || url.pathname.includes('/api/')) return;
+  if (
+    url.origin !== location.origin ||
+    url.pathname.includes('/api/') ||
+    url.pathname.endsWith('/admin.html') ||
+    url.pathname.endsWith('/admin.css') ||
+    url.pathname.endsWith('/admin.js') ||
+    url.pathname.endsWith('/admin-domain.js')
+  ) return;
 
   e.respondWith(
     fetchWithTimeout(req, NET_TIMEOUT_MS)

@@ -84,8 +84,17 @@ button{cursor:pointer;border:0;background:none}
 .bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between;padding:6px max(3vw,16px);background:#171412;color:#f1ebe4;font-size:12px;border-bottom:1px solid rgb(255 255 255/.08)}
 .bar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px;letter-spacing:.02em}
+.brand .bicon{width:22px;height:22px;border-radius:6px;display:block;flex:none}
 .brand .dmark{width:22px;height:22px;border-radius:50%;background:var(--coral);color:var(--on-coral);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:14px;font-weight:700}
 .brand small{font-weight:500;font-size:11px;opacity:.62}
+.support-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:9px max(3vw,16px);background:linear-gradient(90deg,#2b2016,#3c2817);color:#fbf5ea;font-size:12.5px;border-bottom:1px solid rgb(198 160 101/.35)}
+.support-bar .sb-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.support-bar .sb-tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:#c6a065;color:#1e1916;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.support-bar .sb-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.support-bar a,.support-bar button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid rgb(251 245 234/.26);color:#fbf5ea;background:rgb(255 255 255/.08);transition:background .15s}
+.support-bar a:hover,.support-bar button:hover{background:rgb(255 255 255/.18)}
+.support-bar .sb-pri{background:#c6a065;color:#1e1916;border-color:#c6a065}
+.support-bar .sb-pri:hover{background:#d4b073}
 .seg{display:inline-flex;background:rgb(255 255 255/.1);border-radius:999px;padding:2px}
 .seg button{min-height:28px;padding:0 12px;border-radius:999px;color:rgb(255 255 255/.76);font-weight:600;font-size:12px;transition:all .15s}
 .seg button[aria-pressed=true]{background:#fff;color:#171412}

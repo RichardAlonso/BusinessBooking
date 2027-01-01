@@ -17,7 +17,7 @@ export const I = {
     fd_gallery: 'Show photos of your work on your booking page.',
     fd_waitlist: 'When a day is full, clients join a list and you offer them the next opening.',
     fd_deposit: 'Clients pay 20% when they book, which cuts no-shows.',
-    onbHi: 'Welcome to Cita', hrsH: 'Opening hours', hrsP: 'Clients can only book during these hours. Your calendar follows them too.',
+    onbHi: 'Welcome to ListoBook', hrsH: 'Opening hours', hrsP: 'Clients can only book during these hours. Your calendar follows them too.',
     hFrom: 'opens', hTo: 'closes', onbStep: 'Step {n} of {m}', onbTypeH: 'What kind of business do you run?',
     onbTypeP: "We'll set up categories, services, wording and features that fit. You can change everything later.",
     onbSwitch: 'This is sample data. Applying changes replaces everything on this device, including clients and bookings you added.',
@@ -103,7 +103,7 @@ export const I = {
     acctP: 'Sign in to keep your business safe on a server, use it from any phone or computer, and give clients a real booking link.',
     acctOnH: 'Saved online', acctOn: 'Signed in as {email}. Every change is saved to the server.',
     acctOff: 'Only saved on this device.', acctManage: 'Account & booking link', email: 'Email', password: 'Password',
-    passHint: 'At least 8 characters.', server: 'Server address', serverP: 'The address of your Cita API server.',
+    passHint: 'At least 8 characters.', server: 'Server address', serverP: 'The address of your ListoBook API server.',
     needServer: 'Enter the server address (it starts with https://).', needLogin: 'Enter your email and password.',
     wait: 'One moment…', upNote: 'The business on this device is uploaded to your new account.',
     signOut: 'Sign out', saved: 'Saved', saving: 'Saving…', offlineS: 'Offline',
@@ -221,7 +221,7 @@ export const I = {
     addClientBtn: '+ New client', clientAdded: 'Client added', clientTags: 'Tags', addTagPh: 'Add custom tag…',
     addTagBtn: 'Add', visitHist: 'Visit history', bookForCli: 'Book for this client',
     themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', themeLbl: 'Theme',
-    installApp: 'Install app', iosInstallTip: 'On iOS Safari, tap Share → Add to Home Screen to install Cita.',
+    installApp: 'Install app', iosInstallTip: 'On iOS Safari, tap Share → Add to Home Screen to install ListoBook.',
     pendingN: '{n} pending',
     bBanner: 'Announcement / promo ribbon (optional)', bBannerPh: 'e.g. New clients: use WELCOME10 for 10% off',
     bBannerP: 'Shows as a slim notice bar at the very top of your client website. Leave blank to hide.',
@@ -237,7 +237,9 @@ export const I = {
     faqQ: 'Question', faqA: 'Answer', faqQPh: 'e.g. Is parking available?', faqAPh: 'Write a clear, helpful answer…',
     faqAdd: 'Add question', faqAdded: 'FAQ added', faqStarter: 'Load starter FAQs', faqStarterOk: 'Starter FAQs added',
     faqEmpty: 'No FAQs yet. Add a question above or load starter FAQs for your business type.',
-    faqNeedQ: 'Enter a question first.', faqNeedA: 'Enter an answer first.'
+    faqNeedQ: 'Enter a question first.', faqNeedA: 'Enter an answer first.',
+    supTag: 'Founder Support Mode', supDemoTag: 'Support Sandbox', supManaging: 'Managing {name}', supPreviewing: 'Previewing {name}',
+    supBackAdmin: '← Admin Console', supExit: 'Exit Support Mode', supNoSession: 'Admin session expired or missing. Open from the Founder Admin Console.'
   },
   es: {
     tSet: 'Ajustes', mSiteS: 'Sitio', mDashS: 'Panel', moreT: 'Más',
@@ -257,7 +259,7 @@ export const I = {
     fd_gallery: 'Muestra fotos de tu trabajo en tu página de reservas.',
     fd_waitlist: 'Cuando un día está lleno, los clientes se anotan y tú les ofreces el próximo espacio.',
     fd_deposit: 'Los clientes pagan el 20% al reservar, lo que reduce las ausencias.',
-    onbHi: 'Bienvenido a Cita', hrsH: 'Horario de atención', hrsP: 'Los clientes solo pueden reservar en este horario. Tu calendario también lo sigue.',
+    onbHi: 'Bienvenido a ListoBook', hrsH: 'Horario de atención', hrsP: 'Los clientes solo pueden reservar en este horario. Tu calendario también lo sigue.',
     hFrom: 'abre', hTo: 'cierra', onbStep: 'Paso {n} de {m}', onbTypeH: '¿Qué tipo de negocio tienes?',
     onbTypeP: 'Prepararemos categorías, servicios, textos y funciones a tu medida. Puedes cambiar todo después.',
     onbSwitch: 'Estos son datos de ejemplo. Al aplicar los cambios se reemplaza todo en este dispositivo, incluidos los clientes y citas que agregaste.',
@@ -343,7 +345,7 @@ export const I = {
     acctP: 'Inicia sesión para guardar tu negocio en un servidor, usarlo desde cualquier teléfono o computadora y dar a tus clientes un enlace real para reservar.',
     acctOnH: 'Guardado en línea', acctOn: 'Sesión iniciada como {email}. Cada cambio se guarda en el servidor.',
     acctOff: 'Solo guardado en este dispositivo.', acctManage: 'Cuenta y enlace de reservas', email: 'Correo', password: 'Contraseña',
-    passHint: 'Al menos 8 caracteres.', server: 'Dirección del servidor', serverP: 'La dirección de tu servidor de la API de Cita.',
+    passHint: 'Al menos 8 caracteres.', server: 'Dirección del servidor', serverP: 'La dirección de tu servidor de la API de ListoBook.',
     needServer: 'Escribe la dirección del servidor (empieza con https://).', needLogin: 'Escribe tu correo y contraseña.',
     wait: 'Un momento…', upNote: 'El negocio de este dispositivo se sube a tu cuenta nueva.',
     signOut: 'Cerrar sesión', saved: 'Guardado', saving: 'Guardando…', offlineS: 'Sin conexión',
@@ -461,7 +463,7 @@ export const I = {
     addClientBtn: '+ Cliente nuevo', clientAdded: 'Cliente agregado', clientTags: 'Etiquetas', addTagPh: 'Agregar etiqueta…',
     addTagBtn: 'Agregar', visitHist: 'Historial de visitas', bookForCli: 'Reservar para este cliente',
     themeAuto: 'Auto', themeLight: 'Claro', themeDark: 'Oscuro', themeLbl: 'Tema',
-    installApp: 'Instalar app', iosInstallTip: 'En Safari de iOS, toca Compartir → Agregar a pantalla de inicio para instalar Cita.',
+    installApp: 'Instalar app', iosInstallTip: 'En Safari de iOS, toca Compartir → Agregar a pantalla de inicio para instalar ListoBook.',
     pendingN: '{n} pendientes',
     bBanner: 'Barra de anuncio o promoción (opcional)', bBannerPh: 'Ej. Clientes nuevos: usa WELCOME10 para 10% desc.',
     bBannerP: 'Aparece como una barra fina arriba de tu sitio. Déjalo vacío para ocultarla.',
@@ -477,6 +479,8 @@ export const I = {
     faqQ: 'Pregunta', faqA: 'Respuesta', faqQPh: 'Ej. ¿Hay estacionamiento disponible?', faqAPh: 'Escribe una respuesta clara y útil…',
     faqAdd: 'Agregar pregunta', faqAdded: 'Pregunta agregada', faqStarter: 'Cargar preguntas sugeridas', faqStarterOk: 'Preguntas sugeridas agregadas',
     faqEmpty: 'Aún no hay preguntas. Agrega una arriba o carga preguntas sugeridas para tu tipo de negocio.',
-    faqNeedQ: 'Escribe una pregunta primero.', faqNeedA: 'Escribe una respuesta primero.'
+    faqNeedQ: 'Escribe una pregunta primero.', faqNeedA: 'Escribe una respuesta primero.',
+    supTag: 'Modo Soporte Fundador', supDemoTag: 'Sandbox de Soporte', supManaging: 'Administrando {name}', supPreviewing: 'Vista previa de {name}',
+    supBackAdmin: '← Consola Admin', supExit: 'Salir de Soporte', supNoSession: 'La sesión de administrador expiró o falta. Abre desde la Consola Admin.'
   }
 };
