@@ -305,6 +305,9 @@ const QS = new URLSearchParams(location.search);
 const PUB = QS.get('b');
 const MANAGE = QS.get('manage');
 const RESET_TOK = QS.get('reset');
+const DEMO_TYPE = QS.get('demo');
+const DEMO_MODE = QS.get('mode');
+const SIGNUP_NOW = QS.get('signup') === '1';
 let MG = null;
 const SUPPORT_BID = QS.get('support_bid');
 const SUPPORT_DEMO = QS.get('support_demo');
@@ -1313,7 +1316,7 @@ function renderSite() {
     const legal = `<a href="./terms.html?lang=${L}" target="_blank" rel="noopener">${esc(t('termsLbl'))}</a> · <a href="./privacy.html?lang=${L}" target="_blank" rel="noopener">${esc(t('privacyLbl'))}</a>`;
     pw.hidden = false;
     pw.innerHTML = showBadge
-      ? `<a href="https://listobook.com" target="_blank" rel="noopener"><img src="./icon.svg" alt="" aria-hidden="true"><span>${esc(t('poweredBy'))}</span></a> · ${legal}`
+      ? `<a href="./start.html?lang=${L}" target="_blank" rel="noopener"><img src="./icon.svg" alt="" aria-hidden="true"><span>${esc(t('poweredBy'))}</span></a> · ${legal}`
       : legal;
   }
   renderBook();
@@ -3748,11 +3751,25 @@ function start() {
   const auth = readJ('cita-cloud-auth');
   if (auth?.bid) { startCloud(auth); hydratePhotos(); openReset(); return; }
 
+  let marketingLink = false;
+  if (DEMO_TYPE && PRESETS[DEMO_TYPE]) {
+    applyPreset(DEMO_TYPE);
+    mode = DEMO_MODE === 'dash' ? 'dash' : 'site';
+    marketingLink = true;
+    try { history.replaceState(null, '', location.pathname); } catch {}
+  }
+
   const deepLinked = applyDeepLinks();
   renderAll();
   hydratePhotos();
   if (openReset()) return;
-  if (firstRun && !deepLinked && !EMBED) openOnb(false);
+  if (SIGNUP_NOW) {
+    try { history.replaceState(null, '', location.pathname); } catch {}
+    acctUI.tab = 'up'; acctUI.err = ''; acctUI.msg = '';
+    openAcct();
+    return;
+  }
+  if (firstRun && !deepLinked && !marketingLink && !EMBED) openOnb(false);
 }
 
 /** What this device has saved while not signed in. True when it has never been used. */
