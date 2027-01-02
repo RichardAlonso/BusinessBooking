@@ -167,22 +167,25 @@ export function computeBusinessMrrCents(biz) {
   return 0;
 }
 
-export function computePlatformBilling(tenants) {
+export function computePlatformBilling(tenants, now = new Date()) {
   const list = Array.isArray(tenants) ? tenants : [];
   let mrrCents = 0;
   let payingCount = 0;
   let trialingCount = 0;
   let compedCount = 0;
   let pastDueCount = 0;
+  let canceledCount = 0;
   let freeCount = 0;
   const byPlan = { Starter: 0, Pro: 0, Studio: 0 };
 
   for (const t of list) {
     const plan = normalizePlan(t.plan);
     const st = normalizeBillingStatus(t.billingStatus);
-    byPlan[plan] = (byPlan[plan] || 0) + 1;
+    const effPlan = (st === 'canceled' || isTrialExpired({ billingStatus: st, trialEndsAt: t.trialEndsAt }, now)) ? 'Starter' : plan;
+    byPlan[effPlan] = (byPlan[effPlan] || 0) + 1;
     mrrCents += computeBusinessMrrCents({ plan, billingStatus: st });
     if (plan === 'Starter') freeCount++;
+    else if (st === 'canceled') canceledCount++;
     else if (st === 'active') payingCount++;
     else if (st === 'past_due') { payingCount++; pastDueCount++; }
     else if (st === 'trialing') trialingCount++;
@@ -196,6 +199,7 @@ export function computePlatformBilling(tenants) {
     trialingCount,
     compedCount,
     pastDueCount,
+    canceledCount,
     freeCount,
     byPlan
   };

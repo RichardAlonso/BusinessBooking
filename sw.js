@@ -1,4 +1,4 @@
-const CACHE = 'listobook-shell-v8';
+const CACHE = 'listobook-shell-v9';
 const FONT_CACHE = 'listobook-fonts-v1';
 const SHELL = [
   './',
