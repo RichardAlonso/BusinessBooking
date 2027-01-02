@@ -298,7 +298,21 @@ export const I = {
     resetPassNew: 'New password', resetPassConf: 'Confirm new password', resetBtn: 'Save new password',
     resetPassMatch: 'Passwords do not match.', resetPassShort: 'Use at least 8 characters.', resetOk: 'Password updated! Signed in.',
     emailOpt: 'Email (optional — for confirmation & manage link)', emailOptPh: 'you@example.com',
-    termsLbl: 'Terms', privacyLbl: 'Privacy', legalAgree: 'By signing up you agree to our'
+    termsLbl: 'Terms', privacyLbl: 'Privacy', legalAgree: 'By signing up you agree to our',
+    // automation: .ics calendar sync, 24h auto-reminders & waitlist email alerts
+    calSyncH: 'Calendar Sync (.ics)', calSyncP: 'Subscribe in Apple Calendar, Google Calendar, or Outlook so live ListoBook visits stay synced automatically.',
+    calSyncBiz: 'All team calendar feed', calSyncSub: 'Subscribe', calSyncCopy: 'Copy .ics link', calSyncCopied: 'Calendar feed URL copied',
+    calSyncReset: 'Reset link', calSyncResetAsk: 'Reset this calendar feed link? Anyone using the old URL will need the new one.',
+    calSyncResetOk: 'New calendar feed link created (old link disabled)',
+    calSyncNeedCloud: 'Sign in to Cloud Sync to generate your private Apple/Google Calendar feed URL.',
+    calSyncStaff: 'Copy personal .ics calendar feed',
+    autoRemH: 'Automatic 24h email reminders', autoRemP: 'Automatically email clients who share their address 24 hours before their visit using your reminder template.',
+    autoRemRun: 'Send due reminders now', autoRemSent: '{n} reminder email(s) sent',
+    autoRemNone: 'No unreminded visits with email in the next 24 hours',
+    autoRemOff: 'Email delivery is not configured on this server yet',
+    wlEmailOpt: 'Email (optional — instant opening alert)',
+    wlNotifyBtn: 'Notify opening', wlNotifiedBadge: 'Notified ✓',
+    wlNotifiedEmail: 'Opening email sent to {name}', wlNotifiedLocal: 'Opening offer ready for {name}'
   },
   es: {
     tSet: 'Ajustes', mSiteS: 'Sitio', mDashS: 'Panel', moreT: 'Más',
@@ -599,6 +613,20 @@ export const I = {
     resetPassNew: 'Nueva contraseña', resetPassConf: 'Confirmar contraseña', resetBtn: 'Guardar nueva contraseña',
     resetPassMatch: 'Las contraseñas no coinciden.', resetPassShort: 'Usa al menos 8 caracteres.', resetOk: '¡Contraseña actualizada! Sesión iniciada.',
     emailOpt: 'Correo (opcional — confirmación y enlace de cita)', emailOptPh: 'tu@ejemplo.com',
-    termsLbl: 'Términos', privacyLbl: 'Privacidad', legalAgree: 'Al registrarte aceptas nuestros'
+    termsLbl: 'Términos', privacyLbl: 'Privacidad', legalAgree: 'Al registrarte aceptas nuestros',
+    // automatización: calendario .ics, recordatorios 24h y avisos de lista de espera
+    calSyncH: 'Sincronizar calendario (.ics)', calSyncP: 'Suscríbete en Apple Calendar, Google Calendar u Outlook para ver tus citas de ListoBook al instante.',
+    calSyncBiz: 'Calendario de todo el equipo', calSyncSub: 'Suscribirse', calSyncCopy: 'Copiar enlace .ics', calSyncCopied: 'Enlace del calendario copiado',
+    calSyncReset: 'Regenerar enlace', calSyncResetAsk: '¿Regenerar este enlace? Quien use el enlace anterior necesitará el nuevo.',
+    calSyncResetOk: 'Nuevo enlace generado (el anterior fue desactivado)',
+    calSyncNeedCloud: 'Inicia sesión en sincronización en la nube para generar tu enlace privado de Apple/Google Calendar.',
+    calSyncStaff: 'Copiar calendario .ics personal',
+    autoRemH: 'Recordatorios automáticos por correo (24h)', autoRemP: 'Envía automáticamente un correo 24 horas antes a los clientes que dejaron su correo usando tu mensaje.',
+    autoRemRun: 'Enviar recordatorios pendientes ahora', autoRemSent: '{n} recordatorio(s) enviados por correo',
+    autoRemNone: 'No hay citas pendientes con correo en las próximas 24 horas',
+    autoRemOff: 'El envío de correos aún no está configurado en este servidor',
+    wlEmailOpt: 'Correo (opcional — aviso inmediato si se abre espacio)',
+    wlNotifyBtn: 'Avisar espacio', wlNotifiedBadge: 'Avisado ✓',
+    wlNotifiedEmail: 'Correo de espacio libre enviado a {name}', wlNotifiedLocal: 'Aviso de espacio preparado para {name}'
   }
 };

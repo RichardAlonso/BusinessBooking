@@ -65,7 +65,7 @@ let calView = innerWidth < 860 ? 'list' : 'grid', calViewSet = false, calStaff =
 let gAmt = 50, lastGift = null, lastFocus = null, cmdIdx = 0;
 let themePreset = 'editorial', themeMode = 'auto', clientUser = null, walletTab = 'appts';
 let sendGiftCode = null, lastTransfer = null, refShared = false, posTipPct = 20, posMethod = 'card';
-let winSent = {}, cancelH = 24, intakeOn = true, commMap = {}, closeRange = '7d', flashOff = 15;
+let winSent = {}, cancelH = 24, intakeOn = true, autoRemindEmail = true, calToken = '', commMap = {}, closeRange = '7d', flashOff = 15;
 let REVIEWS = [], PROMOS = [], FAQS = [], brandCopy = emptyCopy(), wRevId = null, wRevRate = 5;
 let openStaffSched = null, showNewCli = false, prefillCliId = null;
 let activeRefSlug = null, refBannerDismissed = false;
@@ -287,7 +287,7 @@ const freshBk = () => {
     name: c?.name || '', phone: c?.phone || '', email: c?.email || '',
     intake: '', intakeTags: [], waiver: false, recur: 'none',
     remind: 'whatsapp', rlang: c?.lang || null,
-    done: null, wl: null, wn: '', wp: '',
+    done: null, wl: null, wn: '', wp: '', we: '',
     usePkg: false, buyPkg: false, useRefCredit: false,
     codeIn: '', promoCode: null, giftCode: null, codeErr: null, promoNeedMin: 0
   };
@@ -343,7 +343,7 @@ function toRows() {
       type: curType(), name: (BRAND.name || '').trim() || t('myBiz'), area: BRAND.area || '',
       address: realAddr(BRAND.address), phone: realPhone(BRAND.phone), color: BRAND.color,
       themePreset: THEMES[themePreset] ? themePreset : 'editorial',
-      cancelH: clamp(cancelH, 0, 168), intakeOn: !!intakeOn,
+      cancelH: clamp(cancelH, 0, 168), intakeOn: !!intakeOn, autoRemindEmail: !!autoRemindEmail,
       brandCopy: normCopy(brandCopy),
       faqs: FAQS.map(f => ({ id: f.id, q: f.q || '', ans: f.ans || '' })),
       commMap: { ...commMap },
@@ -369,7 +369,7 @@ function toRows() {
     clientPackages: CLIENTS.flatMap(c => (c.pk || []).map(k => ({ id: k.id, clientId: c.id, packageId: k.p, sessionsLeft: clamp(k.left, 0, 100) }))),
     giftCards: GIFTS.map(g => ({ id: g.id, code: g.code, amountCents: Math.max(1, ct(g.amt)), balanceCents: ct(g.bal), toName: g.to || '', fromName: g.from || '', ownerId: g.owner || null, status: g.status || 'active' })),
     photos: PHOTOS.map((p, i) => ({ id: p.id, staffId: p.staff || null, sort: i, captionEn: p.cap?.en || '', captionEs: p.cap?.es || '', image: p.img || null })),
-    waitlist: WAIT.map(w => ({ id: w.id, name: w.name || '', phone: w.phone || '', lang: w.lang === 'es' ? 'es' : 'en', date: w.date, serviceIds: w.items || [], what: { en: w.what?.en || '', es: w.what?.es || w.what?.en || '' }, state: w.state })),
+    waitlist: WAIT.map(w => ({ id: w.id, name: w.name || '', phone: w.phone || '', ...(w.email ? { email: w.email } : {}), lang: w.lang === 'es' ? 'es' : 'en', date: w.date, serviceIds: w.items || [], what: { en: w.what?.en || '', es: w.what?.es || w.what?.en || '' }, state: w.state })),
     appointments: APPTS.map(a => a.kind === 'block'
       ? { id: a.id, kind: 'block', blockReason: a.why || 'lunch', staffId: a.staff, clientId: null, date: a.date, start: a.start, durationMin: clamp(a.dur, 5, 1440), status: a.status, source: 'walkin', remind: 'whatsapp', serviceIds: [], itemNames: null, label: null, origPriceCents: 0, priceCents: 0, depositCents: 0, tipCents: 0, payMethod: null, offPeakCents: 0, loyaltyCents: 0, promoUse: null, refById: null, refDiscCents: 0, refCreditUsedCents: 0, refCredited: false, note: '', packageUse: null, packageBought: null, giftUse: null }
       : {
@@ -406,6 +406,8 @@ function fromState(s) {
   if (b.themePreset && THEMES[b.themePreset]) themePreset = b.themePreset;
   if (typeof b.cancelH === 'number') cancelH = clamp(b.cancelH, 0, 168);
   if (typeof b.intakeOn === 'boolean') intakeOn = b.intakeOn;
+  if (typeof b.autoRemindEmail === 'boolean') autoRemindEmail = b.autoRemindEmail;
+  calToken = typeof b.calendarToken === 'string' ? b.calendarToken : '';
   if (b.brandCopy && typeof b.brandCopy === 'object') brandCopy = normCopy(b.brandCopy);
   if (Array.isArray(b.faqs)) FAQS = normFaqs(b.faqs);
   if (b.commMap && typeof b.commMap === 'object') commMap = { ...b.commMap };
@@ -414,14 +416,14 @@ function fromState(s) {
   if (Array.isArray(b.reviews)) REVIEWS = b.reviews.map(r => ({ id: r.id || 'rv' + Date.now(), apptId: r.apptId || null, name: r.name || '', rating: clamp(r.rating || 5, 1, 5), text: r.text || '', svc: r.svc || '' }));
   HOURS = copyHours(b.hours); LOY = { n: b.loyalty.visits, p: b.loyalty.pct };
   CATS = s.categories.map(c => ({ id: c.id, en: c.en, es: c.es }));
-  STAFF = s.staff.map(x => ({ id: x.id, name: x.name, c: x.color, does: [...x.categoryIds], hours: x.hours ? copyHours(x.hours) : null, timeOff: Array.isArray(x.timeOff) ? [...x.timeOff] : [] }));
+  STAFF = s.staff.map(x => ({ id: x.id, name: x.name, c: x.color, calToken: x.calendarToken || '', does: [...x.categoryIds], hours: x.hours ? copyHours(x.hours) : null, timeOff: Array.isArray(x.timeOff) ? [...x.timeOff] : [] }));
   SVC = s.services.map(x => ({ id: x.id, cat: x.categoryId, en: x.en, es: x.es, price: x.priceCents / 100, dur: x.durationMin, buf: x.bufferMin, addon: x.addon }));
   BUN = s.bundles.map(x => ({ id: x.id, en: x.en, es: x.es, items: [...x.serviceIds], off: x.discountPct }));
   PKGS = s.packages.map(x => ({ id: x.id, en: x.en, es: x.es, svc: x.serviceId, n: x.sessions, price: x.priceCents / 100 }));
   CLIENTS = s.clients.map(x => ({ id: x.id, name: x.name, phone: x.phone, email: x.email || '', lang: x.lang, notes: x.notes, tags: Array.isArray(x.tags) ? [...x.tags] : [], refCredit: (x.refCreditCents || 0) / 100, pk: s.clientPackages.filter(k => k.clientId === x.id).map(k => ({ id: k.id, p: k.packageId, left: k.sessionsLeft })) }));
   GIFTS = s.giftCards.map(g => ({ id: g.id, code: g.code, amt: g.amountCents / 100, bal: g.balanceCents / 100, to: g.toName, from: g.fromName, owner: g.ownerId || null, status: g.status }));
   PHOTOS = s.photos.filter(p => p.image).map(p => ({ img: p.image, id: p.id, staff: p.staffId, cap: { en: p.captionEn, es: p.captionEs } }));
-  WAIT = s.waitlist.map(w => ({ id: w.id, name: w.name, phone: w.phone, lang: w.lang, date: w.date, items: [...w.serviceIds], what: w.what, state: w.state }));
+  WAIT = s.waitlist.map(w => ({ id: w.id, name: w.name, phone: w.phone, email: w.email || '', lang: w.lang, date: w.date, items: [...w.serviceIds], what: w.what, state: w.state, notifiedAt: w.notifiedAt || null }));
   APPTS = s.appointments.map(a => {
     const o = { id: a.id, staff: a.staffId, date: a.date, start: a.start, dur: a.durationMin, items: [...a.serviceIds], price: a.priceCents / 100, status: a.status };
     if (a.kind === 'block') return { ...o, kind: 'block', why: a.blockReason || 'lunch' };
@@ -928,7 +930,7 @@ async function confirmPub() {
 async function pubWaitlist() {
   if (!bk.wn.trim()) { $('#w-name')?.focus(); toast(t('wlNeedInfo')); return; }
   if (bk.wp.replace(/\D/g, '').length < 10) { $('#w-phone')?.focus(); toast(t('needPhone')); return; }
-  const r = await api('POST', `/public/${encodeURIComponent(PUB)}/waitlist`, { items: pubItems(), date: bk.date, name: bk.wn.trim(), phone: bk.wp.trim(), lang: bk.rlang || L }, false).catch(() => null);
+  const r = await api('POST', `/public/${encodeURIComponent(PUB)}/waitlist`, { items: pubItems(), date: bk.date, name: bk.wn.trim(), phone: bk.wp.trim(), email: bk.we.trim() || undefined, lang: bk.rlang || L }, false).catch(() => null);
   if (r?.status === 201) { bk.wl = 'done'; renderBook(); } else toast(r?.body?.message || t('netErr'));
 }
 async function pubGift(to, from) {
@@ -1464,7 +1466,7 @@ function renderBook() {
     if (nextD) h += `<button class="btn ghost sm" style="margin-bottom:8px" data-act="date" data-v="${nextD}">${tf('jumpNext', { d: fmtD(nextD, { weekday: 'short', day: 'numeric' }) })}</button>`;
   }
   if (bk.wl === 'done') h += `<p class="warn" style="margin-top:8px">${tf('wlDone', { d: fmtD(bk.date, { weekday: 'long', month: 'long', day: 'numeric' }) })}</p>`;
-  else if (bk.wl === 'open') h += `<div class="warn" style="margin-top:8px"><div class="row2"><label class="field">${t('name')}<input id="w-name" autocomplete="name" value="${esc(bk.wn)}"></label><label class="field">${t('phone')}<input id="w-phone" type="tel" autocomplete="tel" value="${esc(bk.wp)}"></label></div><button class="btn" data-act="joinWl">${t('wlBtn')}</button></div>`;
+  else if (bk.wl === 'open') h += `<div class="warn" style="margin-top:8px"><div class="row2"><label class="field">${t('name')}<input id="w-name" autocomplete="name" value="${esc(bk.wn)}"></label><label class="field">${t('phone')}<input id="w-phone" type="tel" autocomplete="tel" value="${esc(bk.wp)}"></label></div><label class="field">${esc(t('wlEmailOpt'))}<input id="w-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('emailOptPh'))}" value="${esc(bk.we)}"></label><button class="btn" data-act="joinWl">${t('wlBtn')}</button></div>`;
   else if (on('waitlist')) h += `<div style="margin-top:4px"><button class="linkb" data-act="wl">${t('wlJoin')}</button></div>`;
 
   if (!canUse('recurring')) bk.recur = 'none';
@@ -2009,7 +2011,7 @@ function detail() {
   }
   const wl = WAIT.filter(w => w.date === calDate);
   if (wl.length && on('waitlist')) {
-    d += `<div class="wl"><h3>${t('wlH')} (${wl.length})</h3>${wl.map(w => `<div><b>${esc(w.name)}</b> · ${esc(nm(w.what))}<br><span class="small mute">${esc(w.phone)} · ${w.lang === 'es' ? 'ES' : 'EN'}</span>${w.state === 'booked' ? `<br><span class="badge">${t('st_booked')}</span>` : w.state === 'offered' ? `<div class="bubble small" style="margin-bottom:8px">${esc(offerMsg(w))}</div><div class="acts"><a class="wa-btn" href="${esc(waLink(w.phone, offerMsg(w)))}" target="_blank" rel="noopener">${WA_IC}${t('sendWa')}</a><button class="linkb" data-act="bookWl" data-v="${esc(w.id)}">${t('bookSpot')}</button></div>` : `<div class="acts"><button class="linkb" data-act="offer" data-v="${esc(w.id)}">${t('offer')}</button><button class="linkb" data-act="bookWl" data-v="${esc(w.id)}">${t('bookSpot')}</button></div>`}</div>`).join('')}</div>`;
+    d += `<div class="wl"><h3>${t('wlH')} (${wl.length})</h3>${wl.map(w => `<div><b>${esc(w.name)}</b> · ${esc(nm(w.what))}${w.notifiedAt ? ` <span class="badge ok">${esc(t('wlNotifiedBadge'))}</span>` : ''}<br><span class="small mute">${esc(w.phone)}${w.email ? ` · ${esc(w.email)}` : ''} · ${w.lang === 'es' ? 'ES' : 'EN'}</span>${w.state === 'booked' ? `<br><span class="badge">${t('st_booked')}</span>` : w.state === 'offered' ? `<div class="bubble small" style="margin-bottom:8px">${esc(offerMsg(w))}</div><div class="acts"><a class="wa-btn" href="${esc(waLink(w.phone, offerMsg(w)))}" target="_blank" rel="noopener">${WA_IC}${t('sendWa')}</a>${CL?.token && w.email ? `<button class="linkb" data-act="notifyWl" data-v="${esc(w.id)}">${esc(t('wlNotifyBtn'))}</button>` : ''}<button class="linkb" data-act="bookWl" data-v="${esc(w.id)}">${t('bookSpot')}</button></div>` : `<div class="acts"><button class="linkb" data-act="notifyWl" data-v="${esc(w.id)}">${esc(w.email && CL?.token ? t('wlNotifyBtn') : t('offer'))}</button><button class="linkb" data-act="bookWl" data-v="${esc(w.id)}">${t('bookSpot')}</button></div>`}</div>`).join('')}</div>`;
   }
   return d;
 }
@@ -2570,6 +2572,7 @@ function dSet() {
         <input type="color" id="stc-${esc(s.id)}" value="${esc(s.c)}" data-stc="${esc(s.id)}" aria-label="${t('color')}: ${esc(s.name)}">
         <input id="stn-${esc(s.id)}" value="${esc(s.name)}" data-stn="${esc(s.id)}" aria-label="${t('memberName')}">
         <button class="cp" data-act="copyDirect" data-k="staff" data-v="${esc(s.id)}" title="${esc(t('copyDirect'))}">🔗</button>
+        ${CL?.token && s.calToken ? `<button class="cp" data-act="copyIcs" data-v="${esc(s.calToken)}" title="${esc(t('calSyncStaff'))}" aria-label="${esc(t('calSyncStaff'))}: ${esc(s.name)}">📅</button>` : ''}
         <button class="del" data-act="delStaff" data-v="${esc(s.id)}" aria-label="${t('remove')}: ${esc(s.name)}">×</button>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -2586,6 +2589,23 @@ function dSet() {
     </div>`;
   }).join('');
 
+  const icsUrl = calToken ? `${apiBase()}/api/calendar/${encodeURIComponent(calToken)}.ics` : '';
+  const webcalUrl = icsUrl ? icsUrl.replace(/^https?:\/\//, 'webcal://') : '';
+  const calSyncBox = `<div class="box" id="autoBox" style="margin-top:20px;max-width:640px">
+    <h2 style="margin-top:0">${esc(t('calSyncH'))}</h2>
+    <p class="small mute">${esc(t('calSyncP'))}</p>
+    ${CL?.token && icsUrl ? `<p class="small" style="word-break:break-all;margin:8px 0"><b>${esc(t('calSyncBiz'))}:</b> <code id="icsFeedUrl">${esc(icsUrl)}</code></p>
+      <div class="chips" style="margin-bottom:14px">
+        <button type="button" class="chip sm" data-act="copyIcs" data-v="${esc(calToken)}">${esc(t('calSyncCopy'))}</button>
+        <a class="chip sm" href="${esc(webcalUrl)}">${esc(t('calSyncSub'))}</a>
+        <button type="button" class="chip sm" data-act="rotateCalTok">${esc(t('calSyncReset'))}</button>
+      </div>` : `<p class="small mute" style="margin:8px 0 12px">${esc(t('calSyncNeedCloud'))}</p>`}
+    <div style="padding-top:14px;border-top:1px solid var(--line)">
+      <label class="feat" style="border:0;padding:0;background:transparent"><input type="checkbox" id="set-autorem"${autoRemindEmail ? ' checked' : ''}><span><b>${esc(t('autoRemH'))}</b><br><span class="small mute">${esc(t('autoRemP'))}</span></span></label>
+      ${CL?.token ? `<div style="margin-top:10px"><button type="button" class="btn xs ghost" data-act="runAutoRem">${esc(t('autoRemRun'))}</button></div>` : ''}
+    </div>
+  </div>`;
+
   $('#dbody').innerHTML = `${planPanelHtml()}<div class="box" style="margin-bottom:20px;max-width:640px"><h2>${t('acct')}</h2><p class="small mute">${CL?.token ? esc(tf('acctOn', { email: CL.user.email })) : t('acctOff')}</p>${CL?.slug ? `<p class="small" style="word-break:break-all"><b>${t('link')}:</b> ${esc(bookUrl())}</p>` : ''}<button class="btn${CL?.token ? ' ghost' : ''}" data-act="acct">${CL?.token ? t('acctManage') : t('signIn')}</button></div><div class="wgrid">
     <div class="box"><h2>${t('setTypeH')}</h2><div class="tcur">${icon(ty, 34)}<div><b>${esc(nm(P))}</b><br><span class="small mute">${esc(CATS.map(c => nm(c)).join(' · '))}</span></div></div><button class="btn ghost" data-act="onb" style="margin-top:14px">${t('chType')}</button></div>
     <div class="box"><h2>${t('teamH')}</h2><p class="small mute">${t('teamP')}</p>${teamCards}<button class="btn ghost" data-act="addStaff" style="margin-top:6px">+ ${t('addMember')}</button>${off.length ? `<h3>${t('offH')}</h3><p class="small mute">${t('offP')}</p>${off.map(s => `<div class="line"><b>${esc(s.name)}</b><button class="cp" data-act="backStaff" data-v="${s.id}" aria-label="${t('bringBack')}: ${esc(s.name)}">${t('bringBack')}</button></div>`).join('')}` : ''}</div>
@@ -2593,6 +2613,7 @@ function dSet() {
   <div class="box" style="margin-top:20px;max-width:640px"><h2>${t('hrsH')}</h2><p class="small mute">${t('hrsP')}</p>${hoursEditor(HOURS, 'set')}</div>
   <div class="box" style="margin-top:20px;max-width:640px"><h2>${t('polSetH')}</h2><p class="small mute">${t('polSetP')}</p><div class="chips" style="margin:6px 0 0">${[0, 12, 24, 48].map(h => `<button class="chip sm" data-act="polH" data-v="${h}" aria-pressed="${cancelH === h}">${h ? tf('polHrs', { h }) : t('polAny')}</button>`).join('')}</div></div>
   <div class="box" style="margin-top:20px;max-width:640px"><label class="feat" style="border:0;padding:0;background:transparent"><input type="checkbox" id="set-intake"${intakeOn ? ' checked' : ''}><span><b>${t('intakeSetH')}</b><br><span class="small mute">${t('intakeSetP')}</span></span></label></div>
+  ${calSyncBox}
   ${msgBoxHtml()}
   <h2 style="margin-top:32px">${t('featH')}</h2><p class="mute">${t('featP')}</p>${featGrid(ty, curFeat(), 'set')}`;
   loadBill();
@@ -2715,7 +2736,7 @@ function save() {
     return;
   }
   try {
-    localStorage.setItem('cita-ui', JSON.stringify({ L, mode, calView: calViewSet ? calView : null, themePreset, themeMode, clientUser, cancelH, intakeOn, commMap, REVIEWS, FAQS, brandCopy, TPL }));
+    localStorage.setItem('cita-ui', JSON.stringify({ L, mode, calView: calViewSet ? calView : null, themePreset, themeMode, clientUser, cancelH, intakeOn, autoRemindEmail, commMap, REVIEWS, FAQS, brandCopy, TPL }));
   } catch {}
 }
 const isDemo = () => !CL && !PUB && !SUP && BRAND.sample !== false;
@@ -3006,7 +3027,7 @@ document.addEventListener('click', e => {
     if (!bk.wn.trim()) { $('#w-name')?.focus(); toast(t('wlNeedInfo')); return; }
     if (bk.wp.replace(/\D/g, '').length < 10) { $('#w-phone')?.focus(); toast(t('needPhone')); return; }
     const items = cartSvcIds();
-    WAIT.push({ id: nid('', 'wl'), name: bk.wn.trim(), phone: bk.wp.trim(), lang: bk.rlang || L, date: bk.date, items, what: snapItems(items), state: 'waiting' });
+    WAIT.push({ id: nid('', 'wl'), name: bk.wn.trim(), phone: bk.wp.trim(), email: bk.we.trim(), lang: bk.rlang || L, date: bk.date, items, what: snapItems(items), state: 'waiting' });
     bk.wl = 'done'; saveData(); renderBook();
   }
   else if (act === 'again') { bk = freshBk(); renderSite(); }
@@ -3236,7 +3257,47 @@ document.addEventListener('click', e => {
   else if (act === 'saveBlock') saveBlock();
   else if (act === 'saveAppt') saveAppt();
   else if (act === 'rmBlock') { const i = APPTS.findIndex(x => x.id === selAppt), a = APPTS[i]; APPTS.splice(i, 1); selAppt = null; saveData(); dCal(); toast(t('deleted'), () => { APPTS.push(a); saveData(); dCal(); }); }
-  else if (act === 'offer') { const w = WAIT.find(x => x.id === idv(v)); w.state = 'offered'; saveData(); dCal(); }
+  else if (act === 'offer') { const w = WAIT.find(x => x.id === idv(v)); if (w) { w.state = 'offered'; saveData(); dCal(); } }
+  else if (act === 'notifyWl') {
+    const w = WAIT.find(x => x.id === idv(v)); if (!w) return;
+    if (CL?.token && CL.bid) {
+      api('POST', `/businesses/${CL.bid}/waitlist/${encodeURIComponent(w.id)}/notify`, {}).then(r => {
+        if (r.status === 200) {
+          w.state = r.body.entry?.state || 'offered';
+          w.notifiedAt = r.body.entry?.notifiedAt || new Date().toISOString();
+          saveData(); dCal();
+          toast(r.body.emailSent ? tf('wlNotifiedEmail', { name: w.name }) : tf('wlNotifiedLocal', { name: w.name }));
+        } else toast(r.body?.message || t('netErr'));
+      }).catch(() => toast(t('netErr')));
+    } else {
+      w.state = 'offered'; w.notifiedAt = new Date().toISOString();
+      saveData(); dCal(); toast(tf('wlNotifiedLocal', { name: w.name }));
+    }
+  }
+  else if (act === 'copyIcs') {
+    const tok = v || calToken; if (!tok) return;
+    const url = `${apiBase()}/api/calendar/${encodeURIComponent(tok)}.ics`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    toast(t('calSyncCopied'));
+  }
+  else if (act === 'rotateCalTok') {
+    if (!CL?.token || !CL.bid || !confirm(t('calSyncResetAsk'))) return;
+    api('POST', `/businesses/${CL.bid}/calendar-token/rotate`, {}).then(r => {
+      if (r.status === 200 && r.body?.calendarToken) { calToken = r.body.calendarToken; dSet(); toast(t('calSyncResetOk')); }
+      else toast(r.body?.message || t('netErr'));
+    }).catch(() => toast(t('netErr')));
+  }
+  else if (act === 'runAutoRem') {
+    if (!CL?.token || !CL.bid) return;
+    b.disabled = true;
+    api('POST', `/businesses/${CL.bid}/reminders/run`, {}).then(r => {
+      if (r.status === 200) {
+        if (r.body?.skipped) toast(t('autoRemOff'));
+        else if (r.body?.sent > 0) { toast(tf('autoRemSent', { n: r.body.sent })); pull(true); }
+        else toast(t('autoRemNone'));
+      } else toast(r.body?.message || t('netErr'));
+    }).catch(() => toast(t('netErr'))).finally(() => { b.disabled = false; });
+  }
   else if (act === 'bookWl') bookFromWaitlist(idv(v));
   else if (act === 'st') {
     const a = APPTS.find(x => x.id === selAppt); if (!a) return;
@@ -3377,6 +3438,7 @@ document.addEventListener('input', e => {
   else if (x.id === 'f-intake') bk.intake = x.value;
   else if (x.id === 'w-name') bk.wn = x.value;
   else if (x.id === 'w-phone') bk.wp = x.value;
+  else if (x.id === 'w-email') bk.we = x.value;
   else if (x.dataset.svc) { const s = svc(x.dataset.svc); if (!s) return; const f = x.dataset.f; if (f === 'price') s.price = Math.max(0, toCents(x.value)); else if (f === 'dur') { if (x.value !== '') s.dur = Math.max(5, +x.value || 5); } else if (f === 'buf') s.buf = clamp(x.value, 0, 240); else s[f] = x.value; saveData(); }
   else if (x.dataset.tpl) {
     TPL = setTemplate(TPL, tplKind, x.dataset.tpl, x.value); save(); saveData();
@@ -3434,6 +3496,7 @@ document.addEventListener('change', e => {
     const n = Math.round(+x.value); if (n >= 1 && n <= 50) { BRAND.disc = { ...disc(), offPeakPct: n }; saveData(); renderSite(); }
   }
   else if (x.id === 'set-intake') { intakeOn = x.checked; save(); saveData(); renderSite(); }
+  else if (x.id === 'set-autorem') { autoRemindEmail = x.checked; save(); saveData(); }
   else if (x.dataset.comm) { commMap[x.dataset.comm] = Math.min(100, Math.max(0, +x.value || 0)); save(); saveData(); dIns(); }
   else if (x.dataset.feat) {
     const f = x.dataset.feat;
@@ -3705,6 +3768,7 @@ function loadLocal() {
     if (u.clientUser) clientUser = u.clientUser;
     if (typeof u.cancelH === 'number') cancelH = u.cancelH;
     if (typeof u.intakeOn === 'boolean') intakeOn = u.intakeOn;
+    if (typeof u.autoRemindEmail === 'boolean') autoRemindEmail = u.autoRemindEmail;
     if (u.commMap && typeof u.commMap === 'object') commMap = u.commMap;
     if (Array.isArray(u.REVIEWS)) REVIEWS = u.REVIEWS;
     if (Array.isArray(u.FAQS)) FAQS = normFaqs(u.FAQS);
