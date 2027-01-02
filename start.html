@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1613">
+<title>ListoBook — Bilingual Booking, Calendar &amp; Reminders for Local Businesses</title>
+<meta name="description" content="Your own English &amp; Spanish booking page, live Apple/Google calendar sync, automated 24h reminders, and zero marketplace commissions.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ListoBook">
+<meta property="og:title" content="ListoBook — Bilingual Booking, Calendar &amp; Reminders">
+<meta property="og:description" content="Launch your own English &amp; Spanish booking link with 0% commission, automated 24h reminders, live .ics calendar feeds, and waitlist alerts.">
+<meta property="og:url" content="https://listobook.com/start.html">
+<meta property="og:image" content="https://listobook.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ListoBook — Bilingual Booking, Calendar &amp; Reminders">
+<meta name="twitter:description" content="Your own EN/ES booking page, calendar, and automated reminders—with 0% booking commission.">
+<meta name="twitter:image" content="https://listobook.com/icon-512.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/start.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="./start.html"><img src="./icon.svg" alt="">ListoBook</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#features" id="navFeat">Features</a>
+      <a href="#demos" id="navDemos">Live Demos</a>
+      <a href="#pricing" id="navPricing">Pricing</a>
+      <a href="#faq" id="navFaq">FAQ</a>
+    </nav>
+    <div class="nav-act">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="lang-en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-es" aria-pressed="false">ES</button>
+      </div>
+      <a class="nav-login" href="./index.html" id="navLogin">Sign in</a>
+      <a class="btn sm primary" href="./index.html?signup=1" id="navStart">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow" id="heroEye">Built for independent salons, barbershops, spas &amp; clinics</p>
+        <h1 id="heroH1">Your booking page, calendar &amp; reminders—with 0% booking commission.</h1>
+        <p class="hero-sub" id="heroSub">Give clients a fast English &amp; Spanish booking link under your own brand, automate 24-hour reminders and waitlist fills, and sync your team’s schedule to Apple or Google Calendar in minutes.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="./index.html?signup=1" id="heroTrial">Start 14-day free trial</a>
+          <a class="btn ghost-dark" href="#demos" id="heroDemos">Try live demos</a>
+        </div>
+        <ul class="trust-list" id="trustList"></ul>
+      </div>
+
+      <aside class="preview-shell" aria-label="Live booking preview">
+        <div class="preview-tabs" id="previewTabs" role="group" aria-label="Industry preview"></div>
+        <div class="preview-card" id="previewBody"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" id="featEye">Why businesses switch</p>
+        <h2 id="featH2">Everything you need to stay booked—without paying a middleman.</h2>
+        <p id="featSub">No marketplace listing fees, no client poaching, and no bloated per-staff surcharges.</p>
+      </div>
+      <div class="pillars" id="pillarsGrid"></div>
+    </div>
+  </section>
+
+  <section class="section alt" id="demos">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" id="demosEye">Interactive sandboxes</p>
+        <h2 id="demosH2">Try ListoBook tailored to your industry.</h2>
+        <p id="demosSub">Every preset comes pre-loaded with realistic services, team schedules, and sample clients—click any card to explore both the client page and owner dashboard.</p>
+      </div>
+      <div class="demo-grid" id="demoGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" id="priceEye">Simple, honest pricing</p>
+        <h2 id="priceH2">Start free. Upgrade only when your chair is full.</h2>
+        <p id="priceSub">Every new account includes a 14-day Studio trial—no credit card required to start.</p>
+      </div>
+      <div class="plan-grid" id="planGrid"></div>
+      <p class="plan-trial-note" id="trialNote"></p>
+      <details class="cmp-wrap" id="cmpWrap">
+        <summary id="cmpSummary">Compare every feature across plans</summary>
+        <div class="cmp-scroll"><table class="cmp-table" id="cmpTable"></table></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section alt" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" id="howEye">How it works</p>
+        <h2 id="howH2">From signup to your first online booking in 3 steps.</h2>
+      </div>
+      <div class="steps-grid" id="stepsGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" id="faqEye">Common questions</p>
+        <h2 id="faqH2">Straight answers before you start.</h2>
+      </div>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap">
+      <h2 id="finalH2">Ready to own your calendar and client list?</h2>
+      <p id="finalSub">Launch your bilingual booking page in minutes—free for 14 days on Studio, or free forever on Starter.</p>
+      <div class="cta-acts">
+        <a class="btn primary" href="./index.html?signup=1" id="finalTrial">Start 14-day free trial</a>
+        <a class="btn ghost-dark" href="#demos" id="finalDemo">Try live demos</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span id="footCopy">© 2027 ListoBook</span>
+    <div class="foot-links">
+      <a href="./index.html" id="footOpen">Open app</a>
+      <a href="./terms.html" id="footTerms">Terms</a>
+      <a href="./privacy.html" id="footPrivacy">Privacy</a>
+      <a href="mailto:support@listobook.com">support@listobook.com</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="./js/start.js"></script>
+</body>
+</html>

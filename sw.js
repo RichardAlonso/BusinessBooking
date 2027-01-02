@@ -1,10 +1,13 @@
-const CACHE = 'listobook-shell-v10';
+const CACHE = 'listobook-shell-v11';
 const FONT_CACHE = 'listobook-fonts-v1';
 const SHELL = [
   './',
   './index.html',
+  './start.html',
   './css/app.css',
+  './css/start.css',
   './js/app.js',
+  './js/start.js',
   './js/domain.js',
   './js/plans.js',
   './js/messages.js',
