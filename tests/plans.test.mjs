@@ -66,6 +66,7 @@ test('computeBusinessMrrCents and computePlatformBilling aggregate MRR, ARR, and
     { plan: 'Studio', billingStatus: 'active' },
     { plan: 'Studio', billingStatus: 'comped' },
     { plan: 'Studio', billingStatus: 'trialing' },
+    { plan: 'Pro', billingStatus: 'canceled' },
     { plan: 'Starter', billingStatus: 'active' }
   ]);
   assert.equal(summary.mrrCents, 2900 + 5900);
@@ -73,6 +74,7 @@ test('computeBusinessMrrCents and computePlatformBilling aggregate MRR, ARR, and
   assert.equal(summary.payingCount, 2);
   assert.equal(summary.compedCount, 1);
   assert.equal(summary.trialingCount, 1);
+  assert.equal(summary.canceledCount, 1);
   assert.equal(summary.freeCount, 1);
-  assert.deepEqual(summary.byPlan, { Starter: 1, Pro: 1, Studio: 3 });
+  assert.deepEqual(summary.byPlan, { Starter: 2, Pro: 1, Studio: 3 });
 });

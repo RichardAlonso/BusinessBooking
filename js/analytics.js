@@ -96,7 +96,7 @@ export function computeAnalytics(tenants, todayStr, range = '30', now = new Date
   const live = rows.filter(r => r.status === 'active'), used = live.filter(r => r.bookings).length, bill = computePlatformBilling(list);
 
   const plans = PLAN_ORDER.map(p => {
-    const mine = rows.filter(r => r.plan === p), mrr = mine.reduce((s, r) => s + r.mrrCents, 0);
+    const mine = rows.filter(r => effectiveEntitlements(r, now).effectivePlan === p), mrr = mine.reduce((s, r) => s + r.mrrCents, 0);
     return { plan: p, n: mine.length, mrrCents: mrr, sharePct: pct(mrr, bill.mrrCents) };
   });
   const by = {};

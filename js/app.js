@@ -284,7 +284,7 @@ const freshBk = () => {
   return {
     cart: [], staff: 'any', date: null, period: null, start: null,
     calOpen: false, calMonth: T.slice(0, 7),
-    name: c?.name || '', phone: c?.phone || '',
+    name: c?.name || '', phone: c?.phone || '', email: c?.email || '',
     intake: '', intakeTags: [], waiver: false, recur: 'none',
     remind: 'whatsapp', rlang: c?.lang || null,
     done: null, wl: null, wn: '', wp: '',
@@ -304,6 +304,7 @@ const rid = p => {
 const QS = new URLSearchParams(location.search);
 const PUB = QS.get('b');
 const MANAGE = QS.get('manage');
+const RESET_TOK = QS.get('reset');
 let MG = null;
 const SUPPORT_BID = QS.get('support_bid');
 const SUPPORT_DEMO = QS.get('support_demo');
@@ -364,7 +365,7 @@ function toRows() {
     services: SVC.map((s, i) => ({ id: s.id, categoryId: s.cat, en: s.en || '', es: s.es || '', priceCents: ct(s.price), durationMin: clamp(s.dur, 5, 720), sort: i, bufferMin: s.buf, addon: s.addon })),
     bundles: BUN.map(b => ({ id: b.id, en: b.en || '', es: b.es || '', discountPct: clamp(b.off, 0, 90), serviceIds: [...new Set(b.items)] })),
     packages: PKGS.map(k => ({ id: k.id, serviceId: k.svc, en: k.en || '', es: k.es || '', sessions: clamp(k.n, 2, 100), priceCents: ct(k.price) })),
-    clients: CLIENTS.map(c => ({ id: c.id, name: c.name || '', phone: c.phone || '', lang: c.lang === 'es' ? 'es' : 'en', notes: c.notes || '', tags: Array.isArray(c.tags) ? [...c.tags] : [], refCreditCents: ct(c.refCredit) })),
+    clients: CLIENTS.map(c => ({ id: c.id, name: c.name || '', phone: c.phone || '', ...(c.email ? { email: c.email } : {}), lang: c.lang === 'es' ? 'es' : 'en', notes: c.notes || '', tags: Array.isArray(c.tags) ? [...c.tags] : [], refCreditCents: ct(c.refCredit) })),
     clientPackages: CLIENTS.flatMap(c => (c.pk || []).map(k => ({ id: k.id, clientId: c.id, packageId: k.p, sessionsLeft: clamp(k.left, 0, 100) }))),
     giftCards: GIFTS.map(g => ({ id: g.id, code: g.code, amountCents: Math.max(1, ct(g.amt)), balanceCents: ct(g.bal), toName: g.to || '', fromName: g.from || '', ownerId: g.owner || null, status: g.status || 'active' })),
     photos: PHOTOS.map((p, i) => ({ id: p.id, staffId: p.staff || null, sort: i, captionEn: p.cap?.en || '', captionEs: p.cap?.es || '', image: p.img || null })),
@@ -417,7 +418,7 @@ function fromState(s) {
   SVC = s.services.map(x => ({ id: x.id, cat: x.categoryId, en: x.en, es: x.es, price: x.priceCents / 100, dur: x.durationMin, buf: x.bufferMin, addon: x.addon }));
   BUN = s.bundles.map(x => ({ id: x.id, en: x.en, es: x.es, items: [...x.serviceIds], off: x.discountPct }));
   PKGS = s.packages.map(x => ({ id: x.id, en: x.en, es: x.es, svc: x.serviceId, n: x.sessions, price: x.priceCents / 100 }));
-  CLIENTS = s.clients.map(x => ({ id: x.id, name: x.name, phone: x.phone, lang: x.lang, notes: x.notes, tags: Array.isArray(x.tags) ? [...x.tags] : [], refCredit: (x.refCreditCents || 0) / 100, pk: s.clientPackages.filter(k => k.clientId === x.id).map(k => ({ id: k.id, p: k.packageId, left: k.sessionsLeft })) }));
+  CLIENTS = s.clients.map(x => ({ id: x.id, name: x.name, phone: x.phone, email: x.email || '', lang: x.lang, notes: x.notes, tags: Array.isArray(x.tags) ? [...x.tags] : [], refCredit: (x.refCreditCents || 0) / 100, pk: s.clientPackages.filter(k => k.clientId === x.id).map(k => ({ id: k.id, p: k.packageId, left: k.sessionsLeft })) }));
   GIFTS = s.giftCards.map(g => ({ id: g.id, code: g.code, amt: g.amountCents / 100, bal: g.balanceCents / 100, to: g.toName, from: g.fromName, owner: g.ownerId || null, status: g.status }));
   PHOTOS = s.photos.filter(p => p.image).map(p => ({ img: p.image, id: p.id, staff: p.staffId, cap: { en: p.captionEn, es: p.captionEs } }));
   WAIT = s.waitlist.map(w => ({ id: w.id, name: w.name, phone: w.phone, lang: w.lang, date: w.date, items: [...w.serviceIds], what: w.what, state: w.state }));
@@ -660,7 +661,7 @@ function trapFocus(e) {
 }
 
 /* account dialog */
-const acctUI = { tab: 'in', err: '', busy: false, email: '' };
+const acctUI = { tab: 'in', err: '', msg: '', busy: false, email: '', resetToken: '' };
 const pubUrl = s => `${location.origin}${location.pathname}?b=${encodeURIComponent(s)}${apiBase() !== DEFAULT_API ? '&api=' + encodeURIComponent(apiBase()) : ''}`;
 function openAcct() {
   if (PUB) return;
@@ -677,7 +678,9 @@ function renderAcct() {
   const el = $('#acct');
   if (el.hidden) return;
   let b;
-  if (CL?.token) {
+  const srvDetails = `<details${apiBase() ? '' : ' open'} style="margin:4px 0 10px"><summary class="small">${t('server')}</summary><label class="field"><span class="small mute">${t('serverP')}</span><input id="ac-api" type="url" inputmode="url" autocomplete="off" placeholder="https://…" value="${esc(apiBase())}"></label></details>`;
+  const legalHtml = `<p class="small mute" style="margin-top:12px">${esc(t('legalAgree'))} <a href="./terms.html?lang=${L}" target="_blank" rel="noopener">${esc(t('termsLbl'))}</a> &amp; <a href="./privacy.html?lang=${L}" target="_blank" rel="noopener">${esc(t('privacyLbl'))}</a>.</p>`;
+  if (CL?.token && acctUI.tab !== 'reset') {
     b = `<h2 id="acctT" tabindex="-1">${t(CL.rej ? 'notSaved' : 'acctOnH')}</h2><p class="mute">${esc(CL.rej ? CL.user.email : tf('acctOn', { email: CL.user.email }))}</p>
     <p class="small mute" id="acctSync" role="status">${syncText()}</p>
     ${CL.rej ? `<div class="warn"><p class="small" style="margin-top:0">${t('rejP')}<br><b>${esc(CL.rej)}</b></p><div class="acts"><button class="btn" data-act="retrySync">${t('retry')}</button><button class="btn ghost" data-act="dropEdits">${t('dropEdits')}</button></div></div>` : ''}
@@ -685,26 +688,75 @@ function renderAcct() {
     <div class="chips"><button class="chip sm" data-act="copy" data-v="link">${t('copy')}</button><a class="chip sm" href="${esc(bookUrl())}" target="_blank" rel="noopener">${t('openLink')}</a></div>
     ${CL.list.length > 1 ? `<h3>${t('yourBiz')}</h3><div class="chips">${CL.list.map(x => `<button class="chip sm" data-act="pickBiz" data-v="${esc(x.id)}" aria-pressed="${x.id === CL.bid}">${esc(x.name)}</button>`).join('')}</div>` : ''}
     <button class="btn ghost" data-act="signOut" style="margin-top:18px">${t('signOut')}</button>`;
+  } else if (acctUI.tab === 'forgot') {
+    b = `<h2 id="acctT" tabindex="-1">${esc(t('forgotH'))}</h2><p class="mute">${esc(t('forgotP'))}</p>
+    <form id="acctForm" novalidate><label class="field">${t('email')}<input id="ac-email" type="email" autocomplete="email" inputmode="email" value="${esc(acctUI.email || CL?.user?.email || '')}"></label>
+    ${srvDetails}
+    ${acctUI.err ? `<p class="small" role="alert" style="color:var(--cink);font-weight:600">${esc(acctUI.err)}</p>` : ''}
+    ${acctUI.msg ? `<p class="small" role="status" style="color:var(--ok);font-weight:600">${esc(acctUI.msg)}</p>` : ''}
+    <button class="btn" style="width:100%" type="submit"${acctUI.busy ? ' disabled' : ''}>${acctUI.busy ? t('wait') : esc(t('forgotBtn'))}</button></form>
+    <p style="margin-top:12px"><button type="button" class="chip sm" data-act="acctTab" data-v="in">${esc(t('forgotBack'))}</button></p>`;
+  } else if (acctUI.tab === 'reset') {
+    b = `<h2 id="acctT" tabindex="-1">${esc(t('resetH'))}</h2><p class="mute">${esc(t('resetP'))}</p>
+    <form id="acctForm" novalidate><label class="field">${esc(t('resetPassNew'))}<input id="ac-pass" type="password" autocomplete="new-password"></label>
+    <label class="field">${esc(t('resetPassConf'))}<input id="ac-pass2" type="password" autocomplete="new-password"></label>
+    ${srvDetails}
+    ${acctUI.err ? `<p class="small" role="alert" style="color:var(--cink);font-weight:600">${esc(acctUI.err)}</p>` : ''}
+    <button class="btn" style="width:100%" type="submit"${acctUI.busy ? ' disabled' : ''}>${acctUI.busy ? t('wait') : esc(t('resetBtn'))}</button></form>
+    <p style="margin-top:12px"><button type="button" class="chip sm" data-act="acctTab" data-v="in">${esc(t('forgotBack'))}</button></p>`;
   } else {
     const up = acctUI.tab === 'up';
     b = `<h2 id="acctT" tabindex="-1">${t('acctH')}</h2><p class="mute">${CL?.expired ? t('expired') : t('acctP')}</p>
     <div class="chips" role="group"><button class="chip sm" data-act="acctTab" data-v="in" aria-pressed="${!up}">${t('signIn')}</button><button class="chip sm" data-act="acctTab" data-v="up" aria-pressed="${up}">${t('signUp')}</button></div>
     <form id="acctForm" novalidate><label class="field">${t('email')}<input id="ac-email" type="email" autocomplete="email" inputmode="email" value="${esc(acctUI.email || CL?.user?.email || '')}"></label>
     <label class="field">${t('password')}<input id="ac-pass" type="password" autocomplete="${up ? 'new-password' : 'current-password'}"></label>
-    ${up ? `<p class="small mute">${t('passHint')}</p>` : ''}
-    <details${apiBase() ? '' : ' open'} style="margin:4px 0 10px"><summary class="small">${t('server')}</summary><label class="field"><span class="small mute">${t('serverP')}</span><input id="ac-api" type="url" inputmode="url" autocomplete="off" placeholder="https://…" value="${esc(apiBase())}"></label></details>
+    ${up ? `<p class="small mute">${t('passHint')}</p>` : `<p style="margin:-4px 0 10px;text-align:right"><button type="button" class="small" data-act="acctTab" data-v="forgot" style="color:var(--cink);font-weight:600;text-decoration:underline">${esc(t('forgotPass'))}</button></p>`}
+    ${srvDetails}
     ${acctUI.err ? `<p class="small" role="alert" style="color:var(--cink);font-weight:600">${esc(acctUI.err)}</p>` : ''}
     <button class="btn" style="width:100%" type="submit"${acctUI.busy ? ' disabled' : ''}>${acctUI.busy ? t('wait') : up ? t('signUp') : t('signIn')}</button></form>
-    ${up ? `<p class="small mute" style="margin-top:12px">${t('upNote')}</p>` : ''}`;
+    ${up ? `<p class="small mute" style="margin-top:12px">${t('upNote')}</p>${legalHtml}` : ''}`;
   }
   el.innerHTML = `<div class="obox abox" role="dialog" aria-modal="true" aria-labelledby="acctT"><div class="ohead"><span class="small mute" style="flex:1">${t('acct')}</span><button class="del" data-act="closeAcct" aria-label="${t('close')}">×</button></div><div class="obody">${b}</div></div>`;
 }
 async function doAuth() {
-  const email = $('#ac-email').value.trim(), password = $('#ac-pass').value, srv = ($('#ac-api')?.value || '').trim().replace(/\/+$/, '');
-  acctUI.email = email; acctUI.err = '';
+  const srv = ($('#ac-api')?.value || '').trim().replace(/\/+$/, '');
+  acctUI.err = ''; acctUI.msg = '';
   if (!/^https?:\/\/\S+$/.test(srv)) { acctUI.err = t('needServer'); renderAcct(); $('#ac-api')?.focus(); return; }
-  if (!email || !password) { acctUI.err = t('needLogin'); renderAcct(); $(email ? '#ac-pass' : '#ac-email').focus(); return; }
   try { localStorage.setItem('cita-server', srv); } catch {}
+
+  if (acctUI.tab === 'forgot') {
+    const email = ($('#ac-email')?.value || '').trim();
+    acctUI.email = email;
+    if (!email || !email.includes('@')) { acctUI.err = t('forgotNeedEmail'); renderAcct(); $('#ac-email')?.focus(); return; }
+    acctUI.busy = true; renderAcct();
+    try {
+      const r = await api('POST', '/auth/forgot-password', { email, lang: L }, false);
+      if (r.status >= 300) { acctUI.err = r.body?.issues?.[0]?.message || r.body?.message || t('netErr'); return; }
+      acctUI.msg = r.body?.message || t('forgotP');
+    } catch { acctUI.err = t('netErr'); }
+    finally { acctUI.busy = false; renderAcct(); }
+    return;
+  }
+
+  if (acctUI.tab === 'reset') {
+    const p1 = $('#ac-pass')?.value || '', p2 = $('#ac-pass2')?.value || '';
+    if (p1.length < 8) { acctUI.err = t('resetPassShort'); renderAcct(); $('#ac-pass')?.focus(); return; }
+    if (p1 !== p2) { acctUI.err = t('resetPassMatch'); renderAcct(); $('#ac-pass2')?.focus(); return; }
+    acctUI.busy = true; renderAcct();
+    try {
+      const r = await api('POST', '/auth/reset-password', { token: acctUI.resetToken, password: p1 }, false);
+      if (r.status >= 300) { acctUI.err = r.body?.issues?.[0]?.message || r.body?.message || t('netErr'); return; }
+      acctUI.tab = 'in'; acctUI.resetToken = ''; acctUI.busy = false; closeAcct();
+      await connect(r.body.token, r.body.user);
+      toast(t('resetOk'));
+    } catch { acctUI.err = t('netErr'); }
+    finally { acctUI.busy = false; renderAcct(); syncBadge(); }
+    return;
+  }
+
+  const email = $('#ac-email').value.trim(), password = $('#ac-pass').value;
+  acctUI.email = email;
+  if (!email || !password) { acctUI.err = t('needLogin'); renderAcct(); $(email ? '#ac-pass' : '#ac-email').focus(); return; }
   acctUI.busy = true; renderAcct();
   try {
     const r = await api('POST', '/auth/' + (acctUI.tab === 'up' ? 'signup' : 'login'), { email, password }, false);
@@ -840,7 +892,7 @@ async function confirmPub() {
     r = await api('POST', `/public/${encodeURIComponent(PUB)}/bookings`, {
       items: pubItems(), date: bk.date, start: bk.start,
       staffId: bk.staff === 'any' ? null : bk.staff,
-      name: bk.name.trim(), phone: bk.phone.trim(), lang: bk.rlang || L, remind: bk.remind,
+      name: bk.name.trim(), phone: bk.phone.trim(), email: bk.email.trim() || undefined, lang: bk.rlang || L, remind: bk.remind,
       giftCode: bk.giftCode || undefined, promoCode: pr.promoObj?.code || undefined,
       refBy: refCode(), recur: bk.recur !== 'none' ? bk.recur : undefined,
       usePackage: !!bk.usePkg, buyPackageId: bk.buyPkg && pr.buyPkgOpt ? pr.buyPkgOpt.p.id : undefined,
@@ -1256,8 +1308,11 @@ function renderSite() {
   const pw = $('#lbPowered');
   if (pw) {
     const showBadge = !canUse('removeBranding');
-    pw.hidden = !showBadge;
-    if (showBadge) pw.innerHTML = `<a href="https://listobook.com" target="_blank" rel="noopener"><img src="./icon.svg" alt="" aria-hidden="true"><span>${esc(t('poweredBy'))}</span></a>`;
+    const legal = `<a href="./terms.html?lang=${L}" target="_blank" rel="noopener">${esc(t('termsLbl'))}</a> · <a href="./privacy.html?lang=${L}" target="_blank" rel="noopener">${esc(t('privacyLbl'))}</a>`;
+    pw.hidden = false;
+    pw.innerHTML = showBadge
+      ? `<a href="https://listobook.com" target="_blank" rel="noopener"><img src="./icon.svg" alt="" aria-hidden="true"><span>${esc(t('poweredBy'))}</span></a> · ${legal}`
+      : legal;
   }
   renderBook();
   renderCartBar();
@@ -1430,6 +1485,7 @@ function renderBook() {
     <h3>${t('step4')}</h3>
     <label class="field">${t('name')}<input id="f-name" autocomplete="name" value="${esc(bk.name)}"></label>
     <label class="field">${t('phone')}<input id="f-phone" type="tel" autocomplete="tel" placeholder="(813) 555-0100" value="${esc(bk.phone)}"></label>
+    <label class="field">${esc(t('emailOpt'))}<input id="f-email" type="email" autocomplete="email" inputmode="email" placeholder="${esc(t('emailOptPh'))}" value="${esc(bk.email)}"></label>
     ${!chainGroups && canUse('recurring') ? `<div class="recur-box"><h4>↻ ${t('recurH')}</h4><div class="ichips" style="margin-bottom:4px">${[['none', 'recurNone'], ['2w', 'recur2w'], ['3w', 'recur3w'], ['4w', 'recur4w']].map(([k, lb]) => `<button type="button" data-act="recur" data-v="${k}" aria-pressed="${bk.recur === k}">${t(lb)}</button>`).join('')}</div>${recExtra.length ? `<div class="small" style="font-weight:600;margin-top:6px">${esc(tf('recurDates', { dates: [bk.date, ...recExtra.map(x => x.date)].map(d => fmtD(d)).join(' · ') }))}</div><div class="small mute" style="margin-top:2px">${t('recurNote')}</div>` : ''}</div>` : ''}
     ${intakeOn ? `<div class="intake-card"><h4>${t('intakeCardH')}</h4><div class="small" style="font-weight:600">${esc(nm(inf.q))}</div><div class="ichips">${tags.map(tg => `<button type="button" data-act="itag" data-v="${esc(tg)}" aria-pressed="${bk.intakeTags.includes(tg)}">${esc(tg)}</button>`).join('')}</div><label class="field" style="margin-bottom:4px">${t('intakeLbl')}<textarea id="f-intake" rows="2" placeholder="${esc(intakePh())}">${esc(bk.intake)}</textarea></label><label class="waiver"><input type="checkbox" id="f-waiver" ${bk.waiver ? 'checked' : ''}><span>${esc(nm(inf.waiver))}</span></label></div>` : `<label class="field">${t('intakeLbl')}<textarea id="f-intake" rows="2" placeholder="${esc(intakePh())}">${esc(bk.intake)}</textarea></label>`}
     <div id="bkPerks">${renderBkPerks(prNow)}</div>
@@ -1489,6 +1545,7 @@ function confirmBooking() {
   if (PUB) { confirmPub(); return; }
   const pr = bkPricing();
   const c = findClient(bk.name, bk.phone, bk.rlang || L);
+  if (bk.email.trim()) c.email = bk.email.trim().toLowerCase();
   const noteParts = [];
   if (bk.intakeTags.length) noteParts.push(bk.intakeTags.join(', '));
   if (bk.intake.trim()) noteParts.push(bk.intake.trim());
@@ -3063,7 +3120,7 @@ document.addEventListener('click', e => {
   else if (act === 'openBook') openBook();
   else if (act === 'acct') openAcct();
   else if (act === 'closeAcct') closeAcct();
-  else if (act === 'acctTab') { acctUI.tab = v; acctUI.err = ''; renderAcct(); $('#ac-email')?.focus(); }
+  else if (act === 'acctTab') { acctUI.tab = v; acctUI.err = ''; acctUI.msg = ''; renderAcct(); $(v === 'reset' ? '#ac-pass' : '#ac-email')?.focus(); }
   else if (act === 'signOut') leave();
   else if (act === 'retrySync') { CL.rej = null; push().then(renderAcct); }
   else if (act === 'dropEdits') pull(true).then(renderAcct);
@@ -3315,6 +3372,7 @@ document.addEventListener('input', e => {
     bk[x.id === 'f-name' ? 'name' : 'phone'] = x.value;
     if (x.id === 'f-phone') { const pr = bkPricing(); const bp = $('#bkPerks'), bt = $('#bkTotals'); if (bp) bp.innerHTML = renderBkPerks(pr); if (bt) bt.innerHTML = renderBkTotals(pr); }
   }
+  else if (x.id === 'f-email') bk.email = x.value;
   else if (x.id === 'f-gift') { bk.codeIn = x.value; bk.codeErr = null; }
   else if (x.id === 'f-intake') bk.intake = x.value;
   else if (x.id === 'w-name') bk.wn = x.value;
@@ -3616,12 +3674,21 @@ function start() {
   if (QS.get('lang') === 'es') L = 'es';
   if (QS.get('lang') === 'en') L = 'en';
 
+  const openReset = () => {
+    if (!RESET_TOK) return false;
+    try { history.replaceState(null, '', location.pathname); } catch {}
+    acctUI.tab = 'reset'; acctUI.resetToken = RESET_TOK; acctUI.err = ''; acctUI.msg = '';
+    openAcct();
+    return true;
+  };
+
   const auth = readJ('cita-cloud-auth');
-  if (auth?.bid) { startCloud(auth); hydratePhotos(); return; }
+  if (auth?.bid) { startCloud(auth); hydratePhotos(); openReset(); return; }
 
   const deepLinked = applyDeepLinks();
   renderAll();
   hydratePhotos();
+  if (openReset()) return;
   if (firstRun && !deepLinked && !EMBED) openOnb(false);
 }
 

@@ -290,7 +290,15 @@ export const I = {
     insNew: 'New clients', insNewSub: '{a} new · {b} returning', insRepeat: 'Came more than once', insRepeatSub: '{a} of {b} clients', insNoshow: 'No-shows', insNoshowSub: '{n} missed visits', insCancel: 'Cancelled', insCancelSub: '{n} visits',
     revWeek: 'Revenue by week', utilH: 'How full each person is', utilP: 'Booked time out of working time, with today’s schedule.',
     liftH: 'What your offers bring in', liftP: 'An ordinary visit is {p} on average.', liftAvg: 'Average visit', liftPromo: 'Promo codes', liftAddon: 'Add-ons',
-    heatH: 'Busiest hours', heatP: 'How many visits were under way in each hour. Darker is busier.', heatSay: 'Busiest: {b}. Quietest: {q}, a good time for a quiet-hours discount.'
+    heatH: 'Busiest hours', heatP: 'How many visits were under way in each hour. Darker is busier.', heatSay: 'Busiest: {b}. Quietest: {q}, a good time for a quiet-hours discount.',
+    // password reset, client email & legal
+    forgotPass: 'Forgot password?', forgotH: 'Reset your password', forgotP: 'Enter your account email and we will send a one-time reset link.',
+    forgotBtn: 'Send reset link', forgotBack: '← Back to sign in', forgotNeedEmail: 'Enter your email address.',
+    resetH: 'Choose a new password', resetP: 'Pick a new password (at least 8 characters) to sign back in.',
+    resetPassNew: 'New password', resetPassConf: 'Confirm new password', resetBtn: 'Save new password',
+    resetPassMatch: 'Passwords do not match.', resetPassShort: 'Use at least 8 characters.', resetOk: 'Password updated! Signed in.',
+    emailOpt: 'Email (optional — for confirmation & manage link)', emailOptPh: 'you@example.com',
+    termsLbl: 'Terms', privacyLbl: 'Privacy', legalAgree: 'By signing up you agree to our'
   },
   es: {
     tSet: 'Ajustes', mSiteS: 'Sitio', mDashS: 'Panel', moreT: 'Más',
@@ -583,6 +591,14 @@ export const I = {
     insNew: 'Clientes nuevos', insNewSub: '{a} nuevos · {b} de regreso', insRepeat: 'Vinieron más de una vez', insRepeatSub: '{a} de {b} clientes', insNoshow: 'Ausencias', insNoshowSub: '{n} citas perdidas', insCancel: 'Canceladas', insCancelSub: '{n} citas',
     revWeek: 'Ingresos por semana', utilH: 'Qué tan ocupado está cada quien', utilP: 'Tiempo reservado del tiempo de trabajo, con el horario de hoy.',
     liftH: 'Lo que traen tus ofertas', liftP: 'Una cita normal es de {p} en promedio.', liftAvg: 'Cita promedio', liftPromo: 'Códigos promo', liftAddon: 'Extras',
-    heatH: 'Horas más llenas', heatP: 'Cuántas citas había en cada hora. Más oscuro es más lleno.', heatSay: 'Más lleno: {b}. Más tranquilo: {q}, buen momento para un descuento de horas tranquilas.'
+    heatH: 'Horas más llenas', heatP: 'Cuántas citas había en cada hora. Más oscuro es más lleno.', heatSay: 'Más lleno: {b}. Más tranquilo: {q}, buen momento para un descuento de horas tranquilas.',
+    // restablecer contraseña, correo cliente y legal
+    forgotPass: '¿Olvidaste tu contraseña?', forgotH: 'Restablecer contraseña', forgotP: 'Escribe el correo de tu cuenta y te enviaremos un enlace único para cambiarla.',
+    forgotBtn: 'Enviar enlace', forgotBack: '← Volver a entrar', forgotNeedEmail: 'Escribe tu correo electrónico.',
+    resetH: 'Elige una nueva contraseña', resetP: 'Elige una contraseña nueva (al menos 8 caracteres) para volver a entrar.',
+    resetPassNew: 'Nueva contraseña', resetPassConf: 'Confirmar contraseña', resetBtn: 'Guardar nueva contraseña',
+    resetPassMatch: 'Las contraseñas no coinciden.', resetPassShort: 'Usa al menos 8 caracteres.', resetOk: '¡Contraseña actualizada! Sesión iniciada.',
+    emailOpt: 'Correo (opcional — confirmación y enlace de cita)', emailOptPh: 'tu@ejemplo.com',
+    termsLbl: 'Términos', privacyLbl: 'Privacidad', legalAgree: 'Al registrarte aceptas nuestros'
   }
 };

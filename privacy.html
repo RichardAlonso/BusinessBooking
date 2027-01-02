@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e1916">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>Privacy Policy — ListoBook</title>
+<meta name="description" content="ListoBook Privacy Policy explaining what information we collect, how it is used, payment processing, and your privacy rights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1e1916;--mute:#6b6058;--line:#e5dcd0;--accent:#9b6b4a;--gold:#c6a065}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,18px);background:#1e1916;color:#faf7f2;border-bottom:1px solid rgb(198 160 101/.25)}
+.brand{display:flex;align-items:center;gap:10px;color:#faf7f2;text-decoration:none;font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:700}
+.brand img{width:24px;height:24px;border-radius:6px}
+.bar-r{display:flex;align-items:center;gap:8px}
+.seg{display:inline-flex;background:rgb(255 255 255/.12);border-radius:999px;padding:2px}
+.seg button{border:0;background:none;color:rgb(255 255 255/.78);font:600 12px/1 'Plus Jakarta Sans',sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#faf7f2;color:#1e1916}
+.back{color:#e2c38a;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgb(198 160 101/.35)}
+.wrap{max-width:780px;margin:0 auto;padding:34px 20px 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,40px)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(30px,4vw,40px);line-height:1.1;margin:0 0 8px}
+h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:26px 0 8px;line-height:1.2}
+p,li{color:#3a322c}
+ul{padding-left:20px;margin:8px 0 14px}
+.meta{font-size:13px;color:var(--mute);margin-bottom:22px}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.foot a{color:var(--accent);text-decoration:none;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./index.html"><img src="./icon.svg" alt="">ListoBook</a>
+  <div class="bar-r">
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" id="b-en" aria-pressed="true">EN</button>
+      <button type="button" id="b-es" aria-pressed="false">ES</button>
+    </div>
+    <a class="back" href="./index.html" id="backLink">← Back to ListoBook</a>
+  </div>
+</header>
+<main class="wrap">
+  <article class="card" id="doc-en">
+    <p class="eyebrow">Legal</p>
+    <h1>Privacy Policy</h1>
+    <p class="meta">Effective Date: January 1, 2027 · ListoBook (listobook.com)</p>
+    <p>ListoBook respects your privacy. This policy explains what data we collect when you use ListoBook as a business owner ("Merchant") or book an appointment as a client ("Client").</p>
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li><strong>Merchant Account Data:</strong> Email address, hashed password, business name, contact details, service catalog, staff schedules, and portfolio images you upload.</li>
+      <li><strong>Client Booking Data:</strong> Name, phone number, optional email address (for booking confirmations and manage links), language preference, appointment history, and any optional booking notes or intake waivers you submit to a Merchant.</li>
+      <li><strong>Billing Data:</strong> Subscription tier and billing status. When paying by card, payment details are collected directly by <strong>Stripe</strong>; ListoBook only stores Stripe customer and subscription IDs.</li>
+    </ul>
+    <h2>2. How We Use Information</h2>
+    <ul>
+      <li>To operate booking pages, sync calendars across devices, and generate private self-service booking links (<code>?manage=</code>).</li>
+      <li>To send transactional emails such as password resets, opt-in client booking confirmations, and Merchant booking alerts.</li>
+      <li>To prevent abuse, enforce rate limits, and troubleshoot support requests.</li>
+    </ul>
+    <h2>3. Data Sharing &amp; Service Providers</h2>
+    <p>We never sell personal data. We share data only with essential infrastructure providers required to operate ListoBook: cloud hosting and PostgreSQL storage (Render &amp; Supabase), payment processing (Stripe), and transactional email delivery (Resend). Client booking details are shared with the specific Merchant you booked with.</p>
+    <h2>4. Data Retention &amp; Your Rights</h2>
+    <p>Merchants can export or delete their business data from their account settings or by contacting support. Clients who wish to update or delete their appointment or contact records may contact the Merchant directly or reach us at <a href="mailto:support@listobook.com">support@listobook.com</a>.</p>
+    <h2>5. Security</h2>
+    <p>Passwords are stored using salted scrypt hashing, sessions use random bearer tokens, private booking links use unguessable 64-character tokens and expose only the client's first name (never phone numbers or private notes), and traffic is encrypted over HTTPS.</p>
+    <h2>6. Contact</h2>
+    <p>Questions or privacy requests? Email <a href="mailto:support@listobook.com">support@listobook.com</a>.</p>
+    <div class="foot">
+      <a href="./terms.html">Terms of Service</a>
+      <a href="./index.html">Open ListoBook</a>
+    </div>
+  </article>
+
+  <article class="card" id="doc-es" hidden>
+    <p class="eyebrow">Legal</p>
+    <h1>Política de Privacidad</h1>
+    <p class="meta">Fecha de vigencia: 1 de enero de 2027 · ListoBook (listobook.com)</p>
+    <p>En ListoBook respetamos tu privacidad. Esta política explica qué datos recopilamos cuando usas ListoBook como dueño de negocio ("Comercio") o al agendar una cita ("Cliente").</p>
+    <h2>1. Información que Recopilamos</h2>
+    <ul>
+      <li><strong>Datos de Cuenta del Comercio:</strong> Correo electrónico, contraseña cifrada, nombre del negocio, datos de contacto, catálogo de servicios, horarios y fotos subidas.</li>
+      <li><strong>Datos de Reserva del Cliente:</strong> Nombre, teléfono, correo electrónico opcional (para confirmaciones y enlace de gestión), idioma preferido, historial de citas y notas o formularios que envíes al Comercio.</li>
+      <li><strong>Datos de Facturación:</strong> Plan y estado de suscripción. Los datos de tarjeta son procesados directamente por <strong>Stripe</strong>; ListoBook solo guarda los identificadores de cliente y suscripción de Stripe.</li>
+    </ul>
+    <h2>2. Cómo Usamos la Información</h2>
+    <ul>
+      <li>Para operar páginas de reservas, sincronizar calendarios y generar enlaces privados de gestión de cita (<code>?manage=</code>).</li>
+      <li>Para enviar correos transaccionales como restablecimiento de contraseña, confirmaciones opcionales al cliente y alertas de cita al Comercio.</li>
+      <li>Para prevenir abusos, aplicar límites de seguridad y brindar soporte técnico.</li>
+    </ul>
+    <h2>3. Proveedores y Compartición de Datos</h2>
+    <p>Nunca vendemos datos personales. Solo compartimos información con proveedores esenciales de infraestructura: alojamiento y base de datos PostgreSQL (Render y Supabase), procesamiento de pagos (Stripe) y envío de correos transaccionales (Resend). Los datos de tu cita se comparten con el Comercio con el que reservas.</p>
+    <h2>4. Retención y Derechos</h2>
+    <p>Los Comercios pueden exportar o eliminar sus datos desde su cuenta o solicitándolo a soporte. Los Clientes que deseen actualizar o eliminar sus datos pueden contactar directamente al Comercio o escribirnos a <a href="mailto:support@listobook.com">support@listobook.com</a>.</p>
+    <h2>5. Seguridad</h2>
+    <p>Las contraseñas se almacenan con hash seguro (scrypt), las sesiones usan tokens aleatorios, los enlaces privados de cita usan tokens impredecibles de 64 caracteres y solo muestran el primer nombre del cliente (nunca teléfono ni notas), y toda conexión se cifra con HTTPS.</p>
+    <h2>6. Contacto</h2>
+    <p>¿Preguntas o solicitudes de privacidad? Escríbenos a <a href="mailto:support@listobook.com">support@listobook.com</a>.</p>
+    <div class="foot">
+      <a href="./terms.html">Términos de Servicio</a>
+      <a href="./index.html">Abrir ListoBook</a>
+    </div>
+  </article>
+</main>
+<script>
+const setL = l => {
+  const es = l === 'es';
+  document.documentElement.lang = es ? 'es' : 'en';
+  document.getElementById('doc-en').hidden = es;
+  document.getElementById('doc-es').hidden = !es;
+  document.getElementById('b-en').setAttribute('aria-pressed', String(!es));
+  document.getElementById('b-es').setAttribute('aria-pressed', String(es));
+  document.getElementById('backLink').textContent = es ? '← Volver a ListoBook' : '← Back to ListoBook';
+};
+document.getElementById('b-en').onclick = () => setL('en');
+document.getElementById('b-es').onclick = () => setL('es');
+const qLang = new URLSearchParams(location.search).get('lang');
+if (qLang === 'es' || (!qLang && /^es/i.test(navigator.language || ''))) setL('es');
+</script>
+</body>
+</html>
